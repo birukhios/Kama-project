@@ -1,0 +1,398 @@
+[
+ {
+  "id": "hawassa",
+  "kind": "loan",
+  "name": "Lake Garment Works PLC",
+  "sector": "Textiles",
+  "region": "Sidama",
+  "place": "Hawassa Industrial Park",
+  "lat": 7.0669,
+  "lng": 38.4929,
+  "loan_m_birr": 420,
+  "disbursed_pct": 80,
+  "planned_progress": 0.9,
+  "behaviour": {
+   "days_late": [
+    0,
+    0,
+    5,
+    12,
+    18,
+    26
+   ],
+   "report_delay_weeks": 3,
+   "extra_money_requests": 1,
+   "missed_contacts": 1
+  },
+  "context": {
+   "security_level": 0,
+   "price_change_pct": 12,
+   "fx_imports": true,
+   "satellite_progress": 0.6
+  },
+  "is_sample": true
+ },
+ {
+  "id": "kombolcha",
+  "kind": "loan",
+  "name": "Borkena Agro-Processing",
+  "sector": "Food processing",
+  "region": "Amhara",
+  "place": "near Kombolcha",
+  "lat": 11.08,
+  "lng": 39.74,
+  "loan_m_birr": 310,
+  "disbursed_pct": 60,
+  "planned_progress": 0.6,
+  "behaviour": {
+   "days_late": [
+    0,
+    10,
+    22,
+    35,
+    41,
+    48
+   ],
+   "report_delay_weeks": 7,
+   "extra_money_requests": 2,
+   "missed_contacts": 3
+  },
+  "context": {
+   "security_level": 3,
+   "price_change_pct": 24,
+   "fx_imports": true,
+   "satellite_progress": 0.08
+  },
+  "is_sample": true
+ },
+ {
+  "id": "adama",
+  "kind": "loan",
+  "name": "Awash Steel Fabrication",
+  "sector": "Metal",
+  "region": "Oromia",
+  "place": "near Adama",
+  "lat": 8.54,
+  "lng": 39.27,
+  "loan_m_birr": 520,
+  "disbursed_pct": 70,
+  "planned_progress": 0.7,
+  "behaviour": {
+   "days_late": [
+    0,
+    2,
+    0,
+    3,
+    1,
+    2
+   ],
+   "report_delay_weeks": 0,
+   "extra_money_requests": 0,
+   "missed_contacts": 0
+  },
+  "context": {
+   "security_level": 1,
+   "price_change_pct": 18,
+   "fx_imports": true,
+   "satellite_progress": 0.55
+  },
+  "is_sample": true
+ },
+ {
+  "id": "bolelemi",
+  "kind": "loan",
+  "name": "Entoto Pharma Packaging",
+  "sector": "Pharmaceuticals",
+  "region": "Addis Ababa",
+  "place": "Bole Lemi area",
+  "lat": 8.95,
+  "lng": 38.86,
+  "loan_m_birr": 680,
+  "disbursed_pct": 50,
+  "planned_progress": 0.5,
+  "behaviour": {
+   "days_late": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "report_delay_weeks": 1,
+   "extra_money_requests": 0,
+   "missed_contacts": 0
+  },
+  "context": {
+   "security_level": 0,
+   "price_change_pct": 8,
+   "fx_imports": true,
+   "satellite_progress": 0.45
+  },
+  "is_sample": true
+ },
+ {
+  "id": "diredawa",
+  "kind": "loan",
+  "name": "Dechatu Leather Works",
+  "sector": "Leather",
+  "region": "Dire Dawa",
+  "place": "near Dire Dawa",
+  "lat": 9.6,
+  "lng": 41.86,
+  "loan_m_birr": 190,
+  "disbursed_pct": 90,
+  "planned_progress": 0.9,
+  "behaviour": {
+   "days_late": [
+    5,
+    8,
+    15,
+    20,
+    30,
+    38
+   ],
+   "report_delay_weeks": 9,
+   "extra_money_requests": 1,
+   "missed_contacts": 2
+  },
+  "context": {
+   "security_level": 1,
+   "price_change_pct": 15,
+   "fx_imports": false,
+   "satellite_progress": 0.1
+  },
+  "is_sample": true
+ },
+ {
+  "id": "jimma",
+  "kind": "loan",
+  "name": "Gibe Coffee Processing",
+  "sector": "Coffee processing",
+  "region": "Oromia",
+  "place": "near Jimma",
+  "lat": 7.67,
+  "lng": 36.83,
+  "loan_m_birr": 140,
+  "disbursed_pct": 40,
+  "planned_progress": 0.4,
+  "behaviour": {
+   "days_late": [
+    0,
+    0,
+    0,
+    4,
+    9,
+    14
+   ],
+   "report_delay_weeks": 2,
+   "extra_money_requests": 0,
+   "missed_contacts": 1
+  },
+  "context": {
+   "security_level": 1,
+   "price_change_pct": 22,
+   "fx_imports": false,
+   "satellite_progress": 0.3
+  },
+  "is_sample": true
+ },
+ {
+  "id": "bahirdar",
+  "kind": "loan",
+  "name": "Tana Irrigation Farms",
+  "sector": "Irrigated agriculture",
+  "region": "Amhara",
+  "place": "near Bahir Dar",
+  "lat": 11.6,
+  "lng": 37.39,
+  "loan_m_birr": 260,
+  "disbursed_pct": 75,
+  "planned_progress": 0.75,
+  "behaviour": {
+   "days_late": [
+    0,
+    0,
+    0,
+    0,
+    2,
+    0
+   ],
+   "report_delay_weeks": 0,
+   "extra_money_requests": 0,
+   "missed_contacts": 0
+  },
+  "context": {
+   "security_level": 2,
+   "price_change_pct": 6,
+   "fx_imports": false,
+   "satellite_progress": 0.7
+  },
+  "is_sample": true
+ },
+ {
+  "id": "wonji",
+  "kind": "loan",
+  "name": "Rift Sugar Outgrowers",
+  "sector": "Sugar",
+  "region": "Oromia",
+  "place": "near Wonji",
+  "lat": 8.43,
+  "lng": 39.24,
+  "loan_m_birr": 230,
+  "disbursed_pct": 100,
+  "planned_progress": 1,
+  "behaviour": {
+   "days_late": [
+    0,
+    1,
+    0,
+    2,
+    0,
+    0
+   ],
+   "report_delay_weeks": 0,
+   "extra_money_requests": 0,
+   "missed_contacts": 0
+  },
+  "context": {
+   "security_level": 0,
+   "price_change_pct": 9,
+   "fx_imports": false,
+   "satellite_progress": 0.82
+  },
+  "is_sample": true
+ },
+ {
+  "id": "debrebirhan",
+  "kind": "loan",
+  "name": "Basso Glass Works",
+  "sector": "Construction materials",
+  "region": "Amhara",
+  "place": "near Debre Birhan",
+  "lat": 9.68,
+  "lng": 39.53,
+  "loan_m_birr": 360,
+  "disbursed_pct": 35,
+  "planned_progress": 0.35,
+  "behaviour": {
+   "days_late": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    3
+   ],
+   "report_delay_weeks": 5,
+   "extra_money_requests": 1,
+   "missed_contacts": 2
+  },
+  "context": {
+   "security_level": 2,
+   "price_change_pct": 26,
+   "fx_imports": true,
+   "satellite_progress": 0.05
+  },
+  "is_sample": true
+ },
+ {
+  "id": "gambella",
+  "kind": "loan",
+  "name": "Baro Valley Rice",
+  "sector": "Irrigated agriculture",
+  "region": "Gambella",
+  "place": "near Gambella",
+  "lat": 8.25,
+  "lng": 34.59,
+  "loan_m_birr": 180,
+  "disbursed_pct": 85,
+  "planned_progress": 0.85,
+  "behaviour": {
+   "days_late": [
+    12,
+    20,
+    31,
+    40,
+    52,
+    60
+   ],
+   "report_delay_weeks": 12,
+   "extra_money_requests": 2,
+   "missed_contacts": 4
+  },
+  "context": {
+   "security_level": 2,
+   "price_change_pct": 11,
+   "fx_imports": false,
+   "satellite_progress": 0.2
+  },
+  "is_sample": true
+ },
+ {
+  "id": "arbaminch",
+  "kind": "loan",
+  "name": "Abaya Fruit Export",
+  "sector": "Horticulture",
+  "region": "South Ethiopia",
+  "place": "near Arba Minch",
+  "lat": 6.03,
+  "lng": 37.55,
+  "loan_m_birr": 95,
+  "disbursed_pct": 55,
+  "planned_progress": 0.55,
+  "behaviour": {
+   "days_late": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "report_delay_weeks": 0,
+   "extra_money_requests": 0,
+   "missed_contacts": 0
+  },
+  "context": {
+   "security_level": 0,
+   "price_change_pct": 4,
+   "fx_imports": false,
+   "satellite_progress": 0.5
+  },
+  "is_sample": true
+ },
+ {
+  "id": "mekelle",
+  "kind": "loan",
+  "name": "Quiha Cement Supplies",
+  "sector": "Construction materials",
+  "region": "Tigray",
+  "place": "near Mekelle",
+  "lat": 13.47,
+  "lng": 39.51,
+  "loan_m_birr": 410,
+  "disbursed_pct": 60,
+  "planned_progress": 0.6,
+  "behaviour": {
+   "days_late": [
+    0,
+    0,
+    8,
+    15,
+    15,
+    20
+   ],
+   "report_delay_weeks": 4,
+   "extra_money_requests": 1,
+   "missed_contacts": 1
+  },
+  "context": {
+   "security_level": 2,
+   "price_change_pct": 14,
+   "fx_imports": true,
+   "satellite_progress": 0.25
+  },
+  "is_sample": true
+ }
+]

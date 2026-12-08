@@ -1,0 +1,30 @@
+# Project Radar scoring rules, version controlled and reviewed by DBE risk.
+# Points add up; bands decide the traffic light. Change a number here, not in code.
+version: "2026.12-1"
+bands:
+  red: 50      # 50 or more points
+  amber: 25    # 25 to 49 points
+
+satellite:
+  # Gap between planned progress and satellite-estimated progress (0 to 1).
+  gap_high: {above: 0.40, points: 25}
+  gap_mid: {above: 0.20, points: 12}
+  # An officer verdict or latest automatic check of "none" (no visible change).
+  no_change: 25
+
+behaviour:
+  days_late_avg_last3:
+    - {above: 30, points: 25}
+    - {above: 10, points: 12}
+  report_delay_weeks:
+    - {above: 4, points: 15}
+    - {above: 1, points: 6}
+  extra_money_request: {each: 8, max: 16}
+  missed_contact: {each: 6, max: 18}
+
+context:
+  security_level_each: 6      # level 0 to 3
+  price_change_pct:
+    - {above: 20, points: 10}
+    - {above: 10, points: 5}
+  fx_imports: 6

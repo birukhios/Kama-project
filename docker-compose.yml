@@ -1,0 +1,48 @@
+# Project Radar: one command to run the full stack on a DBE server.
+#   cp .env.example .env   # then edit the secrets
+#   docker compose up -d --build
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: radar
+      POSTGRES_USER: radar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U radar"]
+      interval: 10s
+      retries: 5
+
+  api:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      RADAR_DATABASE_URL: postgresql+psycopg://radar:${POSTGRES_PASSWORD}@db:5432/radar
+    depends_on: {db: {condition: service_healthy}}
+    ports: ["127.0.0.1:8000:8000"]   # put a TLS reverse proxy (Caddy or nginx) in front
+
+  worker:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      RADAR_DATABASE_URL: postgresql+psycopg://radar:${POSTGRES_PASSWORD}@db:5432/radar
+      RADAR_SEED_ON_START: "false"
+    command: ["python", "-m", "app.worker"]
+    depends_on: {db: {condition: service_healthy}, api: {condition: service_started}}
+
+  # Optional: staff log-in with single sign-on. Enable with: docker compose --profile sso up -d
+  keycloak:
+    profiles: [sso]
+    image: quay.io/keycloak/keycloak:26.0
+    command: ["start-dev"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-change-me}
+    ports: ["127.0.0.1:8080:8080"]
+
+volumes:
+  dbdata:

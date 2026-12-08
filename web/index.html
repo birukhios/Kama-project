@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Radar MVP</title>
+<meta name="claude:search" content="A working prototype of Project Radar, a project monitoring dashboard for a development bank in Ethiopia. It has a sample loan watchlist with traffic-light risk scores, a list of real public industrial-park and sugar project sites with their reported status, and an in-browser machine-learning image analyser that compares before-and-after satellite images to detect change. Dark, minimal interface in the style of modern product tools such as Framer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, precise product tool, like a shipped Framer-era app.
+   IDEA: a radar console: every project is a blip that is green, amber or red.
+   PICTURE: the live watchlist and Ethiopia map share the first screen; the analyser shows before, after and the change map.
+   COLOUR and TYPE: near-black canvas, white ink, electric blue accent; Inter Tight titles, Inter body.
+   LAYOUT: KPI strip, tabs, then list + map; detail opens as a side sheet. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#09090b);--panel:light-dark(#ffffff,#121215);--line:light-dark(#e4e6ea,#232329);--ink:light-dark(#0b0c0e,#f4f4f5);--mute:light-dark(#5b6170,#9a9aa6);--blue:#0099ff;--red:#ff4d4f;--amber:#f5a524;--green:#17c964;--soft:light-dark(#f0f2f5,#18181c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;letter-spacing:-.02em;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.c-red{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
+.c-amber{color:var(--amber);background:color-mix(in srgb,var(--amber) 16%,transparent)}
+.c-green{color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
+.c-grey{color:var(--mute);background:var(--soft)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px max(4vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Inter Tight";font-weight:700;font-size:18px}
+.brand svg{width:28px;height:28px}
+.top small{color:var(--mute);font-size:13px}
+.hero{padding:28px max(4vw,16px) 8px;max-width:1320px;margin:0 auto;animation:rise .5s ease both}
+.hero h1{font-size:clamp(28px,4vw,44px);line-height:1.05;font-weight:600}
+.hero p{color:var(--mute);margin:8px 0 0;max-width:68ch}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:20px max(4vw,16px);max-width:1320px;margin:0 auto}
+.kpi{padding:16px 18px}
+.kpi b{display:block;font-family:"Inter Tight";font-size:clamp(24px,3vw,34px);font-weight:600;letter-spacing:-.02em}
+.kpi span{color:var(--mute);font-size:13px}
+@media(max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:0 max(4vw,16px) 16px;max-width:1320px;margin:0 auto}
+.tab{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:9px 16px;min-height:42px;font-weight:500;font-size:14px;color:var(--mute)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+[hidden]{display:none!important}
+</style>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#0099ff" stroke-width="2"/><circle cx="16" cy="16" r="8" fill="none" stroke="#0099ff" stroke-opacity=".5" stroke-width="2"/><path d="M16 16 L27 9" stroke="#0099ff" stroke-width="2.5" stroke-linecap="round"/><circle cx="22" cy="20" r="2.5" fill="#ff4d4f"/></svg>Project Radar</div>
+  <small>Development Bank of Ethiopia · MVP for KAMA 2026</small>
+</header>
+<section class="hero">
+  <h1 id="headline">Projects that need a visit this week</h1>
+  <p id="lede">Each funded project is scored from satellite progress, borrower behaviour and regional stress. Click a project to see why, check the imagery, and record what you find.</p>
+</section>
+<section class="kpis" id="kpis"></section>
+<nav class="tabs" role="tablist" aria-label="Views">
+  <button class="tab" role="tab" data-view="loans">Loan watchlist (sample)</button>
+  <button class="tab" role="tab" data-view="sites">Real project sites</button>
+  <button class="tab" role="tab" data-view="analyse">Image analyser (ML)</button>
+</nav>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;padding:0 max(4vw,16px) 24px;max-width:1320px;margin:0 auto}
+@media(max-width:960px){.main{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:14px;border-bottom:1px solid var(--line)}
+.bar input,.bar select{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:16px;min-height:42px}
+.bar input{flex:1 1 180px}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--mute);font-weight:500;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer;transition:background .15s}
+tbody tr:hover,tbody tr.sel{background:var(--soft)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pname{font-weight:600}.psub{color:var(--mute);font-size:13px}
+.why{color:var(--mute);font-size:13px}
+.empty{padding:32px;text-align:center;color:var(--mute)}
+.mapwrap{padding:14px;align-self:start}
+.mapwrap h2{font-size:17px;font-weight:600;margin:2px 4px 8px}
+#map{width:100%;height:auto;display:block}
+#map .blip{cursor:pointer}
+.ring{animation:pulse 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{from{opacity:.7;transform:scale(.6)}to{opacity:0;transform:scale(2.2)}}
+.legend{display:flex;gap:10px;flex-wrap:wrap;padding:4px}
+@media(max-width:600px){.hide-s{display:none}}
+</style>
+<section class="main" id="v-list">
+  <div class="panel" style="overflow:hidden">
+    <div class="bar">
+      <input id="q" type="search" placeholder="Search name, sector or region" aria-label="Search">
+      <select id="fs" aria-label="Status"><option value="">All statuses</option><option value="red">Red</option><option value="amber">Yellow</option><option value="green">Green</option></select>
+      <select id="fsec" aria-label="Sector"><option value="">All sectors</option></select>
+    </div>
+    <div class="scroll"><table>
+      <thead id="thead"></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p class="why" id="listnote" style="padding:12px 14px;margin:0"></p>
+  </div>
+  <div class="panel mapwrap">
+    <h2 id="maptitle">Where the risk is</h2>
+    <svg id="map" viewBox="0 0 620 480" role="img" aria-label="Map of Ethiopia with project locations coloured by status"></svg>
+    <div class="legend" id="legend"></div>
+    <p class="why" style="margin:8px 4px 0">Simplified country outline; dots at approximate locations.</p>
+  </div>
+</section>
+
+<style>
+.an{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:0 max(4vw,16px) 24px;max-width:1320px;margin:0 auto}
+@media(max-width:960px){.an{grid-template-columns:minmax(0,1fr)}}
+.an .panel{padding:18px}
+.an h2{font-size:20px;font-weight:600;margin-bottom:6px}
+.drop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:14px 0}
+.slot{border:1.5px dashed var(--line);border-radius:12px;min-height:150px;display:grid;place-items:center;text-align:center;padding:10px;position:relative;overflow:hidden;cursor:pointer;color:var(--mute);font-size:14px}
+.slot.has{border-style:solid;padding:0}
+.slot img{width:100%;height:100%;object-fit:cover;display:block}
+.slot b{position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:500}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row select{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:42px;font-size:16px;flex:1 1 220px}
+.outs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.outs canvas{width:100%;height:auto;border-radius:10px;display:block;background:var(--soft)}
+.met{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.met div{background:var(--soft);border-radius:10px;padding:12px}
+.met span{display:block;color:var(--mute);font-size:12px}
+.met b{font-family:"Inter Tight";font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.verdict{font-family:"Inter Tight";font-size:clamp(22px,3vw,30px);font-weight:600;line-height:1.15;margin:4px 0 6px}
+.cls{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.cls div{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;gap:10px;align-items:center;font-size:14px}
+.cls i{width:14px;height:14px;border-radius:4px}
+.cls em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:9ch}
+.steps{margin:10px 0 0;padding-left:20px;color:var(--mute);font-size:14px}
+.steps li{margin:4px 0}
+.prog{height:6px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:10px}
+.prog div{height:100%;width:0;background:var(--blue);transition:width .2s}
+</style>
+<section class="an" id="v-analyse" hidden>
+  <div class="panel">
+    <h2>Compare two images of the same site</h2>
+    <p class="why" style="margin:0">Take two screenshots of the same view at the same zoom, an older one and a newer one, from Google Earth's historical imagery or Copernicus Browser. The analyser groups every pixel into land-cover types with k-means clustering, then measures what changed.</p>
+    <div class="row" style="margin-top:14px"><select id="aproj" aria-label="Project to analyse"></select></div>
+    <div class="drop">
+      <label class="slot" id="s-before">Before image<br>tap to upload<input type="file" accept="image/*" data-slot="before"></label>
+      <label class="slot" id="s-after">After image<br>tap to upload<input type="file" accept="image/*" data-slot="after"></label>
+    </div>
+    <div class="row">
+      <button class="btn pri" id="run">Analyse change</button>
+      <button class="btn" id="sample">Load Hawassa example</button>
+    </div>
+    <div class="prog"><div id="pbar"></div></div>
+    <ol class="steps">
+      <li>Both images are scaled to the same size.</li>
+      <li>Each pixel gets five features: red, green, blue, greenness and edge strength.</li>
+      <li>K-means groups pixels from both images into 5 clusters, named by their colour: vegetation, roofs and concrete, bare soil, dark surfaces.</li>
+      <li>The share of each type is compared, and pixels whose type changed are marked.</li>
+    </ol>
+  </div>
+  <div class="panel" id="aout">
+    <h2>Result</h2>
+    <p class="why" id="aempty">Upload two images or load the Hawassa example, then press Analyse change.</p>
+    <div id="ares" hidden>
+      <div class="verdict" id="vtext"></div>
+      <p class="why" id="vsub" style="margin:0"></p>
+      <div class="met"><div><span>Structural change</span><b id="m1"></b></div><div><span>Roofs and concrete</span><b id="m2"></b></div><div><span>Vegetation</span><b id="m3"></b></div></div>
+      <div class="outs"><div><canvas id="cmap"></canvas><p class="cap">Land cover found in the after image</p></div><div><canvas id="cchg"></canvas><p class="cap">Changed pixels in blue</p></div></div>
+      <div class="cls" id="clist"></div>
+      <div class="row" style="margin-top:14px"><button class="btn pri" id="apply">Apply result to project</button><span class="psub" id="applied"></span></div>
+      <p class="cap" style="margin-top:12px">Colour clustering is a first screen, not proof: shadows, season and cloud also change colours. An officer confirms before money moves.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.how{max-width:1320px;margin:0 auto;padding:8px max(4vw,16px) 48px}
+.how h2{font-size:24px;font-weight:600;margin-bottom:6px}
+.how>p{color:var(--mute);margin:0 0 16px;max-width:70ch}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:860px){.rules{grid-template-columns:minmax(0,1fr)}}
+.rule{padding:18px}
+.rule h3{font-size:16px;margin-bottom:8px}
+.rule ul{margin:0;padding-left:18px;color:var(--mute);font-size:14px}
+.rule li{margin:3px 0}
+.rule li b{color:var(--ink);font-weight:600}
+.note{color:var(--mute);font-size:13px;margin-top:16px}
+</style>
+<section class="how" id="v-how">
+  <h2>How the loan score works</h2>
+  <p>Simple rules a loan officer can check by hand. Points add up: 50 or more is red, 25 to 49 is yellow, under 25 is green. The image analyser feeds the satellite rule.</p>
+  <div class="rules">
+    <div class="panel rule"><h3>Satellite progress</h3><ul>
+      <li>Progress far behind plan (gap over 40%): <b>25</b></li>
+      <li>Somewhat behind plan (gap 20–40%): <b>12</b></li>
+      <li>Imagery shows no change (officer or analyser): <b>25</b></li>
+      <li>Imagery shows progress: <b>0</b></li></ul></div>
+    <div class="panel rule"><h3>Borrower behaviour</h3><ul>
+      <li>Average days late (last 3 months) over 30: <b>25</b>, over 10: <b>12</b></li>
+      <li>Progress report over 4 weeks late: <b>15</b>, over 1 week: <b>6</b></li>
+      <li>Each extra-money request: <b>8</b> (max 16)</li>
+      <li>Each missed contact or visit: <b>6</b> (max 18)</li></ul></div>
+    <div class="panel rule"><h3>Region and sector stress</h3><ul>
+      <li>Regional security level 0 to 3: <b>6</b> per level</li>
+      <li>Key input or output price moved over 20%: <b>10</b>, over 10%: <b>5</b></li>
+      <li>Imports paid in foreign currency: <b>6</b></li></ul></div>
+  </div>
+  <p class="note">Loan watchlist: all borrowers, amounts and signals are sample data. Real project sites: public projects with status taken from the linked news and agency sources; they are not presented as DBE borrowers and carry no credit score. Hawassa imagery: Google Earth (Jan 2022, Apr 2026) and Sentinel-2 via Copernicus Browser (30 Nov 2026), screenshots for demonstration only.</p>
+</section>
+
+<style>
+.sheet{position:fixed;inset:0 0 0 auto;width:min(560px,100vw);background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:20;overflow-y:auto;box-shadow:-30px 0 60px rgba(0,0,0,.25)}
+.sheet.open{transform:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .3s;z-index:15}
+.scrim.open{opacity:1;pointer-events:auto}
+.sh{padding:22px 24px;border-bottom:1px solid var(--line)}
+.sh h2{font-size:24px;font-weight:600;margin:8px 0 2px}
+.x{float:right;background:var(--soft);border:1px solid var(--line);border-radius:10px;width:42px;height:42px;font-size:20px}
+.sec{padding:20px 24px;border-bottom:1px solid var(--line)}
+.sec h3{font-size:15px;font-weight:600;margin-bottom:12px}
+.gauge{display:flex;align-items:baseline;gap:10px}
+.gauge b{font-family:"Inter Tight";font-size:48px;font-weight:600;line-height:1}
+.meter{height:8px;background:var(--soft);border-radius:9px;margin:10px 0 4px;overflow:hidden}
+.meter div{height:100%;border-radius:9px}
+.reasons{list-style:none;margin:12px 0 0;padding:0}
+.reasons li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.reasons li span:last-child{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.sig{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:14px;padding:7px 0;border-top:1px solid var(--line)}
+.sig em{font-style:normal;color:var(--mute);text-align:right}
+.spark{width:100%;height:56px;display:block;margin-top:6px}
+.cmp{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1058/368;background:var(--soft)}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmp .after{clip-path:inset(0 0 0 var(--cut,50%))}
+.cmp .line{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.cmp .tag{position:absolute;top:8px;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;font-size:12px}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+.s2{width:100%;border-radius:12px;margin-top:10px;display:block}
+.cap{color:var(--mute);font-size:13px;margin:6px 0 0}
+.noimg{border:1px dashed var(--line);border-radius:12px;padding:16px;color:var(--mute);font-size:14px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--soft);text-decoration:none;color:var(--ink);font-weight:500;font-size:14px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.on{outline:2px solid var(--blue)}
+.btn:disabled{opacity:.5;cursor:default}
+textarea{width:100%;min-height:80px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;resize:vertical}
+.log{list-style:none;padding:0;margin:12px 0 0;font-size:14px}
+.log li{padding:8px 0;border-top:1px solid var(--line)}
+.log small{color:var(--mute);display:block}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.facts div{background:var(--soft);border-radius:10px;padding:10px}
+.facts span{display:block;color:var(--mute);font-size:12px}
+.facts b{font-variant-numeric:tabular-nums}
+.mlbox{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;margin-top:12px}
+</style>
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" aria-label="Project detail"></aside>
+
+<script>
+{
+let P=[
+{id:"hawassa",name:"Lake Garment Works PLC",sector:"Textiles",region:"Sidama",place:"Hawassa Industrial Park",lat:7.0669,lng:38.4929,loan:420,disb:80,expected:.9,sat:.6,late:[0,0,5,12,18,26],report:3,extra:1,missed:1,sec:0,price:12,fx:true,img:true},
+{id:"kombolcha",name:"Borkena Agro-Processing",sector:"Food processing",region:"Amhara",place:"near Kombolcha",lat:11.08,lng:39.74,loan:310,disb:60,expected:.6,sat:.08,late:[0,10,22,35,41,48],report:7,extra:2,missed:3,sec:3,price:24,fx:true},
+{id:"adama",name:"Awash Steel Fabrication",sector:"Metal",region:"Oromia",place:"near Adama",lat:8.54,lng:39.27,loan:520,disb:70,expected:.7,sat:.55,late:[0,2,0,3,1,2],report:0,extra:0,missed:0,sec:1,price:18,fx:true},
+{id:"bolelemi",name:"Entoto Pharma Packaging",sector:"Pharmaceuticals",region:"Addis Ababa",place:"Bole Lemi area",lat:8.95,lng:38.86,loan:680,disb:50,expected:.5,sat:.45,late:[0,0,0,0,0,0],report:1,extra:0,missed:0,sec:0,price:8,fx:true},
+{id:"diredawa",name:"Dechatu Leather Works",sector:"Leather",region:"Dire Dawa",place:"near Dire Dawa",lat:9.6,lng:41.86,loan:190,disb:90,expected:.9,sat:.1,late:[5,8,15,20,30,38],report:9,extra:1,missed:2,sec:1,price:15,fx:false},
+{id:"jimma",name:"Gibe Coffee Processing",sector:"Coffee processing",region:"Oromia",place:"near Jimma",lat:7.67,lng:36.83,loan:140,disb:40,expected:.4,sat:.3,late:[0,0,0,4,9,14],report:2,extra:0,missed:1,sec:1,price:22,fx:false},
+{id:"bahirdar",name:"Tana Irrigation Farms",sector:"Irrigated agriculture",region:"Amhara",place:"near Bahir Dar",lat:11.6,lng:37.39,loan:260,disb:75,expected:.75,sat:.7,late:[0,0,0,0,2,0],report:0,extra:0,missed:0,sec:2,price:6,fx:false},
+{id:"wonji",name:"Rift Sugar Outgrowers",sector:"Sugar",region:"Oromia",place:"near Wonji",lat:8.43,lng:39.24,loan:230,disb:100,expected:1,sat:.82,late:[0,1,0,2,0,0],report:0,extra:0,missed:0,sec:0,price:9,fx:false},
+{id:"debrebirhan",name:"Basso Glass Works",sector:"Construction materials",region:"Amhara",place:"near Debre Birhan",lat:9.68,lng:39.53,loan:360,disb:35,expected:.35,sat:.05,late:[0,0,0,0,0,3],report:5,extra:1,missed:2,sec:2,price:26,fx:true},
+{id:"gambella",name:"Baro Valley Rice",sector:"Irrigated agriculture",region:"Gambella",place:"near Gambella",lat:8.25,lng:34.59,loan:180,disb:85,expected:.85,sat:.2,late:[12,20,31,40,52,60],report:12,extra:2,missed:4,sec:2,price:11,fx:false},
+{id:"arbaminch",name:"Abaya Fruit Export",sector:"Horticulture",region:"South Ethiopia",place:"near Arba Minch",lat:6.03,lng:37.55,loan:95,disb:55,expected:.55,sat:.5,late:[0,0,0,0,0,0],report:0,extra:0,missed:0,sec:0,price:4,fx:false},
+{id:"mekelle",name:"Quiha Cement Supplies",sector:"Construction materials",region:"Tigray",place:"near Mekelle",lat:13.47,lng:39.51,loan:410,disb:60,expected:.6,sat:.25,late:[0,0,8,15,15,20],report:4,extra:1,missed:1,sec:2,price:14,fx:true}
+];
+// Real public project sites. Status from the linked source; coordinates approximate.
+let S=[
+{id:"r-hawassa",name:"Hawassa Industrial Park",sector:"Industrial park",region:"Sidama",lat:7.0669,lng:38.4929,st:"op",status:"Operational: one of the first parks in production",src:"https://ethiopianembassy.be/?p=12156",img:true,exact:true},
+{id:"r-bolelemi",name:"Bole Lemi Industrial Park I",sector:"Industrial park",region:"Addis Ababa",lat:8.955,lng:38.868,st:"op",status:"Operational since 2014; factories rented to more than 12 firms",src:"https://ipp.unido.org/node/596"},
+{id:"r-kilinto",name:"Kilinto Industrial Park",sector:"Industrial park",region:"Addis Ababa",lat:8.87,lng:38.83,st:"op",status:"Construction completed in 2019; pharmaceuticals",src:"https://www.worldbank.org/en/news/feature/2019/11/18/ethiopias-industrial-parks-are-making-jobs-a-reality"},
+{id:"r-kombolcha",name:"Kombolcha Industrial Park",sector:"Industrial park",region:"Amhara",lat:11.09,lng:39.74,st:"op",status:"In production; now a special economic zone",src:"https://ethiopianembassy.be/?p=12156"},
+{id:"r-mekelle",name:"Mekelle Industrial Park",sector:"Industrial park",region:"Tigray",lat:13.45,lng:39.49,st:"op",status:"Was in production; region affected by the 2020–22 conflict",src:"https://ethiopianembassy.be/?p=12156"},
+{id:"r-adama",name:"Adama Industrial Park",sector:"Industrial park",region:"Oromia",lat:8.53,lng:39.29,st:"op",status:"Inaugurated October 2017; 19 sheds",src:"https://investethiopia.gov.et/?p=4962"},
+{id:"r-jimma",name:"Jimma Industrial Park",sector:"Industrial park",region:"Oromia",lat:7.69,lng:36.86,st:"op",status:"Inaugurated; 9 sheds, textiles and agro-processing",src:"https://investethiopia.gov.et/?p=4962"},
+{id:"r-debrebirhan",name:"Debre Birhan Industrial Park",sector:"Industrial park",region:"Amhara",lat:9.66,lng:39.51,st:"op",status:"Producing, including malt for local brewers",src:"https://allafrica.com/stories/202409190590.html"},
+{id:"r-kuraz1",name:"Omo Kuraz I Sugar Project",sector:"Sugar",region:"South Ethiopia",lat:6.1,lng:35.98,st:"stalled",status:"Reported at a standstill",src:"https://www.thereporterethiopia.com/47953/"},
+{id:"r-kuraz23",name:"Omo Kuraz II and III Sugar Factories",sector:"Sugar",region:"South Ethiopia",lat:6.3,lng:36.02,st:"op",status:"Built and operational",src:"https://addisfortune.news/sugar-privatisation-draws-ten-companies"},
+{id:"r-tendaho",name:"Tendaho Sugar Factory",sector:"Sugar",region:"Afar",lat:11.68,lng:40.98,st:"risk",status:"Affected by conflict and weather; most staff terminated",src:"https://www.thereporterethiopia.com/42617/"},
+{id:"r-welkait",name:"Welkait Sugar Project",sector:"Sugar",region:"Northwest Ethiopia",lat:13.95,lng:37.05,st:"stalled",status:"War-affected; government seeking 42 billion birr to finish",src:"https://www.thereporterethiopia.com/42617/"},
+{id:"r-arjo",name:"Arjo Dedessa Sugar Factory",sector:"Sugar",region:"Oromia",lat:8.65,lng:36.42,st:"risk",status:"Behind schedule; construction reported unfinished in 2022",src:"https://addisfortune.news/?p=23301"},
+{id:"r-beles",name:"Tana Beles Sugar Factory",sector:"Sugar",region:"Amhara / Benishangul-Gumuz",lat:11.33,lng:36.35,st:"op",status:"Operating as a subsidiary of the sugar group",src:"https://www.thereporterethiopia.com/?p=47953"}
+];
+/* ---------- API layer: used when served by the Project Radar backend ---------- */
+const API={on:false,key:""};try{API.key=sessionStorage.getItem("radar-key")||""}catch(e){}
+async function api(path,opt={}){
+  const h=Object.assign({},opt.headers||{});if(API.key)h["X-API-Key"]=API.key;
+  const r=await fetch("api"+path,Object.assign({},opt,{headers:h}));
+  if(r.status===401||r.status===403){askKey(r.status===403?"Your key cannot do this. Use an officer or admin key.":"Sign in with your API key.");throw new Error("auth")}
+  if(!r.ok)throw new Error("HTTP "+r.status);return r.json();
+}
+function askKey(msg){
+  let d=document.getElementById("keybox");if(!d){d=document.createElement("form");d.id="keybox";d.className="panel";d.style.cssText="position:fixed;z-index:40;left:50%;top:90px;transform:translateX(-50%);padding:18px;width:min(420px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.3)";document.body.append(d)}
+  d.innerHTML=`<h3 style="margin-bottom:6px">Sign in</h3><p class="why" style="margin:0 0 10px">${esc(msg)}</p><input id="kin" type="password" autocomplete="current-password" style="width:100%;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--soft)" aria-label="API key"><div class="links"><button class="btn pri">Sign in</button></div>`;
+  d.onsubmit=e=>{e.preventDefault();API.key=$("kin").value.trim();try{sessionStorage.setItem("radar-key",API.key)}catch(x){}d.remove();boot()};$("kin").focus();
+}
+const fromApi=x=>x.kind==="loan"?{id:x.id,name:x.name,sector:x.sector,region:x.region,place:x.place,lat:x.lat,lng:x.lng,loan:x.loan_m_birr,disb:x.disbursed_pct,expected:x.planned_progress,sat:x.context.satellite_progress??x.planned_progress,late:x.behaviour.days_late||[0],report:x.behaviour.report_delay_weeks||0,extra:x.behaviour.extra_money_requests||0,missed:x.behaviour.missed_contacts||0,sec:x.context.security_level||0,price:x.context.price_change_pct||0,fx:!!x.context.fx_imports,img:x.id==="hawassa",server:x.score,iv:x.imagery_verdict,isrc:x.imagery_source}
+  :{id:x.id,name:x.name,sector:x.sector,region:x.region,lat:x.lat,lng:x.lng,st:x.public_status,status:x.status_text,src:x.source_url,exact:x.location_exact,img:x.id==="r-hawassa",iv:x.imagery_verdict,isrc:x.imagery_source};
+async function load(){
+  const all=await api("/projects");API.on=true;
+  P=all.filter(x=>x.kind==="loan").map(fromApi);S=all.filter(x=>x.kind==="site").map(fromApi);
+  for(const p of [...P,...S]){const s=st(p.id);s.verdict=p.iv||"";s.vsrc=p.isrc==="Officer"?"officer":p.iv?"ml":""}
+}
+async function loadNotes(id){try{const d=await api("/projects/"+encodeURIComponent(id));const s=st(id);s.notes=d.notes.map(n=>({t:n.text,d:new Date(n.at).toLocaleString()+" · "+n.by}));const c=d.checks.find(c=>c.method==="upload-kmeans");if(c)s.ml={text:c.metrics.summary,change:c.metrics.structural_change_pct,dBuilt:c.metrics.built_change_pts,dVeg:c.metrics.vegetation_change_pts,d:new Date(c.at).toLocaleDateString()};if(sel===id)openAny(id,true)}catch(e){}}
+async function boot(){try{await load()}catch(e){if(e.message==="auth")return}setView(location.hash.slice(1)||"loans")}
+const KEY="radar-v1";let store={};try{store=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const st=id=>store[id]||(store[id]={verdict:"",notes:[]});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const $=id=>document.getElementById(id);
+const lab={red:"Red",amber:"Yellow",green:"Green",grey:"Not checked"};
+const col={red:"var(--red)",amber:"var(--amber)",green:"var(--green)",grey:"var(--mute)"};
+const chip=(k,t)=>`<span class="chip c-${k}"><i></i>${t||lab[k]}</span>`;
+const birr=m=>m>=1000?`${(m/1000).toFixed(2)}B birr`:`${m}M birr`;
+const pct=v=>`${v>0?"+":""}${v.toFixed(1)} pts`;
+
+function score(p){
+  if(API.on&&p.server)return{s:p.server.points,r:p.server.reasons.map(x=>[x.text,x.points]),k:p.server.band};
+  const r=[],s0=st(p.id),v=s0.verdict,gap=p.expected-p.sat,src=s0.vsrc==="ml"?"Analyser":"Officer";
+  if(v==="none")r.push([`${src}: no visible change on imagery`,25]);
+  else if(v==="progress"){}
+  else if(gap>.4)r.push([`Satellite: ${Math.round(p.sat*100)}% built vs ${Math.round(p.expected*100)}% planned`,25]);
+  else if(gap>.2)r.push([`Satellite: progress ${Math.round(gap*100)} points behind plan`,12]);
+  const l=avg(p.late.slice(-3));
+  if(l>30)r.push([`Paying ${Math.round(l)} days late on average`,25]);else if(l>10)r.push([`Paying ${Math.round(l)} days late on average`,12]);
+  if(p.report>4)r.push([`Progress report ${p.report} weeks late`,15]);else if(p.report>1)r.push([`Progress report ${p.report} weeks late`,6]);
+  if(p.extra)r.push([`${p.extra} request${p.extra>1?"s":""} for extra money`,Math.min(16,p.extra*8)]);
+  if(p.missed)r.push([`${p.missed} missed contact${p.missed>1?"s":""} or visit${p.missed>1?"s":""}`,Math.min(18,p.missed*6)]);
+  if(p.sec)r.push([`Security stress in ${p.region} (level ${p.sec})`,p.sec*6]);
+  if(p.price>20)r.push([`Key prices moved ${p.price}%`,10]);else if(p.price>10)r.push([`Key prices moved ${p.price}%`,5]);
+  if(p.fx)r.push(["Imports paid in foreign currency",6]);
+  r.sort((a,b)=>b[1]-a[1]);
+  const s=r.reduce((t,x)=>t+x[1],0);
+  return{s,r,k:s>=50?"red":s>=25?"amber":"green"};
+}
+// Real sites: public status, adjusted by the image check. No credit score.
+function siteState(p){
+  const v=st(p.id).verdict;let k=p.st==="stalled"?"red":p.st==="risk"?"amber":"green",why=p.status;
+  if(v==="none"&&p.st!=="op"){k="red";why="Imagery shows no change at a site reported unfinished"}
+  else if(v==="progress"&&p.st!=="op"){k="amber";why="Imagery shows activity at a site reported unfinished"}
+  else if(v==="none"&&p.st==="op"){why=p.status+"; imagery shows no change"}
+  return{k,why,s:k==="red"?3:k==="amber"?2:1};
+}
+
+let view="loans",sortK="s",sortD=-1,sel=null;
+function setView(v){
+  view=["loans","sites","analyse"].includes(v)?v:"loans";
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.view===view));
+  $("v-list").hidden=view==="analyse";$("v-analyse").hidden=view!=="analyse";$("v-how").hidden=view==="sites";
+  sortK="s";sortD=-1;$("q").value="";$("fs").value="";
+  const secs=[...new Set((view==="sites"?S:P).map(p=>p.sector))].sort();
+  $("fsec").innerHTML=`<option value="">All sectors</option>`+secs.map(s=>`<option>${esc(s)}</option>`).join("");
+  if(location.hash.slice(1)!==view)history.replaceState(null,"","#"+view);
+  render();
+}
+
+function render(){
+  if(view==="sites")return renderSites();
+  const all=P.map(p=>({...p,...score(p)}));
+  const red=all.filter(p=>p.k==="red"),amb=all.filter(p=>p.k==="amber");
+  const atRisk=red.concat(amb).reduce((t,p)=>t+p.loan,0);
+  $("kpis").innerHTML=kpis([[all.length,"Projects monitored"],[red.length,"Red: visit now","var(--red)"],[amb.length,"Yellow: watch","var(--amber)"],[birr(atRisk),"Loans on red or yellow"],[all.filter(p=>st(p.id).verdict).length+" / "+all.length,"Imagery checked"]]);
+  if(view==="analyse"){$("headline").textContent="Check a site with machine learning";$("lede").textContent="Upload a before and an after image of the same place. The analyser measures how much the land changed and can feed the result into a project's score.";return}
+  $("headline").textContent=red.length?`${red.length} projects need a visit this week`:"No project needs an urgent visit";
+  $("lede").textContent="Each funded project is scored from satellite progress, borrower behaviour and regional stress. Click a project to see why, check the imagery, and record what you find.";
+  $("thead").innerHTML=`<tr><th data-k="s">Status</th><th data-k="name">Project</th><th class="hide-s">Top reason</th><th data-k="loan" style="text-align:right">Loan</th></tr>`;
+  const list=filt(all);
+  $("rows").innerHTML=list.length?list.map(p=>`<tr data-id="${p.id}" class="${p.id===sel?"sel":""}" tabindex="0"><td>${chip(p.k)}<div class="psub" style="margin-top:4px">${p.s} pts</div></td><td><div class="pname">${esc(p.name)}</div><div class="psub">${esc(p.sector)} · ${esc(p.place)}</div></td><td class="hide-s why">${esc(p.r[0]?p.r[0][0]:"No warning signs")}</td><td class="n">${birr(p.loan)}</td></tr>`).join(""):empty(4);
+  $("listnote").textContent="Sample portfolio: borrower names, amounts and signals are invented for this demo.";
+  $("maptitle").textContent="Where the risk is";
+  $("legend").innerHTML=chip("red","Red: visit now")+chip("amber","Yellow: watch")+chip("green","Green: on track");
+  drawMap(all);if(sel&&P.some(p=>p.id===sel))openLoan(sel,true);
+}
+function renderSites(){
+  const all=S.map(p=>({...p,...siteState(p)}));
+  $("kpis").innerHTML=kpis([[all.length,"Public project sites"],[all.filter(p=>p.k==="red").length,"Stalled or no change","var(--red)"],[all.filter(p=>p.k==="amber").length,"At risk or behind","var(--amber)"],[all.filter(p=>p.st==="op").length,"Reported operational"],[all.filter(p=>st(p.id).ml).length+" / "+all.length,"Analysed with ML"]]);
+  $("headline").textContent="Real project sites, watched from space";
+  $("lede").textContent="Public industrial parks and sugar projects, with their status as reported in the press and by agencies. Open a site to check it in Google Earth or Sentinel, then run the analyser.";
+  $("thead").innerHTML=`<tr><th data-k="s">Status</th><th data-k="name">Site</th><th class="hide-s">Reported status</th><th>Source</th></tr>`;
+  const list=filt(all);
+  $("rows").innerHTML=list.length?list.map(p=>`<tr data-id="${p.id}" class="${p.id===sel?"sel":""}" tabindex="0"><td>${chip(p.k,{red:"Stalled",amber:"At risk",green:"Operational"}[p.k])}</td><td><div class="pname">${esc(p.name)}</div><div class="psub">${esc(p.sector)} · ${esc(p.region)}</div></td><td class="hide-s why">${esc(p.why)}</td><td><a class="why" href="${esc(p.src)}" target="_blank" rel="noopener">${esc(new URL(p.src).hostname.replace("www.",""))}</a></td></tr>`).join(""):empty(4);
+  $("listnote").textContent="Status from the linked public sources; these sites are not presented as DBE borrowers. Coordinates are approximate: the Google Earth button searches by name.";
+  $("maptitle").textContent="Public project sites";
+  $("legend").innerHTML=chip("red","Stalled")+chip("amber","At risk")+chip("green","Operational");
+  drawMap(all);if(sel&&S.some(p=>p.id===sel))openSite(sel,true);
+}
+const kpis=a=>a.map(([b,s,c],i)=>`<div class="panel kpi" style="animation:rise .5s ${i*.05}s ease both"><b style="${c?"color:"+c:""}">${esc(b)}</b><span>${s}</span></div>`).join("");
+const empty=n=>`<tr><td colspan="${n}" class="empty">Nothing matches. Clear the search or filters.</td></tr>`;
+function filt(all){
+  const q=$("q").value.toLowerCase(),fs=$("fs").value,fsec=$("fsec").value;
+  const l=all.filter(p=>(!fs||p.k===fs)&&(!fsec||p.sector===fsec)&&(!q||`${p.name} ${p.sector} ${p.region} ${p.place||""}`.toLowerCase().includes(q)));
+  return l.sort((a,b)=>sortK==="name"?-sortD*a.name.localeCompare(b.name):sortD*(a[sortK]-b[sortK]));
+}
+
+const OUT=[[33,7.8],[33.6,8.4],[34.1,8.6],[34.3,10.6],[35,11.8],[35.6,12.6],[36.5,14.3],[37.9,14.9],[38.5,14.4],[39.2,14.6],[40,14.4],[40.9,14.1],[41.7,13.3],[42.4,12.5],[41.8,11.7],[42.3,11.1],[42.8,10.9],[43.1,9.6],[43.9,9],[44.9,8],[47.9,8],[44.9,4.9],[43.7,4.9],[42.8,4.2],[41.9,3.95],[41.2,3.9],[40.8,4.2],[39.8,3.8],[39.5,3.4],[38.6,3.6],[37.1,4.3],[36,4.4],[35.3,5.4],[34.7,6.4],[33.8,6.9]];
+const X=lng=>(lng-32.6)*40,Y=lat=>(15.2-lat)*40;
+function drawMap(all){
+  const d="M"+OUT.map(([a,b])=>`${X(a).toFixed(1)} ${Y(b).toFixed(1)}`).join("L")+"Z";
+  const grid=[6,8,10,12,14].map(l=>`<line x1="0" x2="620" y1="${Y(l)}" y2="${Y(l)}" stroke="var(--line)" stroke-dasharray="2 6"/>`).join("");
+  const pts=all.slice().sort((a,b)=>a.s-b.s).map(p=>{const x=X(p.lng),y=Y(p.lat),r=p.id===sel?11:8,sq=view==="sites";
+    return `<g>${p.k==="red"?`<circle class="ring" cx="${x}" cy="${y}" r="9" fill="none" stroke="${col[p.k]}" stroke-width="2"/>`:""}${sq?`<rect class="blip" data-id="${p.id}" x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="3" transform="rotate(45 ${x} ${y})" fill="${col[p.k]}" stroke="var(--panel)" stroke-width="2"><title>${esc(p.name)}</title></rect>`:`<circle class="blip" data-id="${p.id}" cx="${x}" cy="${y}" r="${r}" fill="${col[p.k]}" stroke="var(--panel)" stroke-width="2"><title>${esc(p.name)} · ${lab[p.k]} · ${p.s} pts</title></circle>`}</g>`}).join("");
+  $("map").innerHTML=`${grid}<path d="${d}" fill="var(--soft)" stroke="var(--mute)" stroke-opacity=".5" stroke-width="1.5" stroke-linejoin="round"/><circle cx="${X(38.75)}" cy="${Y(9.02)}" r="3" fill="var(--mute)"/><text x="${X(38.75)+8}" y="${Y(9.02)-8}" font-size="12" fill="var(--mute)">Addis Ababa</text>${pts}`;
+}
+
+function spark(a){
+  const W=480,H=56,m=Math.max(30,...a),yy=v=>(H-6-v/m*(H-16)).toFixed(1);
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Days late over six months"><line x1="0" x2="${W}" y1="${yy(30)}" y2="${yy(30)}" stroke="var(--red)" stroke-dasharray="3 4" stroke-opacity=".6"/><polyline points="${a.map((v,i)=>`${(i/(a.length-1)*(W-8)+4).toFixed(1)},${yy(v)}`).join(" ")}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+}
+const links=(p,byName)=>`<div class="links"><a class="btn" href="https://browser.dataspace.copernicus.eu/?zoom=15&lat=${p.lat}&lng=${p.lng}&datasetId=S2_L2A_CDAS&cloudCoverage=30" target="_blank" rel="noopener">Open in Copernicus (Sentinel)</a><a class="btn" href="${byName?`https://earth.google.com/web/search/${encodeURIComponent(p.name+", Ethiopia")}`:`https://earth.google.com/web/@${p.lat},${p.lng},1500a,1800d,35y,0h,0t,0r`}" target="_blank" rel="noopener">Open in Google Earth</a><button class="btn pri" data-analyse="${p.id}">Analyse images</button></div>`;
+const hawassaImgs=`<div class="cmp" id="cmp"><img src="ge-2022.jpg" alt="Google Earth image of the site, January 2022"><img class="after" src="ge-2026.jpg" alt="Google Earth image of the site, April 2026"><div class="line"></div><span class="tag" style="left:8px">Jan 2022</span><span class="tag" style="right:8px">Apr 2026</span></div>
+    <input type="range" id="cut" min="0" max="100" value="50" aria-label="Drag to compare 2022 and 2026">
+    <p class="cap">High-resolution check (Google Earth): drag to compare. Top right: an empty plot in 2022 holds building material by 2026.</p>
+    <img class="s2" src="s2-2026.jpg" alt="Sentinel-2 image of Hawassa Industrial Park, 30 November 2026"><p class="cap">Sentinel-2, 30 Nov 2026, 10 m per pixel: refreshed every 5 days.</p>`;
+const mlBox=s=>s.ml?`<div class="mlbox"><b>ML analysis, ${esc(s.ml.d)}:</b> ${esc(s.ml.text)}. Structural change ${s.ml.change.toFixed(1)}%, roofs and concrete ${pct(s.ml.dBuilt)}, vegetation ${pct(s.ml.dVeg)}.</div>`:"";
+const verdictBtns=s=>`<p class="cap" style="margin-top:14px">What does the imagery show?${s.vsrc==="ml"?" (set by the analyser)":""}</p><div class="links">${[["progress","Progress visible"],["none","No change"],["unclear","Can't tell"]].map(([k,t])=>`<button class="btn ${s.verdict===k?"on":""}" data-v="${k}">${t}</button>`).join("")}</div>`;
+const notes=s=>`<div class="sec"><h3>Officer notes</h3><form id="nf"><textarea id="nt" placeholder="What did you see or hear? For example: site visited, second shed roofed, owner says cement delayed."></textarea><div class="links"><button class="btn pri" type="submit">Save note</button></div></form>
+    <ul class="log">${s.notes.length?s.notes.slice().reverse().map(n=>`<li>${esc(n.t)}<small>${esc(n.d)}</small></li>`).join(""):'<li class="psub">No notes yet.</li>'}</ul></div>`;
+
+function show(html,keep,id){
+  sel=id;$("sheet").innerHTML=html;$("sheet").classList.add("open");$("scrim").classList.add("open");
+  if(!keep){$("sheet").scrollTop=0;$("close").focus()}
+  document.querySelectorAll("#rows tr").forEach(t=>t.classList.toggle("sel",t.dataset.id===id));
+}
+function openLoan(id,keep){
+  const p0=P.find(p=>p.id===id),p={...p0,...score(p0)},s=st(id);
+  show(`<div class="sh"><button class="x" id="close" aria-label="Close">×</button>${chip(p.k)}<h2>${esc(p.name)}</h2><div class="psub">${esc(p.sector)} · ${esc(p.place)}, ${esc(p.region)} · sample borrower</div>
+    <div class="facts"><div><span>Loan</span><b>${birr(p.loan)}</b></div><div><span>Disbursed</span><b>${p.disb}%</b></div><div><span>Planned progress</span><b>${Math.round(p.expected*100)}%</b></div></div></div>
+  <div class="sec"><h3>Risk score</h3><div class="gauge"><b style="color:${col[p.k]}">${p.s}</b><span class="psub">points · 50+ red, 25–49 yellow</span></div>
+    <div class="meter"><div style="width:${Math.min(100,p.s)}%;background:${col[p.k]}"></div></div>
+    <ul class="reasons">${p.r.length?p.r.map(([t,v])=>`<li><span>${esc(t)}</span><span>+${v}</span></li>`).join(""):"<li><span>No warning signs</span><span>0</span></li>"}</ul></div>
+  <div class="sec"><h3>Satellite progress</h3>${p.img?hawassaImgs:`<div class="noimg">Automatic Sentinel-2 change score: <b>${Math.round(p.sat*100)}%</b> built against <b>${Math.round(p.expected*100)}%</b> planned at this disbursement stage.</div>`}
+    ${mlBox(s)}${links(p,false)}${verdictBtns(s)}</div>
+  <div class="sec"><h3>Borrower behaviour</h3>
+    <div class="sig"><span>Days late, last 6 months</span><em>${p.late.join(" · ")}</em></div>${spark(p.late)}
+    <div class="sig"><span>Progress report delay</span><em>${p.report} weeks</em></div>
+    <div class="sig"><span>Requests for extra money (6 months)</span><em>${p.extra}</em></div>
+    <div class="sig"><span>Missed contacts or visits</span><em>${p.missed}</em></div>
+    <div class="sig"><span>Key price change, sector</span><em>${p.price}%</em></div>
+    <div class="sig"><span>Regional security level</span><em>${p.sec} of 3</em></div></div>${notes(s)}`,keep,id);
+}
+function openSite(id,keep){
+  const p0=S.find(p=>p.id===id),p={...p0,...siteState(p0)},s=st(id);
+  show(`<div class="sh"><button class="x" id="close" aria-label="Close">×</button>${chip(p.k,{red:"Stalled",amber:"At risk",green:"Operational"}[p.k])}<h2>${esc(p.name)}</h2><div class="psub">${esc(p.sector)} · ${esc(p.region)} · public project</div>
+    <div class="facts"><div><span>Latitude</span><b>${p.lat.toFixed(3)}${p.exact?"":" ≈"}</b></div><div><span>Longitude</span><b>${p.lng.toFixed(3)}${p.exact?"":" ≈"}</b></div><div><span>Source</span><b><a href="${esc(p.src)}" target="_blank" rel="noopener">${esc(new URL(p.src).hostname.replace("www.",""))}</a></b></div></div></div>
+  <div class="sec"><h3>Reported status</h3><p style="margin:0">${esc(p.status)}.</p>${p.why!==p.status?`<p class="cap">${esc(p.why)}.</p>`:""}</div>
+  <div class="sec"><h3>Satellite check</h3>${p.img?hawassaImgs:`<div class="noimg">Open the site in Google Earth (historical imagery) or Copernicus, take a before and an after screenshot at the same zoom, then press Analyse images.</div>`}
+    ${mlBox(s)}${links(p,!p.exact)}${verdictBtns(s)}</div>${notes(s)}`,keep,id);
+}
+const openAny=(id,keep)=>{id.startsWith("r-")?openSite(id,keep):openLoan(id,keep);if(API.on&&!keep)loadNotes(id)};
+function closeSheet(){sel=null;$("sheet").classList.remove("open");$("scrim").classList.remove("open");render()}
+
+/* ---------- ML image analyser: k-means land-cover clustering + change detection ---------- */
+const A={before:null,after:null,res:null};
+const ALL=()=>[...S.map(p=>["r",p]),...P.map(p=>["l",p])];
+$("aproj").innerHTML=`<optgroup label="Real project sites">${S.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</optgroup><optgroup label="Sample loan portfolio">${P.map(p=>`<option value="${p.id}">${esc(p.name)} (${esc(p.place)})</option>`).join("")}</optgroup>`;
+function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+function setSlot(slot,src){
+  return loadImg(src).then(i=>{A[slot]=i;const el=$("s-"+slot);el.classList.add("has");el.innerHTML=`<img src="${src}" alt="${slot} image"><b>${slot==="before"?"Before":"After"}</b><input type="file" accept="image/*" data-slot="${slot}" aria-label="Replace ${slot} image">`});
+}
+$("v-analyse").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>setSlot(e.target.dataset.slot,r.result);r.readAsDataURL(f)});
+$("sample").addEventListener("click",()=>{$("aproj").value="r-hawassa";Promise.all([setSlot("before","ge-2022.jpg"),setSlot("after","ge-2026.jpg")]).then(run)});
+$("run").addEventListener("click",run);
+
+function pixels(img,W,H){
+  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d",{willReadFrequently:true});
+  x.drawImage(img,0,0,W,H);const d=x.getImageData(0,0,W,H).data,n=W*H,f=new Float32Array(n*5),g=new Float32Array(n);
+  for(let i=0;i<n;i++){const r=d[i*4]/255,gg=d[i*4+1]/255,b=d[i*4+2]/255;f[i*5]=r;f[i*5+1]=gg;f[i*5+2]=b;f[i*5+3]=Math.max(-1,Math.min(1,2*gg-r-b));g[i]=(r+gg+b)/3}
+  for(let y=1;y<H-1;y++)for(let xx=1;xx<W-1;xx++){const i=y*W+xx,gx=g[i-W+1]+2*g[i+1]+g[i+W+1]-g[i-W-1]-2*g[i-1]-g[i+W-1],gy=g[i+W-1]+2*g[i+W]+g[i+W+1]-g[i-W-1]-2*g[i-W]-g[i-W+1];f[i*5+4]=Math.min(1,Math.hypot(gx,gy)/2)}
+  return{f,n,rgb:d};
+}
+function kmeans(data,n,K,iters){
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const C=[];for(let k=0;k<K;k++){const i=Math.floor(rnd()*n);C.push(Array.from(data.subarray(i*5,i*5+5)))}
+  const lab=new Uint8Array(n),w=[1,1,1,1.5,.8];
+  for(let it=0;it<iters;it++){
+    const sum=Array.from({length:K},()=>[0,0,0,0,0,0]);
+    for(let i=0;i<n;i++){let bk=0,bd=1e9;for(let k=0;k<K;k++){let dd=0;for(let j=0;j<5;j++){const t=data[i*5+j]-C[k][j];dd+=w[j]*t*t}if(dd<bd){bd=dd;bk=k}}lab[i]=bk;const s=sum[bk];for(let j=0;j<5;j++)s[j]+=data[i*5+j];s[5]++}
+    sum.forEach((s,k)=>{if(s[5])C[k]=s.slice(0,5).map(v=>v/s[5]);else{const i=Math.floor(rnd()*n);C[k]=Array.from(data.subarray(i*5,i*5+5))}});
+  }
+  return{C,lab};
+}
+const TYPES={veg:["Vegetation","#2fbf71"],built:["Roofs and concrete","#7cc4ff"],soil:["Bare soil and material","#c99a5b"],dark:["Roads, shadow, water","#4a4f5c"]};
+function nameC(c){const br=(c[0]+c[1]+c[2])/3,sat=Math.max(c[0],c[1],c[2])-Math.min(c[0],c[1],c[2]);
+  if(c[3]>.04&&c[1]>=c[0])return"veg";if(br<.3)return"dark";if(br>.58&&sat<.14)return"built";return"soil"}
+async function run(){
+  if(!A.before||!A.after){$("aempty").textContent="Add both a before and an after image first.";$("aempty").hidden=false;$("ares").hidden=true;return}
+  $("run").disabled=true;const bar=$("pbar");bar.style.width="10%";await new Promise(r=>setTimeout(r,30));
+  const W=320,H=Math.max(80,Math.round(W*A.after.naturalHeight/A.after.naturalWidth));
+  const b=pixels(A.before,W,H),a=pixels(A.after,W,H),n=W*H;bar.style.width="35%";await new Promise(r=>setTimeout(r,30));
+  const both=new Float32Array(n*10);both.set(b.f,0);both.set(a.f,n*5);
+  const km=kmeans(both,n*2,5,10);bar.style.width="85%";await new Promise(r=>setTimeout(r,30));
+  const names=km.C.map(nameC),cnt={before:{},after:{}};let changed=0,seasonal=0;
+  const cm=$("cmap"),cc=$("cchg");cm.width=cc.width=W;cm.height=cc.height=H;
+  const mx=cm.getContext("2d"),cx=cc.getContext("2d"),mi=mx.createImageData(W,H),ci=cx.createImageData(W,H);
+  for(let i=0;i<n;i++){
+    const tb=names[km.lab[i]],ta=names[km.lab[n+i]];cnt.before[tb]=(cnt.before[tb]||0)+1;cnt.after[ta]=(cnt.after[ta]||0)+1;
+    const hex=TYPES[ta][1];mi.data[i*4]=parseInt(hex.slice(1,3),16);mi.data[i*4+1]=parseInt(hex.slice(3,5),16);mi.data[i*4+2]=parseInt(hex.slice(5,7),16);mi.data[i*4+3]=255;
+    let dc=0;for(let j=0;j<3;j++){const t=a.f[i*5+j]-b.f[i*5+j];dc+=t*t}
+    const sea=(tb==="veg"&&ta==="soil")||(tb==="soil"&&ta==="veg"),ch=tb!==ta&&Math.sqrt(dc)>.18&&!sea;if(ch)changed++;else if(sea)seasonal++;
+    const g=(a.rgb[i*4]+a.rgb[i*4+1]+a.rgb[i*4+2])/3*.55;
+    ci.data[i*4]=ch?0:g;ci.data[i*4+1]=ch?153:g;ci.data[i*4+2]=ch?255:g;ci.data[i*4+3]=255;
+  }
+  mx.putImageData(mi,0,0);cx.putImageData(ci,0,0);
+  const sh=(w,t)=>100*(cnt[w][t]||0)/n,change=100*changed/n,dBuilt=sh("after","built")-sh("before","built"),dVeg=sh("after","veg")-sh("before","veg"),dSoil=sh("after","soil")-sh("before","soil");
+  let v,text;
+  if(change<3){v="none";text="No visible change"}
+  else if(change>8||Math.abs(dBuilt)>2){v="progress";text=dBuilt>2?"Change found: more roofs and concrete":dSoil>3?"Change found: ground cleared or material placed":"Change found on the site"}
+  else{v="unclear";text="Small change: an officer should look"}
+  A.res={v,text,change,dBuilt,dVeg};
+  $("vtext").textContent=text;$("vtext").style.color=v==="none"?"var(--red)":v==="progress"?"var(--green)":"var(--amber)";
+  $("vsub").textContent=v==="none"?"Almost nothing moved between the two images. For a project that should be under construction, that is a warning sign.":v==="progress"?"The land cover changed between the two images. Check the blue areas to see whether it is the expected work.":"Some pixels changed, but not enough to be sure. Compare the images by eye.";
+  if(seasonal/n>.05)$("vsub").textContent+=` Another ${(100*seasonal/n).toFixed(0)}% of the area only switched between plants and bare ground, which usually means a different season, so it is not counted.`;$("m1").textContent=change.toFixed(1)+"%";$("m2").textContent=pct(dBuilt);$("m3").textContent=pct(dVeg);
+  $("clist").innerHTML=Object.keys(TYPES).map(t=>`<div><i style="background:${TYPES[t][1]}"></i><span>${TYPES[t][0]}</span><em>${sh("before",t).toFixed(1)}% before</em><em>${sh("after",t).toFixed(1)}% after</em></div>`).join("");
+  $("aempty").hidden=true;$("ares").hidden=false;$("applied").textContent="";bar.style.width="100%";$("run").disabled=false;
+  setTimeout(()=>bar.style.width="0",600);
+}
+$("apply").addEventListener("click",async()=>{
+  if(!A.res)return;
+  if(API.on){const id=$("aproj").value,fd=new FormData();
+    try{for(const k of ["before","after"]){const b=await (await fetch(A[k].src)).blob();fd.append(k,b,k+".jpg")}fd.append("apply","true");
+      const r=await api("/projects/"+encodeURIComponent(id)+"/analyse-upload",{method:"POST",body:fd});await load();await loadNotes(id);
+      $("applied").textContent=`Saved on the server: ${r.summary}, structural change ${r.structural_change_pct}%.`;render()}catch(e){$("applied").textContent="Could not save to the server."}
+    return}const id=$("aproj").value,s=st(id),r=A.res,n=new Date();
+  s.verdict=r.v==="unclear"?"unclear":r.v;s.vsrc="ml";
+  s.ml={text:r.text,change:r.change,dBuilt:r.dBuilt,dVeg:r.dVeg,d:n.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})};
+  save();const nm=(S.find(p=>p.id===id)||P.find(p=>p.id===id)).name;
+  $("applied").innerHTML=`Saved to ${esc(nm)}. <a href="#${id.startsWith("r-")?"sites":"loans"}" data-open="${id}">Open project</a>`;
+  render();
+});
+
+/* ---------- events ---------- */
+$("rows").addEventListener("click",e=>{if(e.target.closest("a"))return;const t=e.target.closest("tr[data-id]");if(t)openAny(t.dataset.id)});
+$("rows").addEventListener("keydown",e=>{const t=e.target.closest("tr[data-id]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openAny(t.dataset.id)}});
+$("map").addEventListener("click",e=>{const c=e.target.closest(".blip");if(c)openAny(c.dataset.id)});
+$("scrim").addEventListener("click",closeSheet);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sel)closeSheet()});
+$("sheet").addEventListener("click",e=>{
+  if(e.target.id==="close")return closeSheet();
+  const an=e.target.closest("[data-analyse]");if(an){const id=an.dataset.analyse;closeSheet();setView("analyse");$("aproj").value=id;scrollTo({top:0,behavior:"smooth"});return}
+  const b=e.target.closest("[data-v]");if(b){const s=st(sel),id=sel;if(API.on){api("/projects/"+encodeURIComponent(id)+"/verdict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({value:b.dataset.v})}).then(load).then(render).catch(()=>{});return}s.verdict=s.verdict===b.dataset.v?"":b.dataset.v;s.vsrc="officer";save();render()}
+});
+$("v-analyse").addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(o){e.preventDefault();const id=o.dataset.open;setView(id.startsWith("r-")?"sites":"loans");openAny(id)}});
+$("sheet").addEventListener("input",e=>{if(e.target.id==="cut")$("cmp").style.setProperty("--cut",e.target.value+"%")});
+$("sheet").addEventListener("submit",e=>{e.preventDefault();const v=$("nt").value.trim();if(!v)return;if(API.on){const id=sel;api("/projects/"+encodeURIComponent(id)+"/notes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:v})}).then(()=>loadNotes(id)).catch(()=>{});return}const n=new Date();st(sel).notes.push({t:v,d:n.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})+" "+n.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"})});save();render()});
+["q","fs","fsec"].forEach(i=>$(i).addEventListener("input",render));
+$("thead").addEventListener("click",e=>{const th=e.target.closest("th[data-k]");if(!th)return;const k=th.dataset.k;sortD=sortK===k?-sortD:-1;sortK=k;render()});
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{if(sel)closeSheet();setView(t.dataset.view)}));
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h!==view)setView(h)});
+boot();
+}
+</script>
+</body>
+</html>
