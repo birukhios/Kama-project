@@ -1,4 +1,7 @@
-# Project Radar
+# Project Radar and Mekina Value
+
+**Mekina Value** (`backend/app/valuation/`, demo at `/mekina/`) answers DBE challenge 3: what is a financed machine worth over the life of a lease? It combines a double square root depreciation curve per machine family, a LightGBM correction for origin, condition, region and source, and MAPIE conformal prediction ranges (90% coverage on unseen data). `POST /api/valuation` returns the month-by-month value in birr and US dollars against the loan balance, with exchange-rate and market-shock scenarios, and the extra collateral needed. It trains on synthetic data until `backend/data/ethiopia_prices.csv` exists; `load_bluebook()` reads the Kaggle Blue Book for Bulldozers file for testing on real auctions.
+
 
 Satellite and behaviour monitoring for development-bank project loans. Built for the KAMA 2026 open-innovation programme (Development Bank of Ethiopia challenge). Every component is open source.
 
@@ -54,7 +57,7 @@ The tests prove the two cases that matter: a whole area greening in the rainy se
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest -q                          # 21 tests
+pytest -q                          # 29 tests
 uvicorn app.main:app --reload      # http://localhost:8000
 ```
 

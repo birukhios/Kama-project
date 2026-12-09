@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mekina Value demo</title>
+<meta name="claude:search" content="A working demo of Mekina Value, a machine valuation tool for equipment leasing in Ethiopia. Choose a machine type, enter its price, age and hours, and see its estimated value range in birr and US dollars over the life of a lease, compared with the loan balance, under exchange-rate and inflation scenarios. Dark minimal interface similar to modern product tools.">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm valuation desk tool. IDEA: a lender's value-vs-loan chart, like a credit committee exhibit.
+   PICTURE: big chart of machine value band against loan balance, with the gap shaded. COLOUR: near-black, white ink, blue value, red gap.
+   TYPE: Inter Tight titles, Inter body. LAYOUT: inputs left, result and chart right, comparables and method below. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#09090b);--panel:light-dark(#fff,#121215);--line:light-dark(#e4e6ea,#232329);--ink:light-dark(#0b0c0e,#f4f4f5);--mute:light-dark(#5b6170,#9a9aa6);--soft:light-dark(#f0f2f5,#18181c);--blue:#0099ff;--red:#ff4d4f;--green:#17c964;--amber:#f5a524}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;letter-spacing:-.02em;text-wrap:balance}
+input,select,button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px max(4vw,16px);border-bottom:1px solid var(--line)}
+.brand{font-family:"Inter Tight";font-weight:600;font-size:18px;display:flex;gap:10px;align-items:center}
+.top small{color:var(--mute);font-size:13px}
+.hero{padding:28px 0 18px}.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.05;font-weight:600}
+.hero p{color:var(--mute);margin:8px 0 0;max-width:72ch}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.form{padding:18px;display:flex;flex-direction:column;gap:12px;align-self:start}
+.form h2{font-size:17px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.form input,.form select{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:42px;font-size:16px;color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.rng{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}.rng b{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--blue);padding:0;min-height:32px;background:none;border:0}
+.res{padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--soft);border-radius:12px;padding:12px}
+.kpi span{display:block;color:var(--mute);font-size:12px}
+.kpi b{font-family:"Inter Tight";font-size:clamp(20px,2.4vw,26px);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi small{display:block;color:var(--mute);font-size:12px;line-height:1.35}
+.verdict{margin:14px 0 4px;font-family:"Inter Tight";font-size:clamp(20px,2.6vw,26px);font-weight:600;line-height:1.2}
+.fig{position:relative;height:340px;margin-top:10px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}.leg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px;margin-top:12px}
+.seg button{border:0;background:none;border-radius:99px;padding:7px 14px;min-height:36px;color:var(--mute);cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<header class="top"><div class="brand"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="14" width="18" height="9" rx="2" fill="none" stroke="#0099ff" stroke-width="2"/><path d="M21 17h5l3 4v2h-8" fill="none" stroke="#0099ff" stroke-width="2"/><circle cx="9" cy="25" r="3" fill="#0099ff"/><circle cx="24" cy="25" r="3" fill="#0099ff"/><path d="M6 14V8h8l3 6" fill="none" stroke="#0099ff" stroke-width="2"/></svg>Mekina Value</div><small>Machine valuation for lease finance · demo for KAMA 2026, DBE challenge 3</small></header>
+<main class="wrap">
+<section class="hero"><h1 id="h1">What is this machine worth over the life of the loan?</h1>
+<p>Pick a machine, enter what the lease pays for it, and see a defensible value range in birr and US dollars for every month of the lease, against the loan balance. Change the exchange-rate and inflation scenario to stress-test it.</p></section>
+
+<section class="grid">
+<form class="panel form" id="f" onsubmit="return false">
+  <h2>Machine and lease</h2>
+  <label>Machine type<select id="fam"></select></label>
+  <div class="two"><label>Origin<select id="orig"><option value="1">European / Japanese</option><option value="0.88">Chinese / Indian</option></select></label>
+  <label>Condition<select id="cond"><option value="1.06">Good</option><option value="1" selected>Average</option><option value="0.88">Poor</option></select></label></div>
+  <div class="two"><label>Price paid (USD)<input id="price" type="number" min="1000" step="500" inputmode="numeric"></label>
+  <label>Age at lease start (yrs)<input id="age" type="number" min="0" max="25" step="1" value="0"></label></div>
+  <div class="two"><label>Hours used per year<input id="hrs" type="number" min="0" max="5000" step="50"></label>
+  <label>Lease term (yrs)<input id="term" type="number" min="1" max="10" value="5"></label></div>
+  <div class="two"><label>Financed share (%)<input id="ltv" type="number" min="10" max="100" value="80"></label>
+  <label>Interest rate (%/yr)<input id="rate" type="number" min="0" max="40" step="0.5" value="15"></label></div>
+  <label>Birr per USD today<input id="fx" type="number" min="1" step="1" value="155"></label>
+  <h2 style="margin-top:6px">Scenario</h2>
+  <div><div class="rng"><span>Birr falls against USD, per year</span><b id="devv"></b></div><input id="dev" type="range" min="0" max="40" value="12" aria-label="Birr depreciation per year"></div>
+  <div><div class="rng"><span>Used-machine market shock</span><b id="shv"></b></div><input id="shock" type="range" min="-40" max="10" value="0" aria-label="Market shock"></div>
+</form>
+
+<div class="panel res">
+  <div class="kpis" id="kpis"></div>
+  <div class="verdict" id="verdict"></div>
+  <div class="why" id="vsub" style="color:var(--mute);font-size:14px"></div>
+  <div class="seg" role="group" aria-label="Currency"><button type="button" data-cur="ETB" aria-pressed="true">Birr</button><button type="button" data-cur="USD" aria-pressed="false">US dollars</button></div>
+  <div class="fig"><svg id="chart" role="img" aria-label="Machine value range and loan balance over the lease"></svg></div>
+  <div class="leg"><span><i style="background:var(--blue)"></i>Machine value (likely)</span><span><i style="background:color-mix(in srgb,var(--blue) 30%,transparent);height:10px"></i>Value range (low to high)</span><span><i style="background:var(--ink)"></i>Loan balance</span><span><i style="background:color-mix(in srgb,var(--red) 40%,transparent);height:10px"></i>Uncovered gap</span></div>
+</div>
+</section>
+
+<style>
+.sec{margin-top:16px;padding:18px}
+.sec h2{font-size:20px;margin-bottom:4px}.sec>p{color:var(--mute);margin:0 0 12px;max-width:75ch}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--mute);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--soft);border-radius:12px;padding:14px;font-size:14px}.card h3{font-size:15px;margin-bottom:6px}.card p{margin:0;color:var(--mute)}
+code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:13px}
+.note{color:var(--mute);font-size:13px;margin:14px 0 40px}
+</style>
+<section class="panel sec">
+  <h2>Comparable machines</h2>
+  <p>The value is anchored on similar machines. Each comparable is scaled to this machine's age, hours and condition; the closest ones weigh most.</p>
+  <div class="scroll"><table><thead><tr><th>Listing</th><th class="n">Year</th><th class="n">Hours</th><th>Source type</th><th class="n">Price (USD)</th><th class="n">Adjusted to this machine</th></tr></thead><tbody id="comp"></tbody></table></div>
+</section>
+
+<section class="panel sec">
+  <h2>How the value is calculated</h2>
+  <p>Three steps, each one a person can check. The same method runs in the production system with real DBE lease and resale data.</p>
+  <div class="cols">
+    <div class="card"><h3>1. Depreciation curve</h3><p>Remaining value in US dollars follows the double square root form from farm and construction machinery research: <code>RV = (a − b·√age − c·√hours)²</code>, with a, b and c set for each machine family.</p></div>
+    <div class="card"><h3>2. Local market and range</h3><p>Origin, condition and a market shock adjust the curve. Comparables set the range: the low and high values are the spread of comparable prices around the curve, so a thin market shows a wider range.</p></div>
+    <div class="card"><h3>3. Birr, loan and gap</h3><p>The dollar value is converted at the scenario exchange rate for each month. The loan balance is a standard monthly annuity. Where the low value falls below the balance, that gap is the only part needing other collateral.</p></div>
+  </div>
+  <p class="note">Demo data: curve parameters are illustrative and the comparables are generated samples, not real listings. In production, parameters are fitted on DBE's lease book, repossession sales and collected market prices, and ranges use conformal prediction (MAPIE) for guaranteed coverage.</p>
+</section>
+</main>
+
+<script>
+{
+const FAM={
+ tractor:{n:"Tractor, 75–100 hp",a:.94,b:.105,c:.0016,price:38000,hrs:600,life:15},
+ excav:{n:"Excavator, 20 t",a:.92,b:.10,c:.0014,price:110000,hrs:1500,life:12},
+ loader:{n:"Backhoe loader",a:.93,b:.11,c:.0015,price:75000,hrs:1200,life:12},
+ gen:{n:"Diesel generator, 250 kVA",a:.90,b:.09,c:.0018,price:28000,hrs:2500,life:12},
+ mill:{n:"Flour mill line, small",a:.88,b:.12,c:.0010,price:45000,hrs:2000,life:15},
+ truck:{n:"Tipper truck, 15 m³",a:.93,b:.12,c:.0012,price:62000,hrs:1800,life:10}
+};
+const $=id=>document.getElementById(id);
+$("fam").innerHTML=Object.entries(FAM).map(([k,f])=>`<option value="${k}">${f.n}</option>`).join("");
+let cur="ETB",famSet="";
+function rnd(seed){let s=seed;return()=>(s=(s*16807)%2147483647)/2147483647}
+function rv(f,age,hours){const v=f.a-f.b*Math.sqrt(age)-f.c*Math.sqrt(hours);return Math.max(.05,v*v)}
+function comps(k,f){const r=rnd(k.length*977+13),src=["Online listing, Addis Ababa","Online listing, regional","Auction result","Dealer trade-in","Repossession sale"],out=[];
+ for(let i=0;i<10;i++){const age=1+Math.floor(r()*9),hrs=Math.round(age*f.hrs*(.6+r()*.8)/50)*50,noise=.82+r()*.36,s=src[Math.floor(r()*src.length)];
+  out.push({name:`${f.n.split(",")[0]} #${i+1}`,year:2026-age,age,hrs,src:s,price:Math.round(f.price*rv(f,age,hrs)*noise*(s.startsWith("Online")?1.08:1)/100)*100})}
+ return out}
+const fmt=(v,c)=>c==="USD"?"$"+Math.round(v).toLocaleString():(v>=1e6?(v/1e6).toFixed(2)+"M":Math.round(v/1e3)+"K")+" birr";
+function calc(){
+ const k=$("fam").value,f=FAM[k];
+ if(famSet!==k){famSet=k;$("price").value=f.price;$("hrs").value=f.hrs}
+ const P=+$("price").value||f.price,age0=+$("age").value||0,hpy=+$("hrs").value||0,T=Math.max(1,Math.min(10,+$("term").value||5)),
+  L=Math.max(.1,Math.min(1,(+$("ltv").value||80)/100)),r=(+$("rate").value||0)/1200,fx0=+$("fx").value||155,dev=+$("dev").value/100,sh=+$("shock").value/100,
+  adj=(+$("orig").value)*(+$("cond").value)*(1+sh);
+ $("devv").textContent=$("dev").value+"%";$("shv").textContent=(sh>0?"+":"")+$("shock").value+"%";
+ // spread from comparables
+ const C=comps(k,f),new0=f.price,ratios=C.map(c=>c.price/(new0*rv(f,c.age,c.hrs))).sort((a,b)=>a-b);
+ const lo=ratios[1],hi=ratios[ratios.length-2],mid=ratios[Math.floor(ratios.length/2)];
+ const n=T*12,loan0=P*fx0*L,pay=r?loan0*r/(1-Math.pow(1+r,-n)):loan0/n;
+ const rows=[];let bal=loan0,minCov=1e9,minAt=0,gapMax=0;
+ for(let m=0;m<=n;m++){const age=age0+m/12,hours=hpy*age,base=P*rv(f,age,hours)/rv(f,age0,hpy*age0)*adj,fx=fx0*Math.pow(1+dev,m/12);
+  const v={m,usdMid:base*mid,usdLo:base*lo,usdHi:base*hi,fx,bal};
+  v.etbMid=v.usdMid*fx;v.etbLo=v.usdLo*fx;v.etbHi=v.usdHi*fx;rows.push(v);
+  const cov=v.etbLo/Math.max(bal,1);if(bal>1&&cov<minCov){minCov=cov;minAt=m}gapMax=Math.max(gapMax,bal-v.etbLo);
+  bal=Math.max(0,bal*(1+r)-pay)}
+ const end=rows[n],s0=rows[0];
+ $("kpis").innerHTML=[
+  ["Value today",fmt(cur==="USD"?s0.usdMid:s0.etbMid,cur),`range ${fmt(cur==="USD"?s0.usdLo:s0.etbLo,cur)} – ${fmt(cur==="USD"?s0.usdHi:s0.etbHi,cur)}`],
+  [`Value at end (yr ${T})`,fmt(cur==="USD"?end.usdMid:end.etbMid,cur),`${Math.round(end.usdMid/s0.usdMid*100)}% of today in USD`],
+  ["Lowest cover",Math.round(minCov*100)+"%",`low value ÷ balance, month ${minAt}`],
+  ["Extra collateral needed",gapMax>0?fmt(gapMax/(cur==="USD"?fx0:1),cur):"None",gapMax>0?`vs ${fmt(loan0/(cur==="USD"?fx0:1),cur)} loan`:"machine covers the loan"]
+ ].map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join("");
+ const ok=minCov>=1,tight=minCov>=.8;
+ $("verdict").textContent=ok?"The machine alone covers this loan in every month":tight?"The machine covers most of the loan; a small top-up is enough":"The machine does not cover the loan early on";
+ $("verdict").style.color=ok?"var(--green)":tight?"var(--amber)":"var(--red)";
+ $("vsub").textContent=`Collateral today in practice: usually more than the loan, often a house or land. This estimate: ${gapMax>0?"only "+fmt(gapMax,"ETB")+" of extra security, at the riskiest month":"no extra security needed"}, assuming the birr falls ${$("dev").value}% a year.`;
+ $("h1").textContent=`A ${f.n.split(",")[0].toLowerCase()} worth ${fmt(s0.etbMid,"ETB")} today, ${fmt(end.etbMid,"ETB")} in year ${T}`;
+ $("comp").innerHTML=C.map(c=>`<tr><td>${c.name}</td><td class="n">${c.year}</td><td class="n">${c.hrs.toLocaleString()}</td><td>${c.src}</td><td class="n">$${c.price.toLocaleString()}</td><td class="n">$${Math.round(c.price/rv(f,c.age,c.hrs)*rv(f,age0,hpy*age0)*adj*P/f.price).toLocaleString()}</td></tr>`).join("");
+ draw(rows,n);
+}
+function draw(rows,n){
+ const s=$("chart"),W=s.clientWidth,H=s.clientHeight,pl=W<520?46:70,pr=12,pt=12,pb=30,small=W<520;
+ const k=cur==="USD"?1/(+$("fx").value||155):1,g=(v,key)=>cur==="USD"?v[key.replace("etb","usd")]:v[key];
+ const max=Math.max(...rows.map(v=>Math.max(g(v,"etbHi"),v.bal*k)))*1.08;
+ const X=m=>pl+(W-pl-pr)*m/n,Y=v=>pt+(H-pt-pb)*(1-v/max);
+ const line=key=>rows.map((v,i)=>`${i?"L":"M"}${X(v.m).toFixed(1)} ${Y(key==="bal"?v.bal*k:g(v,key)).toFixed(1)}`).join("");
+ const band=rows.map((v,i)=>`${i?"L":"M"}${X(v.m).toFixed(1)} ${Y(g(v,"etbHi")).toFixed(1)}`).join("")+[...rows].reverse().map(v=>`L${X(v.m).toFixed(1)} ${Y(g(v,"etbLo")).toFixed(1)}`).join("")+"Z";
+ let gap="";for(let i=0;i<rows.length-1;i++){const a=rows[i],b=rows[i+1];if(a.bal*k>g(a,"etbLo")||b.bal*k>g(b,"etbLo"))gap+=`<path d="M${X(a.m)} ${Y(Math.max(a.bal*k,g(a,"etbLo")))}L${X(b.m)} ${Y(Math.max(b.bal*k,g(b,"etbLo")))}L${X(b.m)} ${Y(g(b,"etbLo"))}L${X(a.m)} ${Y(g(a,"etbLo"))}Z" fill="var(--red)" fill-opacity=".35"/>`}
+ const ticks=[0,.25,.5,.75,1].map(t=>max*t/1.08);
+ const yl=ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${pl-8}" y="${Y(t)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${small&&t>0?fmt(t,cur).replace(" birr",""):fmt(t,cur)}</text>`).join("");
+ const yrs=Array.from({length:n/12+1},(_,i)=>i).filter(i=>!small||i%2===0||i===n/12);
+ const xl=yrs.map(i=>`<text x="${X(i*12)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mute)">${i===0?"Start":"Yr "+i}</text>`).join("");
+ s.innerHTML=`${yl}${xl}<path d="${band}" fill="var(--blue)" fill-opacity=".18"/>${gap}<path d="${line("etbMid")}" fill="none" stroke="var(--blue)" stroke-width="2.5"/><path d="${line("bal")}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>`;
+}
+["fam","orig","cond","price","age","hrs","term","ltv","rate","fx","dev","shock"].forEach(id=>$(id).addEventListener("input",calc));
+document.querySelectorAll("[data-cur]").forEach(b=>b.addEventListener("click",()=>{cur=b.dataset.cur;document.querySelectorAll("[data-cur]").forEach(x=>x.setAttribute("aria-pressed",x===b));calc()}));
+const ro=new ResizeObserver(()=>calc());ro.observe($("chart"));
+calc();
+}
+</script>
+</body>
+</html>

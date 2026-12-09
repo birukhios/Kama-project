@@ -226,3 +226,51 @@ def audit_log(limit: int = 200, db: Session = Depends(get_db), _: User = Depends
     rows = db.scalars(select(AuditLog).order_by(AuditLog.id.desc()).limit(min(limit, 1000)))
     return [{"at": a.created_at.isoformat(), "actor": a.actor, "action": a.action, "project": a.project_id, "detail": a.detail}
             for a in rows]
+
+
+# ---------- Mekina Value (DBE challenge 3) ----------
+class ValueIn(BaseModel):
+    family: str = Field(max_length=40)
+    age: float = Field(ge=0, le=40)
+    hours_per_year: float = Field(ge=0, le=8000)
+    new_price_usd: float = Field(gt=0)
+    origin: str = "unknown"
+    condition: str = "average"
+    region: str = "unknown"
+    loan_birr: float = Field(gt=0)
+    annual_rate: float = Field(ge=0, le=0.6)
+    years: int = Field(ge=1, le=15)
+    fx_birr_per_usd: float = Field(gt=0)
+    birr_fall_per_year: float = Field(default=0.0, ge=-0.2, le=1)
+    market_shock: float = Field(default=0.0, ge=-0.9, le=0.5)
+
+
+_valuer = None
+
+
+def get_valuer():
+    """Trained once per process. Replace synthetic() with real price files when available."""
+    global _valuer
+    if _valuer is None:
+        from pathlib import Path
+
+        from .valuation.model import Valuer, load_ethiopia_prices, synthetic
+
+        v = Valuer()
+        real = Path(__file__).resolve().parent.parent / "data" / "ethiopia_prices.csv"
+        data = load_ethiopia_prices(str(real)) if real.exists() else synthetic()
+        v.report = v.fit(data) | {"data": "ethiopia_prices.csv" if real.exists() else "synthetic sample"}
+        _valuer = v
+    return _valuer
+
+
+@router.post("/valuation")
+def valuation(body: ValueIn, user: User = Depends(require("viewer"))) -> dict:
+    v = get_valuer()
+    m = body.model_dump()
+    machine = {k: m[k] for k in ("family", "age", "hours_per_year", "new_price_usd", "origin", "condition", "region")}
+    machine["hours"] = m["hours_per_year"] * m["age"]
+    res = v.schedule(machine, m["loan_birr"], m["annual_rate"], m["years"], m["fx_birr_per_usd"],
+                     m["birr_fall_per_year"], m["market_shock"])
+    res["months"] = res["months"][::3] + ([res["months"][-1]] if len(res["months"]) % 3 != 1 else [])
+    return res | {"model": v.report}

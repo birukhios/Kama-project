@@ -88,3 +88,11 @@ def test_admin_creates_project_with_validation(client):
 def test_web_app_served(client):
     r = client.get("/")
     assert r.status_code == 200 and "Project Radar" in r.text and r.headers["X-Frame-Options"] == "DENY"
+
+
+def test_valuation_endpoint(client):
+    body = {"family": "tractor", "age": 0, "hours_per_year": 600, "new_price_usd": 38000, "loan_birr": 4_712_000,
+            "annual_rate": 0.15, "years": 5, "fx_birr_per_usd": 155, "birr_fall_per_year": 0.12}
+    r = client.post("/api/valuation", json=body, headers=H_VIEW).json()
+    assert r["today"]["low"] < r["today"]["likely"] < r["today"]["high"]
+    assert r["model"]["data"] == "synthetic sample" and r["months"][-1]["balance_birr"] < 1

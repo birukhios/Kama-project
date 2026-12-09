@@ -16,3 +16,7 @@ pillow>=11
 pystac-client>=0.8
 odc-stac>=0.4
 rasterio>=1.4
+scipy>=1.14
+pandas>=2.2
+lightgbm>=4.5
+mapie>=1.0
