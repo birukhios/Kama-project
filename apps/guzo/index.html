@@ -34,7 +34,13 @@ button{cursor:pointer;border:0;background:none}
 .stag>*{animation:fd .45s ease both}.stag>*:nth-child(2){animation-delay:.05s}.stag>*:nth-child(3){animation-delay:.1s}.stag>*:nth-child(4){animation-delay:.15s}.stag>*:nth-child(5){animation-delay:.2s}.stag>*:nth-child(6){animation-delay:.25s}.stag>*:nth-child(n+7){animation-delay:.3s}
 .col{display:flex;flex-direction:column;gap:14px}
 .row{display:flex;align-items:center;gap:12px}.sb{justify-content:space-between}
-.cd{background:#fff;border:1px solid var(--line);border-radius:24px}
+.cd{background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:0 1px 2px rgba(18,20,24,.04),0 10px 28px -12px rgba(18,20,24,.10)}
+button.cd,button.hero,.pill,.ib{transition:transform .15s ease,box-shadow .2s}button.cd:active,button.hero:active,.pill:active,.ib:active{transform:scale(.97)}
+@media(hover:hover){button.cd:hover{box-shadow:0 2px 4px rgba(18,20,24,.05),0 16px 34px -14px rgba(18,20,24,.18)}}
+.hero{box-shadow:0 18px 36px -18px rgba(63,106,166,.55)}
+.btn{box-shadow:0 10px 22px -12px rgba(18,20,24,.45)}.btn.ghost{box-shadow:none}
+.topbar{position:sticky;top:-54px;margin:-54px -20px 0;padding:54px 20px 12px;z-index:3;background:linear-gradient(#F6F7F9 70%,rgba(246,247,249,0))}
+.cdown{position:absolute;inset:0;z-index:12;display:grid;place-items:center;background:rgba(18,20,24,.55);color:#fff;font-size:120px;font-weight:700}.cdown span{animation:cd .9s ease both}@keyframes cd{0%{transform:scale(.4);opacity:0}30%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:.0}}
 .pad{padding:14px}
 h1{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0;line-height:1.15;text-wrap:balance}
 h2{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:0}
@@ -83,7 +89,7 @@ textarea.inp{padding:14px 16px;min-height:96px;resize:vertical}
 .sheetbg.open{opacity:1;pointer-events:auto}
 .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:30px 30px 0 0;padding:10px 20px 28px;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:21;max-height:88%;overflow-y:auto}
 .sheet.open{transform:none}.sheet .grab{width:40px;height:5px;border-radius:9px;background:#D7DCE3;margin:0 auto 14px}
-.toast{position:absolute;left:50%;top:104px;transform:translate(-50%,-30px);background:var(--ink);color:#fff;border-radius:99px;padding:10px 18px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;z-index:30;white-space:nowrap;pointer-events:none}
+.toast{display:flex;align-items:center;gap:8px;position:absolute;left:50%;top:104px;transform:translate(-50%,-30px);background:var(--ink);color:#fff;border-radius:99px;padding:10px 18px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;z-index:30;white-space:nowrap;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .burst{position:absolute;pointer-events:none;font-size:22px;animation:burst .8s ease-out forwards;z-index:4}
 @keyframes burst{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1);opacity:0}}
@@ -174,7 +180,7 @@ function nav(on){const I={home:'<path d="M3 9l7-6 7 6v9H3z"/>',feed:'<path d="M3
 $("nav").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)go({home:"home",feed:"feed",rec:"record",shop:"shop",you:"profile"}[b.dataset.tab],null,{root:true,dir:"fade"})});
 
 /* ---------- ui helpers ---------- */
-function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),2200)}
+function toast(t){const el=$("toast");el.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#D8E86A" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 8.5l3 3 6-7"/></svg>${esc(t)}`;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){};el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),2200)}
 function sheet(html,after){$("sheet").innerHTML=`<div class="grab"></div>${html}`;$("sheet").classList.add("open");$("sbg").classList.add("open");after&&after();setTimeout(()=>$("sheet").querySelector("input,textarea,button")?.focus(),300)}
 function closeSheet(){$("sheet").classList.remove("open");$("sbg").classList.remove("open")}
 $("sbg").addEventListener("click",closeSheet);
@@ -252,7 +258,7 @@ V.interests=()=>({html:`<div class="col stag"><span class="xs mute">Step 2 of 2<
   $("intgo").addEventListener("click",()=>{badge("first");go("home",null,{root:true,dir:"fade"})})}});
 
 V.home=()=>{const u=me()||{name:"Traveller"},h=new Date().getHours(),greet=h<12?"Good morning":h<18?"Good afternoon":"Good evening",act=S.activities.length,km=S.activities.reduce((t,a)=>t+a.km,0);
- return{tab:"home",html:`<div class="col stag"><div class="row sb"><span class="sm mute">${greet}<br><b style="font-size:20px;color:var(--ink);font-weight:600">${esc(u.name.split(" ")[0])}</b></span><button data-act="to" data-to="profile" aria-label="Profile">${av(u.name,"#9CC0EA")}</button></div>
+ return{tab:"home",html:`<div class="col stag"><div class="row sb topbar"><span class="sm mute">${greet}<br><b style="font-size:20px;color:var(--ink);font-weight:600">${esc(u.name.split(" ")[0])}</b></span><button data-act="to" data-to="profile" aria-label="Profile">${av(u.name,"#9CC0EA")}</button></div>
  <button class="cd row" data-act="search" style="border-radius:99px;padding:12px 16px;color:var(--mute);font-size:14px;width:100%"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#5B6270" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><path d="M13 13l4 4"/></svg>Search sites, makers, guides</button>
  <div class="hero"><div class="row sb sm"><span>Your trip</span><span style="background:rgba(255,255,255,.22);border-radius:99px;padding:3px 10px">${S.bookings.length?"Booked":"Plan it"}</span></div>
  <p style="margin:6px 0 2px;font-size:28px;font-weight:600;letter-spacing:-.02em">${S.bookings.length?esc(S.bookings.at(-1).pk):"Lalibela"}</p><p class="sm" style="margin:0 0 14px">${S.bookings.length?esc(S.bookings.at(-1).date)+" · "+S.bookings.at(-1).people+" people":"Eleven churches, one long day"}</p>
@@ -292,7 +298,7 @@ V.story=k=>{const m=M(k),p=P(m.prod);let idx=0;return{style:"padding:0",html:"",
   show();V.story._nav=d=>{idx=Math.max(0,Math.min(m.story.length-1,idx+d));show()};
   timers.push(setInterval(()=>{const f=Math.min(1,(performance.now()-t0)/D);segs[idx].style.width=f*100+"%";if(f>=1){if(idx<m.story.length-1){idx++;show()}}},50))}}};
 
-V.feed=()=>({tab:"feed",html:`<div class="col"><div class="row sb"><h1>Feed</h1><span class="pill">${S.follows.length} following</span></div>
+V.feed=()=>({tab:"feed",html:`<div class="col"><div class="row sb topbar"><h1>Feed</h1><span class="pill">${S.follows.length} following</span></div>
  <div class="col stag">${S.feed.map(f=>{const liked=S.bravos.includes(f.id);return`<article class="cd pad col" style="gap:10px"><div class="row">${av(f.who,f.col,36)}<span class="sm"><b style="font-weight:600">${esc(f.who)}</b> <span class="mute">${f.type==="story"?"shared a maker's story":f.type==="trek"?"recorded an activity":"supported a maker"}</span><br><span class="xs mute">${esc(f.when)}</span></span></div>
  ${f.type==="story"?`<button data-act="story" data-id="${f.maker}" style="border-radius:18px;height:150px;background:linear-gradient(170deg,#C9B48E,#6F5638);color:#fff;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left"><b style="font-weight:600">${M(f.maker).n}, ${M(f.maker).role.toLowerCase()}</b><span class="xs">“${esc(M(f.maker).story[0])}”</span></button>${f.caption?`<p class="sm" style="margin:0">${esc(f.caption)}</p>`:""}`:`<b style="font-weight:600;font-size:16px">${esc(f.title)}</b><div class="grid3"><div class="stat"><span>Distance</span><b>${f.km} km</b></div><div class="stat"><span>Climb</span><b>${f.climb} m</b></div><div class="stat"><span>Time</span><b>${esc(f.time)}</b></div></div><svg viewBox="0 0 320 80" aria-hidden="true" style="width:100%;height:80px;border-radius:16px;background:#E9F0F8"><path d="M14 62 C 60 26,90 54,130 36 S 210 18,240 46 S 290 26,306 18" fill="none" stroke="#3F6AA6" stroke-width="3.5" stroke-linecap="round"/></svg>`}
  <div class="row sb"><button class="pill ${liked?"on":""}" data-act="bravo" data-id="${f.id}" aria-pressed="${liked}">✦ Bravo · <span>${f.bravo+(liked?1:0)}</span></button>${f.type==="story"?`<button class="pill" data-act="prod" data-id="${M(f.maker).prod}">Shop this</button>`:""}</div></article>`}).join("")}</div></div>`});
@@ -315,7 +321,7 @@ V.record=k=>{const t=TREKS[k||"lalibela"];rec=rec&&rec.k===(k||"lalibela")?rec:{
   $("rk").addEventListener("change",e=>{rec=null;go("record",e.target.value,{replace:true,dir:"fade"})})}}};
 
 let shopCat="All";
-V.shop=()=>({tab:"shop",html:`<div class="col"><div class="row sb"><h1>Shop Ethiopia</h1><button class="ib" data-act="to" data-to="cart" aria-label="Cart, ${cartCount()} items" id="cartb" style="font-weight:600;font-size:13px">${cartCount()}</button></div>
+V.shop=()=>({tab:"shop",html:`<div class="col"><div class="row sb topbar"><h1>Shop Ethiopia</h1><button class="ib" data-act="to" data-to="cart" aria-label="Cart, ${cartCount()} items" id="cartb" style="font-weight:600;font-size:13px">${cartCount()}</button></div>
  <p class="sm mute" style="margin:-6px 0 0">Buy from the maker, from anywhere. One parcel, shipped home.</p>
  <div class="chips" id="cats">${["All",...new Set(PRODS.map(p=>p.cat))].map(c=>`<button class="pill ${c===shopCat?"on":""}" data-cat="${c}">${c}</button>`).join("")}</div>
  <div class="grid2 stag" id="pgrid">${PRODS.filter(p=>shopCat==="All"||p.cat===shopCat).map(p=>`<button class="cd" data-act="prod" data-id="${p.id}" style="padding:8px;border-radius:22px;text-align:left"><div style="height:120px;border-radius:16px;background:${p.bg}"></div><p style="margin:8px 4px 0;font-size:13px;font-weight:600">${p.n}</p><p class="xs mute" style="margin:0 4px 4px">${M(p.maker).n.split(" ").pop()} · ${SI(M(p.maker).site).town}</p><b style="margin:0 4px;font-weight:600">$${p.usd}</b></button>`).join("")}</div>
@@ -323,7 +329,7 @@ V.shop=()=>({tab:"shop",html:`<div class="col"><div class="row sb"><h1>Shop Ethi
  after:()=>$("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b){shopCat=b.dataset.cat;go("shop",null,{replace:true,dir:"fade"})}})});
 
 V.prod=id=>{const p=P(id),m=M(p.maker);let q=1;return{html:`<div class="col stag"><div class="row sb">${backBtn}<button class="ib" data-act="to" data-to="cart" aria-label="Cart" style="font-weight:600;font-size:13px">${cartCount()}</button></div>
- <div style="height:260px;border-radius:28px;background:${p.bg}"></div>
+ <div style="height:260px;border-radius:28px;background:${p.bg};box-shadow:0 24px 40px -22px rgba(18,20,24,.45);animation:fd .5s ease both"></div>
  <div class="row sb"><div><span class="sm mute">${p.cat}</span><h1>${p.n}</h1></div><b style="font-size:26px;font-weight:600">$${p.usd}</b></div>
  <p style="margin:0">${p.d}</p>
  <button class="cd pad row" data-act="story" data-id="${p.maker}" style="text-align:left;width:100%">${av(m.n,m.col,48)}<span style="flex:1" class="sm"><b style="font-weight:600;font-size:14px">${m.n}</b><br><span class="mute">${m.role} · ${SI(m.site).town}</span></span><span class="pill on">Watch story</span></button>
@@ -447,7 +453,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   book:()=>bookSheet(id,+b.dataset.i),settings:settingsSheet,editprof:editSheet,
   signout:()=>{S.me=null;save();closeSheet();toast("Signed out");go("welcome",null,{root:true,dir:"fade"})},
   startTrek:()=>{rec=null;go("record",id,{root:true,dir:"fade"})},
-  rgo:()=>{rec.run=true;V.record._btns()},rpause:()=>{rec.run=false;V.record._btns()},rfin:()=>{rec.run=false;V.record._btns();finishSheet()}};
+  rgo:()=>{if(rec.sec){rec.run=true;V.record._btns();return}const o=document.createElement("div");o.className="cdown";$("phone").append(o);let n=3;const step=()=>{if(n===0){o.remove();rec.run=true;V.record._btns();toast("Recording started");return}o.innerHTML=`<span>${n}</span>`;try{navigator.vibrate&&navigator.vibrate(20)}catch(e){};n--;setTimeout(step,800)};step()},rpause:()=>{rec.run=false;V.record._btns()},rfin:()=>{rec.run=false;V.record._btns();finishSheet()}};
  if(A[a]){e.preventDefault();A[a]()}});
 document.addEventListener("input",e=>{const f=e.target.closest(".f.err");if(f){f.classList.remove("err");const m=f.querySelector(".msg");if(m)m.textContent=""}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sheet").classList.contains("open"))closeSheet()});
