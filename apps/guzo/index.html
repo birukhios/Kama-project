@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guzo app</title>
+<meta name="claude:search" content="An interactive prototype of Guzo, a travel app for Ethiopia. Sign up or sign in, browse heritage sites, watch and share artisans' stories, record treks with a live timer, shop crafts and check out with shipping home, book guides, and track orders and bookings in a profile with badges. Soft airy interface with white cards, pastel glows and a floating black navigation pill.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, airy travel product. IDEA: a travel companion app, phone-sized, with soft glows behind white cards.
+   PICTURE: the live app itself in a phone frame. COLOUR: off-white with pale blue and lime glows, ink #121418, blue gradient hero, lime accent #D8E86A.
+   TYPE: Plus Jakarta Sans. LAYOUT: one phone screen, slide transitions between screens, sheets from the bottom, floating nav pill. */
+:root{color-scheme:light;--ink:#121418;--mute:#5B6270;--line:#E7EAEE;--soft:#F3F5F8;--lime:#D8E86A;--limebg:#EAF2C2;--blue:#3F6AA6;--bluebg:#E3ECF8;--red:#C2362F;--ok:#0A7A4A}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font:15px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 15% 15%,#DCE7F5 0,transparent 35%),radial-gradient(circle at 85% 80%,#EEF4D2 0,transparent 35%),#E9EDF2;display:grid;place-items:center;min-height:100vh;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.phone{width:390px;height:844px;border:10px solid #121418;border-radius:52px;overflow:hidden;position:relative;background:radial-gradient(circle at 12% 6%,#D9E6F6 0,rgba(217,230,246,0) 42%),radial-gradient(circle at 95% 34%,#EDF3CF 0,rgba(237,243,207,0) 36%),radial-gradient(circle at 20% 95%,#E3ECF8 0,rgba(227,236,248,0) 40%),#F6F7F9;box-shadow:0 40px 80px rgba(18,20,24,.18)}
+@media(max-height:900px){#foot{display:none}}
+@media(max-width:480px),(max-height:860px) and (max-width:480px){body{display:block}.phone{width:100vw;height:100dvh;border:0;border-radius:0;box-shadow:none}}
+.scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:54px 20px 120px;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.in{animation:slin .38s cubic-bezier(.2,.8,.2,1) both}.back{animation:slback .38s cubic-bezier(.2,.8,.2,1) both}.fade{animation:fd .4s ease both}
+@keyframes slin{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slback{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fd{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+.stag>*{animation:fd .45s ease both}.stag>*:nth-child(2){animation-delay:.05s}.stag>*:nth-child(3){animation-delay:.1s}.stag>*:nth-child(4){animation-delay:.15s}.stag>*:nth-child(5){animation-delay:.2s}.stag>*:nth-child(6){animation-delay:.25s}.stag>*:nth-child(n+7){animation-delay:.3s}
+.col{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;align-items:center;gap:12px}.sb{justify-content:space-between}
+.cd{background:#fff;border:1px solid var(--line);border-radius:24px}
+.pad{padding:14px}
+h1{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0;line-height:1.15;text-wrap:balance}
+h2{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:0}
+h3{font-size:16px;font-weight:600;margin:0}
+.mute{color:var(--mute)}.sm{font-size:13px}.xs{font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:7px 13px;font-size:13px;background:#fff;border:1px solid var(--line);white-space:nowrap}
+.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}.chips::-webkit-scrollbar{display:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:99px;background:var(--ink);color:#fff;font-weight:600;width:100%;transition:transform .12s,opacity .2s}
+.btn:active{transform:scale(.97)}.btn.lime{background:var(--lime);color:var(--ink)}.btn.ghost{background:#fff;color:var(--ink);border:1px solid #D7DCE3}
+.btn:disabled{background:#B8BEC8;color:#fff;cursor:default}
+.ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line);flex:none}
+.hero{border-radius:26px;padding:18px;color:#fff;background:linear-gradient(135deg,#7FA6D6,#3F6AA6)}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;flex:none}
+.tag{font-size:11px;border-radius:99px;padding:3px 9px;background:#FFF1DD;color:#8A4B00}
+.list>*{padding:12px 0;border-top:1px solid #EEF0F3}.list>*:first-child{border-top:0}
+.sq{width:44px;height:44px;border-radius:14px;flex:none}
+.stat{background:var(--soft);border-radius:16px;padding:10px}.stat span{display:block;font-size:11px;color:var(--mute)}.stat b{font-weight:600;font-size:17px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+</style>
+<style>
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font-size:13px;font-weight:600}
+.inp{width:100%;min-height:52px;border-radius:16px;border:1px solid #D7DCE3;background:#fff;padding:0 16px;font-size:16px;transition:border-color .2s,box-shadow .2s}
+textarea.inp{padding:14px 16px;min-height:96px;resize:vertical}
+.inp:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px rgba(63,106,166,.15)}
+.f.err .inp{border-color:var(--red)}.f .msg{font-size:12px;color:var(--red);min-height:0}
+.pw{position:relative}.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:600;padding:10px}
+.meter{height:5px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;width:0;transition:width .3s,background .3s}
+.otp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.otp input{text-align:center;font-size:22px;font-weight:600;padding:0}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13px}.check input{width:20px;height:20px;accent-color:var(--ink);margin:2px 0 0;flex:none}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg button{min-height:72px;border-radius:18px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:all .2s}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.toggle{width:50px;height:30px;border-radius:99px;background:#D7DCE3;position:relative;transition:background .2s;flex:none}.toggle::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle[aria-checked=true]{background:var(--ok)}.toggle[aria-checked=true]::after{transform:translateX(20px)}
+.qty{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:99px;padding:4px}.qty button{width:40px;height:40px;border-radius:50%;background:#fff;font-size:18px}
+</style>
+<style>
+.nav{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:6px;background:var(--ink);border-radius:99px;padding:6px;z-index:5;transition:transform .3s,opacity .3s}
+.nav.hide{transform:translate(-50%,120px);opacity:0}
+.nav button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;transition:background .2s}
+.nav button.on{background:#fff}.nav button.add{background:var(--lime)}
+.nav svg{width:19px;height:19px}
+.sheetbg{position:absolute;inset:0;background:rgba(18,20,24,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
+.sheetbg.open{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:30px 30px 0 0;padding:10px 20px 28px;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:21;max-height:88%;overflow-y:auto}
+.sheet.open{transform:none}.sheet .grab{width:40px;height:5px;border-radius:9px;background:#D7DCE3;margin:0 auto 14px}
+.toast{position:absolute;left:50%;top:104px;transform:translate(-50%,-30px);background:var(--ink);color:#fff;border-radius:99px;padding:10px 18px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;z-index:30;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.burst{position:absolute;pointer-events:none;font-size:22px;animation:burst .8s ease-out forwards;z-index:4}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1);opacity:0}}
+.pop{animation:pop .35s ease}@keyframes pop{50%{transform:scale(1.25)}}
+.bar{height:6px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}.bar i{display:block;height:100%;background:var(--lime);border-radius:9px}
+.story{position:absolute;inset:0;z-index:15;color:#fff;display:flex;flex-direction:column;padding:50px 18px 24px;background:linear-gradient(170deg,#C9B48E,#8A6E4B 55%,#3B2E22)}
+.segs{display:flex;gap:4px}.segs span{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}.segs i{display:block;height:100%;width:0;background:#fff}
+.tapz{position:absolute;top:120px;bottom:260px;width:40%;z-index:1}
+.pulse{animation:pl 1.6s ease-in-out infinite}@keyframes pl{50%{opacity:.4}}
+.ring{animation:ring 2s ease-out infinite;transform-origin:center;transform-box:fill-box}@keyframes ring{from{transform:scale(.6);opacity:.6}to{transform:scale(2.2);opacity:0}}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:7px;height:7px;border-radius:9px;background:#C9CFD8;transition:all .3s}.dots i.on{width:22px;background:var(--ink)}
+.track{list-style:none;margin:0;padding:0}.track li{display:flex;gap:12px;padding-bottom:16px;position:relative}.track li::before{content:"";position:absolute;left:8px;top:20px;bottom:0;width:2px;background:var(--line)}.track li:last-child::before{display:none}.track i{width:18px;height:18px;border-radius:50%;background:var(--line);flex:none;margin-top:2px;position:relative;z-index:1}.track li.done i{background:var(--ok)}.track li.now i{background:var(--lime);box-shadow:0 0 0 5px rgba(216,232,106,.4)}
+</style>
+
+<div class="phone" id="phone">
+  <div id="app"></div>
+  <nav class="nav hide" id="nav" aria-label="Main"></nav>
+  <div class="sheetbg" id="sbg"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+<p style="position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#5B6270;margin:0;pointer-events:none" id="foot">Prototype: sample people, products, guides and prices. Accounts and orders stay in this browser; no payment is taken.</p>
+
+<script>
+{
+/* ---------- data (sample) ---------- */
+const SITES=[
+ {id:"giyorgis",n:"Bete Giyorgis",town:"Lalibela",grp:"Western group",d:"The cross-shaped church carved down into the rock, the most photographed of Lalibela's eleven.",hours:"8:00–17:00",best:"16:30",far:"600 m",c1:"#E9DCC6",c2:"#CDB892",makers:["almaz","tesfaye"],trek:"lalibela"},
+ {id:"fasil",n:"Fasil Ghebbi",town:"Gondar",grp:"Royal enclosure",d:"Castles of 17th-century emperors, with stone towers, halls and a bathing palace nearby.",hours:"8:30–18:00",best:"9:00",far:"2.1 km",c1:"#DDE3CF",c2:"#B9C49C",makers:["haile"],trek:null},
+ {id:"simien",n:"Simien escarpment",town:"Debark",grp:"National park",d:"Cliffs that drop a kilometre, gelada monkeys and treks from one day to ten.",hours:"Sunrise to sunset",best:"7:00",far:"98 km",c1:"#D6E2EE",c2:"#9FB6CF",makers:["debark"],trek:"simien"},
+ {id:"jugol",n:"Jugol old town",town:"Harar",grp:"Walled city",d:"Lanes, gates and bright houses inside Harar's walls; famous evening hyena feeding.",hours:"Open all day",best:"18:30",far:"1.2 km",c1:"#F1DCD2",c2:"#D9A38E",makers:["amina"],trek:null}
+];
+const MAKERS={
+ almaz:{n:"Weyzero Almaz",role:"Weaver",site:"giyorgis",col:"#8A5A33",story:["This border pattern takes me a full day.","My mother taught me to spin cotton when I was nine.","Each shawl you buy pays for my daughter's school."],prod:"p1"},
+ tesfaye:{n:"Ato Tesfaye",role:"Cross carver",site:"giyorgis",col:"#5B7A9E",story:["I carve the patterns of our churches into olive wood.","A small cross takes me two days."],prod:"p2"},
+ haile:{n:"Ato Haile",role:"Icon painter",site:"fasil",col:"#2B4C7E",story:["I paint in the Gondar style with natural colours.","The eyes are always painted last."],prod:"p4"},
+ debark:{n:"Debark weavers",role:"Wool weavers' group",site:"simien",col:"#6D6457",story:["Twelve of us weave highland wool together.","One blanket keeps a family warm for twenty years."],prod:"p6"},
+ amina:{n:"Weyzero Amina",role:"Basket weaver",site:"jugol",col:"#C4423A",story:["Harari homes hang these baskets on the wall.","The colours tell which family made them."],prod:"p3"}
+};
+const PRODS=[
+ {id:"p1",n:"Netela shawl",cat:"Textiles",maker:"almaz",usd:38,kg:.4,bg:"repeating-linear-gradient(0deg,#E9DFC8 0 14px,#0A6B45 14px 18px)",d:"Handspun cotton with a woven green border. About 1.8 m long."},
+ {id:"p2",n:"Carved hand cross",cat:"Wood",maker:"tesfaye",usd:24,kg:.3,bg:"linear-gradient(135deg,#8A5A33,#5B3A20)",d:"Olive wood, carved in a Lalibela church pattern. 20 cm."},
+ {id:"p3",n:"Harari basket",cat:"Baskets",maker:"amina",usd:55,kg:1.1,bg:"radial-gradient(circle,#E0A526 0 18%,#C4423A 18% 34%,#E9DFC8 34% 46%,#C4423A 46% 60%,#F3E9D2 60%)",d:"Wall basket in grass and dyed fibre. 45 cm across."},
+ {id:"p4",n:"Painted icon",cat:"Painting",maker:"haile",usd:72,kg:.5,bg:"linear-gradient(135deg,#2B4C7E,#E0A526)",d:"Natural pigments on goatskin, Gondarine style. 30 × 40 cm."},
+ {id:"p6",n:"Highland wool blanket",cat:"Textiles",maker:"debark",usd:64,kg:1.8,bg:"repeating-linear-gradient(90deg,#6D6457 0 20px,#EFE6D4 20px 26px)",d:"Thick sheep's wool, woven on a floor loom in Debark."}
+];
+const AGENCIES=[
+ {id:"lasta",n:"Lasta Heritage Guides",rate:4.8,rev:312,lang:"English, French, Amharic",sites:["giyorgis"],pk:[["Lalibela in a day",1,45],["Churches and Asheten Maryam",2,120]]},
+ {id:"simienc",n:"Simien Trekking Collective",rate:4.9,rev:198,lang:"English, German, Amharic",sites:["simien"],pk:[["Sankaber to Gich",2,190],["Ras Dashen summit",7,690]]},
+ {id:"harar",n:"Harar Old Town Walks",rate:4.6,rev:141,lang:"English, Italian, Harari",sites:["jugol"],pk:[["Jugol walking tour",1,30],["Hyena feeding evening",1,20]]},
+ {id:"north",n:"Northern Circuit Tours",rate:4.5,rev:405,lang:"English, Spanish, Chinese",sites:["fasil","giyorgis"],pk:[["Gondar and Lake Tana",3,340],["Historic route",8,1250]]}
+];
+const TREKS={lalibela:{n:"Church walk · Lalibela",km:3.2,alt:2500,stops:11},simien:{n:"Sankaber to Gich · Simien",km:13.5,alt:3250,stops:4}};
+const COUNTRIES=[["DE","Germany",11],["US","United States",14],["GB","United Kingdom",12],["SE","Sweden",12],["CN","China",10],["AE","UAE",9],["ET","Ethiopia",3]];
+const BADGES=[["first","First steps"],["lalibela","Eleven churches"],["simien","Simien trekker"],["buyer","Supported a maker"],["sharer","Story sharer"],["guide","Booked a guide"]];
+const seedFeed=[
+ {id:"f1",type:"trek",who:"Daniel K.",col:"#3F6AA6",when:"Yesterday",title:"Sankaber to Gich camp",km:13.5,climb:640,time:"5h 12m",bravo:21},
+ {id:"f2",type:"story",who:"Hanna T.",col:"#0A7A4A",when:"2 days ago",maker:"amina",caption:"Bought one for my mum. The colours are even better in person.",bravo:14}
+];
+
+/* ---------- state ---------- */
+const KEY="guzo-v1";
+let S={users:[],me:null,feed:seedFeed,cart:[],orders:[],bookings:[],badges:[],bravos:[],follows:[],interests:[],settings:{notif:true,offline:true,units:"km",lang:"English"},activities:[]};
+try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const P=id=>PRODS.find(p=>p.id===id),M=id=>MAKERS[id],SI=id=>SITES.find(s=>s.id===id);
+const initials=n=>n.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+const me=()=>S.users.find(u=>u.email===S.me);
+function badge(k){if(!S.badges.includes(k)){S.badges.push(k);save();setTimeout(()=>toast("Badge unlocked: "+BADGES.find(b=>b[0]===k)[1]),500)}}
+
+/* ---------- router ---------- */
+let stack=[],timers=[];
+const clearT=()=>{timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[]};
+function go(name,arg,opt={}){clearT();if(opt.replace)stack.pop();if(opt.root)stack=[];stack.push([name,arg]);render(opt.dir||"in")}
+function back(){clearT();if(stack.length>1){stack.pop();render("back")}}
+function render(dir="in"){
+ const [name,arg]=stack.at(-1),v=V[name](arg);
+ $("app").innerHTML=`<div class="scr ${dir}" id="scr" ${v.style?`style="${v.style}"`:""}>${v.html}</div>`+(v.over||"");
+ const tab=v.tab;$("nav").classList.toggle("hide",!tab);if(tab)nav(tab);
+ v.after&&v.after();
+}
+function nav(on){const I={home:'<path d="M3 9l7-6 7 6v9H3z"/>',feed:'<path d="M3 5h14M3 10h14M3 15h9"/>',rec:'<path d="M10 4v12M4 10h12"/>',shop:'<path d="M4 7h12l-1 11H5z M7 7a3 3 0 0 1 6 0"/>',you:'<circle cx="10" cy="7" r="3.5"/><path d="M3 18c1-4 4-5 7-5s6 1 7 5"/>'};
+ const L={home:"Home",feed:"Feed",rec:"Record",shop:"Shop",you:"Profile"};
+ $("nav").innerHTML=Object.keys(I).map(k=>`<button data-tab="${k}" class="${k===on?"on":""} ${k==="rec"?"add":""}" aria-label="${L[k]}" aria-current="${k===on}"><svg viewBox="0 0 20 20" fill="none" stroke="${k===on||k==="rec"?"#121418":"#fff"}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg></button>`).join("")}
+$("nav").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)go({home:"home",feed:"feed",rec:"record",shop:"shop",you:"profile"}[b.dataset.tab],null,{root:true,dir:"fade"})});
+
+/* ---------- ui helpers ---------- */
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),2200)}
+function sheet(html,after){$("sheet").innerHTML=`<div class="grab"></div>${html}`;$("sheet").classList.add("open");$("sbg").classList.add("open");after&&after();setTimeout(()=>$("sheet").querySelector("input,textarea,button")?.focus(),300)}
+function closeSheet(){$("sheet").classList.remove("open");$("sbg").classList.remove("open")}
+$("sbg").addEventListener("click",closeSheet);
+const backBtn=`<button class="ib" data-act="back" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#121418" stroke-width="2" stroke-linecap="round"><path d="M10 3L5 8l5 5"/></svg></button>`;
+const logo=s=>`<svg width="${s}" height="${s}" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="16" fill="#121418"/><path d="M11 36 L21 22 L27 30 L33 21 L42 36 Z" fill="#D8E86A"/><circle cx="37" cy="14" r="4" fill="#9CC0EA"/></svg>`;
+const av=(n,c,s=44)=>`<span class="av" style="width:${s}px;height:${s}px;background:${c};font-size:${s/3}px">${esc(initials(n))}</span>`;
+const siteArt=(s,h=200)=>`<svg viewBox="0 0 350 200" role="img" aria-label="Illustration of ${esc(s.n)}" style="width:100%;height:${h}px;border-radius:24px;display:block;background:linear-gradient(160deg,${s.c1},${s.c2})">${s.id==="giyorgis"?'<rect x="95" y="20" width="160" height="160" rx="16" fill="rgba(0,0,0,.12)"/><path d="M155 40h40v45h45v40h-45v45h-40v-45h-45V85h45z" fill="rgba(70,45,20,.55)"/>':s.id==="simien"?'<path d="M0 200 L70 90 L120 140 L190 50 L260 130 L300 100 L350 160 V200Z" fill="rgba(30,50,80,.45)"/><path d="M0 200 L90 140 L160 170 L240 120 L350 190 V200Z" fill="rgba(30,50,80,.65)"/>':s.id==="fasil"?'<rect x="110" y="70" width="130" height="100" fill="rgba(60,70,30,.5)"/><rect x="95" y="50" width="34" height="120" rx="17" fill="rgba(60,70,30,.65)"/><rect x="221" y="50" width="34" height="120" rx="17" fill="rgba(60,70,30,.65)"/>':'<g fill="rgba(120,40,20,.45)"><rect x="40" y="80" width="60" height="90"/><rect x="110" y="60" width="70" height="110"/><rect x="190" y="90" width="50" height="80"/><rect x="250" y="70" width="60" height="100"/></g>'}</svg>`;
+const cartCount=()=>S.cart.reduce((t,c)=>t+c.q,0);
+function bravoFx(btn){const r=btn.getBoundingClientRect(),pr=$("phone").getBoundingClientRect();for(let i=0;i<7;i++){const s=document.createElement("span");s.className="burst";s.textContent=["✦","✧","•"][i%3];s.style.left=(r.left-pr.left+r.width/2)+"px";s.style.top=(r.top-pr.top+r.height/2)+"px";s.style.color=i%2?"#3F6AA6":"#9BB02A";s.style.setProperty("--dx",(Math.cos(i)*40)+"px");s.style.setProperty("--dy",(-20-Math.abs(Math.sin(i*2))*40)+"px");$("phone").append(s);setTimeout(()=>s.remove(),800)}}
+
+/* ---------- views ---------- */
+const V={};
+V.splash=()=>({style:"display:grid;place-items:center;padding:0",html:`<div class="col" style="align-items:center;gap:16px;animation:fd .6s ease both">${logo(96)}<div style="font-size:48px;font-weight:600;letter-spacing:-.03em">guzo</div><div class="mute" style="font-family:'Noto Sans Ethiopic',sans-serif">ጉዞ · your journey</div></div>`,after:()=>timers.push(setTimeout(()=>go(S.me?"home":"onboard",0,{root:true,dir:"fade"}),1300))});
+
+const OB=[["Walk the heritage","Maps that work at the site, even offline, with routes through every church and castle.","#D6E2EE"],["Meet the makers","Watch artisans tell their stories where they work, and share them with friends.","#E9DCC6"],["Carry it home","Buy from the maker at the site or from anywhere. One parcel, shipped to your door.","#EAF2C2"]];
+V.onboard=i=>({style:"display:flex;flex-direction:column;padding-bottom:28px",html:`<div class="row sb"><span>${logo(36)}</span><button class="sm" data-act="skip" style="font-weight:600;padding:10px">Skip</button></div>
+ <div class="fade" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px">
+  <div style="height:300px;border-radius:32px;background:${OB[i][2]};display:grid;place-items:center">${[siteArt(SITES[2],220),`<div style="width:200px;height:200px;border-radius:50%;background:conic-gradient(#D8E86A,#7FA6D6,#D8E86A);display:grid;place-items:center">${av("Almaz W","#8A5A33",170)}</div>`,`<div style="width:220px;height:170px;border-radius:24px;background:${PRODS[0].bg};box-shadow:0 20px 40px rgba(0,0,0,.15)"></div>`][i]}</div>
+  <h1 style="font-size:32px">${OB[i][0]}</h1><p class="mute" style="margin:0;font-size:16px">${OB[i][1]}</p></div>
+ <div class="col"><div class="dots">${OB.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div><button class="btn" data-act="obnext">${i<2?"Next":"Get started"}</button></div>`});
+
+V.welcome=()=>({style:"display:flex;flex-direction:column;padding-bottom:28px",html:`<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px" class="stag">${logo(64)}<h1 style="font-size:34px">Ethiopia, one journey at a time</h1><p class="mute" style="margin:0;font-size:16px">Create an account to save your trips, follow makers, and track orders and bookings.</p></div>
+ <div class="col"><button class="btn" data-act="to" data-to="signup">Create account</button><button class="btn ghost" data-act="to" data-to="signin">I already have an account</button><p class="xs mute" style="text-align:center;margin:0">Demo app: your account stays in this browser only.</p></div>`});
+
+const fld=(id,label,type="text",ph="",auto="",extra="")=>`<div class="f" id="f-${id}"><label for="${id}">${label}</label>${type==="password"?`<div class="pw"><input class="inp" id="${id}" type="password" placeholder="${ph}" autocomplete="${auto}" ${extra}><button type="button" data-act="showpw" data-for="${id}">Show</button></div>`:`<input class="inp" id="${id}" type="${type}" placeholder="${ph}" autocomplete="${auto}" ${extra}>`}<span class="msg" id="m-${id}"></span></div>`;
+V.signup=()=>({html:`<div class="col stag">${backBtn}<h1>Create your account</h1><p class="mute sm" style="margin:-6px 0 0">Takes under a minute.</p>
+ <form class="col" id="fsu" novalidate>
+ ${fld("su-name","Full name","text","Selam Lemma","name")}${fld("su-email","Email","email","you@example.com","email","inputmode=email")}
+ ${fld("su-pass","Password","password","At least 8 characters","new-password")}<div class="meter" aria-hidden="true"><i id="pwm"></i></div><span class="xs mute" id="pwt">Use 8+ characters with a number.</span>
+ <div class="f"><label for="su-country">Country</label><select class="inp" id="su-country">${COUNTRIES.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("")}</select></div>
+ <div class="f"><label>I am a</label><div class="seg" id="role">${[["traveller","Traveller","✈"],["maker","Maker","✂"],["guide","Guide","⛰"]].map(([k,n,i],x)=>`<button type="button" data-role="${k}" aria-pressed="${x===0}"><span style="font-size:18px">${i}</span>${n}</button>`).join("")}</div></div>
+ <label class="check"><input type="checkbox" id="su-terms"><span>I agree to the terms and privacy policy.</span></label><span class="msg" id="m-su-terms" style="font-size:12px;color:var(--red)"></span>
+ <button class="btn" type="submit">Continue</button></form>
+ <p class="sm mute" style="text-align:center;margin:0">Have an account? <button data-act="to" data-to="signin" style="font-weight:600;padding:8px">Sign in</button></p></div>`,
+ after:()=>{$("su-pass").addEventListener("input",e=>{const v=e.target.value,s=(v.length>=8)+/\d/.test(v)+/[A-Z]/.test(v)+/[^\w]/.test(v),c=["#C2362F","#C2362F","#D98C1F","#0A7A4A","#0A7A4A"][s];$("pwm").style.width=(v?Math.max(15,s*25):0)+"%";$("pwm").style.background=c;$("pwt").textContent=["Too short","Weak","Okay","Strong","Very strong"][s]+(v.length<8?": use at least 8 characters":"")});
+  $("role").addEventListener("click",e=>{const b=e.target.closest("[data-role]");if(b)$("role").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  $("fsu").addEventListener("submit",e=>{e.preventDefault();let ok=true;const set=(id,m)=>{$("f-"+id)?.classList.toggle("err",!!m);$("m-"+id).textContent=m||"";if(m)ok=false};
+   const n=$("su-name").value.trim(),em=$("su-email").value.trim().toLowerCase(),pw=$("su-pass").value;
+   set("su-name",n.length<2?"Enter your name":"");set("su-email",!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)?"Enter a valid email":S.users.some(u=>u.email===em)?"This email already has an account":"");set("su-pass",pw.length<8?"Use at least 8 characters":"");
+   $("m-su-terms").textContent=$("su-terms").checked?"":"Please accept to continue";if(!$("su-terms").checked)ok=false;
+   if(!ok){$("scr").querySelector(".err input")?.focus();return}
+   const role=$("role").querySelector("[aria-pressed=true]").dataset.role;
+   S.pending={name:n,email:em,country:$("su-country").value,role};save();go("verify")})}});
+
+V.verify=()=>({html:`<div class="col stag">${backBtn}<h1>Check your email</h1><p class="mute" style="margin:0">We sent a 6-digit code to <b style="color:var(--ink)">${esc(S.pending?.email)}</b>.</p>
+ <div class="otp" id="otp">${[0,1,2,3,4,5].map(i=>`<input class="inp" inputmode="numeric" maxlength="1" aria-label="Digit ${i+1}" autocomplete="${i?"off":"one-time-code"}">`).join("")}</div>
+ <span class="msg" id="m-otp" style="font-size:12px;color:var(--red)"></span><p class="xs mute" style="margin:0">Demo: any 6 digits work.</p>
+ <button class="btn" id="vbtn" disabled>Verify</button><button class="sm" id="resend" style="font-weight:600;padding:10px" disabled>Resend code in <span id="rs">30</span>s</button></div>`,
+ after:()=>{const ins=[...$("otp").querySelectorAll("input")];ins[0].focus();
+  const chk=()=>{$("vbtn").disabled=!ins.every(i=>/\d/.test(i.value))};
+  ins.forEach((inp,i)=>{inp.addEventListener("input",()=>{inp.value=inp.value.replace(/\D/g,"").slice(-1);if(inp.value&&i<5)ins[i+1].focus();chk()});
+   inp.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!inp.value&&i)ins[i-1].focus()});
+   inp.addEventListener("paste",e=>{const d=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,6);if(d.length){e.preventDefault();d.split("").forEach((c,k)=>ins[k]&&(ins[k].value=c));ins[Math.min(5,d.length)].focus();chk()}})});
+  let n=30;timers.push(setInterval(()=>{n--;if(n<=0){$("resend").disabled=false;$("resend").textContent="Resend code";}else $("rs").textContent=n},1000));
+  $("resend").addEventListener("click",()=>{toast("New code sent");$("resend").disabled=true});
+  $("vbtn").addEventListener("click",()=>{$("vbtn").innerHTML='<span class="spin"></span>';timers.push(setTimeout(()=>{const u={...S.pending,joined:new Date().toISOString().slice(0,10)};S.users.push(u);S.me=u.email;delete S.pending;save();go("interests",null,{root:true})},900))})}});
+
+V.signin=()=>({html:`<div class="col stag">${backBtn}<h1>Welcome back</h1>
+ <form class="col" id="fsi" novalidate>${fld("si-email","Email","email","you@example.com","email","inputmode=email")}${fld("si-pass","Password","password","Your password","current-password")}
+ <button type="button" class="sm" data-act="forgot" style="align-self:flex-end;font-weight:600;padding:8px 0">Forgot password?</button>
+ <button class="btn" type="submit">Sign in</button></form>
+ <div class="row" style="gap:10px"><span style="flex:1;height:1px;background:var(--line)"></span><span class="xs mute">or</span><span style="flex:1;height:1px;background:var(--line)"></span></div>
+ <button class="btn ghost" data-act="demo">Continue with a demo account</button>
+ <p class="sm mute" style="text-align:center;margin:0">New here? <button data-act="to" data-to="signup" style="font-weight:600;padding:8px">Create account</button></p></div>`,
+ after:()=>$("fsi").addEventListener("submit",e=>{e.preventDefault();const em=$("si-email").value.trim().toLowerCase(),pw=$("si-pass").value,u=S.users.find(x=>x.email===em);
+  const set=(id,m)=>{$("f-"+id).classList.toggle("err",!!m);$("m-"+id).textContent=m||""};
+  set("si-email",!u?"No account with this email on this device":"");set("si-pass",pw.length<8?"Passwords are at least 8 characters":"");
+  if(u&&pw.length>=8){S.me=u.email;save();toast("Signed in");go("home",null,{root:true,dir:"fade"})}})});
+
+const INT=["Rock churches","Castles","Treks","Wildlife","Textiles","Coffee","Markets","Festivals","Photography","Baskets"];
+V.interests=()=>({html:`<div class="col stag"><span class="xs mute">Step 2 of 2</span><h1>What brings you to Ethiopia?</h1><p class="mute sm" style="margin:-6px 0 0">Pick 3 or more. We'll tune your home screen.</p>
+ <div style="display:flex;flex-wrap:wrap;gap:8px" id="ints">${INT.map(t=>`<button class="pill ${S.interests.includes(t)?"on":""}" data-int="${t}" aria-pressed="${S.interests.includes(t)}">${t}</button>`).join("")}</div>
+ <button class="btn" id="intgo" ${S.interests.length<3?"disabled":""}>Continue</button></div>`,
+ after:()=>{$("ints").addEventListener("click",e=>{const b=e.target.closest("[data-int]");if(!b)return;const t=b.dataset.int,i=S.interests.indexOf(t);i<0?S.interests.push(t):S.interests.splice(i,1);b.classList.toggle("on");b.setAttribute("aria-pressed",i<0);b.classList.add("pop");setTimeout(()=>b.classList.remove("pop"),350);$("intgo").disabled=S.interests.length<3;save()});
+  $("intgo").addEventListener("click",()=>{badge("first");go("home",null,{root:true,dir:"fade"})})}});
+
+V.home=()=>{const u=me()||{name:"Traveller"},h=new Date().getHours(),greet=h<12?"Good morning":h<18?"Good afternoon":"Good evening",act=S.activities.length,km=S.activities.reduce((t,a)=>t+a.km,0);
+ return{tab:"home",html:`<div class="col stag"><div class="row sb"><span class="sm mute">${greet}<br><b style="font-size:20px;color:var(--ink);font-weight:600">${esc(u.name.split(" ")[0])}</b></span><button data-act="to" data-to="profile" aria-label="Profile">${av(u.name,"#9CC0EA")}</button></div>
+ <button class="cd row" data-act="search" style="border-radius:99px;padding:12px 16px;color:var(--mute);font-size:14px;width:100%"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#5B6270" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><path d="M13 13l4 4"/></svg>Search sites, makers, guides</button>
+ <div class="hero"><div class="row sb sm"><span>Your trip</span><span style="background:rgba(255,255,255,.22);border-radius:99px;padding:3px 10px">${S.bookings.length?"Booked":"Plan it"}</span></div>
+ <p style="margin:6px 0 2px;font-size:28px;font-weight:600;letter-spacing:-.02em">${S.bookings.length?esc(S.bookings.at(-1).pk):"Lalibela"}</p><p class="sm" style="margin:0 0 14px">${S.bookings.length?esc(S.bookings.at(-1).date)+" · "+S.bookings.at(-1).people+" people":"Eleven churches, one long day"}</p>
+ <div class="bar"><i style="width:${Math.min(100,S.badges.length/BADGES.length*100)}%"></i></div><p class="xs" style="margin:8px 0 0">${S.badges.length} of ${BADGES.length} badges</p></div>
+ <div class="grid2"><button data-act="to" data-to="profile" style="background:var(--limebg);border-radius:22px;padding:14px;text-align:left"><span class="xs" style="color:#3F4A1E">Recorded</span><p style="margin:4px 0 0;font-size:24px;font-weight:600">${km.toFixed(1)} km</p><span class="xs" style="color:#3F4A1E">${act} activit${act===1?"y":"ies"}</span></button>
+ <button class="cd" data-act="to" data-to="guides" style="padding:14px;border-radius:22px;text-align:left"><span class="xs mute">Guides</span><p style="margin:4px 0 0;font-size:24px;font-weight:600">${AGENCIES.length} nearby</p><span class="xs mute">Book a package</span></button></div>
+ <div class="row sb"><h3>Sites</h3><span class="sm mute">${SITES.length} places</span></div>
+ <div class="chips">${SITES.map(s=>`<button data-act="site" data-id="${s.id}" style="flex:none;width:200px;text-align:left" class="cd"><div style="padding:6px">${siteArt(s,110)}</div><div style="padding:4px 12px 12px"><b style="font-weight:600">${s.n}</b><br><span class="xs mute">${s.town} · ${s.far}</span></div></button>`).join("")}</div>
+ <div class="row sb"><h3>New stories</h3><button class="sm mute" data-act="to" data-to="feed" style="padding:6px">See feed</button></div>
+ <div class="chips">${Object.entries(MAKERS).map(([k,m])=>`<button data-act="story" data-id="${k}" style="flex:none;width:76px;text-align:center" class="xs"><span style="display:inline-block;padding:3px;border-radius:50%;background:${S.follows.includes(k)?"#C9CFD8":"conic-gradient(#D8E86A,#7FA6D6,#D8E86A)"}"><span style="display:block;border:3px solid #fff;border-radius:50%">${av(m.n,m.col,58)}</span></span><br>${esc(m.n.split(" ").pop())}</button>`).join("")}</div>
+ </div>`}};
+
+V.search=()=>({html:`<div class="col">${backBtn}<input class="inp" id="q" placeholder="Search sites, makers, guides, crafts" aria-label="Search" autocomplete="off"><div id="res" class="cd pad list"></div></div>`,
+ after:()=>{const run=()=>{const q=$("q").value.toLowerCase().trim();const R=[...SITES.map(s=>["site",s.id,s.n,s.town]),...Object.entries(MAKERS).map(([k,m])=>["story",k,m.n,m.role]),...PRODS.map(p=>["prod",p.id,p.n,"$"+p.usd]),...AGENCIES.map(a=>["agency",a.id,a.n,"★ "+a.rate])].filter(r=>!q||(r[2]+" "+r[3]).toLowerCase().includes(q));
+  $("res").innerHTML=R.length?R.map(r=>`<button class="row" data-act="${r[0]}" data-id="${r[1]}" style="width:100%;text-align:left"><span class="sq" style="background:${{site:"#E3ECF8",story:"#F1E6D6",prod:"#EAF2C2",agency:"#EEF0F3"}[r[0]]}"></span><span style="flex:1"><b style="font-weight:600">${esc(r[2])}</b><br><span class="xs mute">${esc(r[3])}</span></span><span class="xs mute">${{site:"Site",story:"Maker",prod:"Craft",agency:"Guide"}[r[0]]}</span></button>`).join(""):`<p class="mute sm" style="margin:0">Nothing found for "${esc(q)}".</p>`};
+  $("q").addEventListener("input",run);run();$("q").focus()}});
+
+V.site=id=>{const s=SI(id);const ag=AGENCIES.filter(a=>a.sites.includes(id));return{html:`<div class="col stag"><div class="row sb">${backBtn}<button class="ib" data-act="savesite" aria-label="Save site"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#121418" stroke-width="1.6"><path d="M8 14s-6-3.5-6-8a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 4.5-6 8-6 8z"/></svg></button></div>
+ <div><span class="sm mute">${s.town} · ${s.grp}</span><h1>${s.n}</h1></div>${siteArt(s)}<p style="margin:0">${s.d}</p>
+ <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill">Open ${s.hours}</span><span class="pill" style="background:var(--limebg);border-color:var(--limebg)">Best at ${s.best}</span><span class="pill">${s.far} away</span></div>
+ <h3>Makers at this site</h3>${s.makers.map(k=>{const m=M(k);return`<div class="cd pad row">${av(m.n,m.col,50)}<span style="flex:1" class="sm"><b style="font-weight:600;font-size:14px">${m.n}</b><br><span class="mute">${m.role} · ${m.story.length} clips</span></span><button class="pill on" data-act="story" data-id="${k}">Watch</button></div>`}).join("")}
+ ${ag.length?`<h3>Guides here</h3>${ag.map(a=>`<button class="cd pad row" data-act="agency" data-id="${a.id}" style="text-align:left;width:100%"><span style="flex:1"><b style="font-weight:600">${a.n}</b><br><span class="xs mute">★ ${a.rate} · from $${Math.min(...a.pk.map(p=>p[2]))}</span></span><span class="mute">›</span></button>`).join("")}`:""}
+ ${s.trek?`<button class="btn" data-act="startTrek" data-id="${s.trek}">Start ${TREKS[s.trek].n.split(" · ")[0].toLowerCase()}</button>`:""}
+ <a class="btn ghost" href="https://www.openstreetmap.org/search?query=${encodeURIComponent(s.n+" "+s.town)}" target="_blank" rel="noopener" style="text-decoration:none">Open map in OpenStreetMap</a></div>`}};
+
+V.story=k=>{const m=M(k),p=P(m.prod);let idx=0;return{style:"padding:0",html:"",over:`<div class="story" id="story">
+ <div class="segs">${m.story.map(()=>`<span><i></i></span>`).join("")}</div>
+ <div class="row" style="margin-top:14px">${av(m.n,"rgba(255,255,255,.25)",40)}<span style="flex:1;font-size:14px;font-weight:600">${m.n}<br><span class="xs" style="font-weight:400">${m.role} · ${SI(m.site).town}</span></span><button class="pill" data-act="follow" data-id="${k}" style="background:transparent;color:#fff;border-color:#fff">${S.follows.includes(k)?"Following":"Follow"}</button><button aria-label="Close story" data-act="back" style="color:#fff;font-size:26px;padding:4px 8px">×</button></div>
+ <button class="tapz" data-act="sprev" aria-label="Previous clip" style="left:0"></button><button class="tapz" data-act="snext" aria-label="Next clip" style="right:0"></button>
+ <div style="flex:1;display:grid;place-items:center"><div style="width:260px;height:220px;border-radius:24px;background:${p.bg};opacity:.9;box-shadow:0 20px 40px rgba(0,0,0,.25)"></div></div>
+ <p id="sline" style="margin:0 0 14px;font-size:19px;line-height:1.4;min-height:56px;animation:fd .4s ease both"></p>
+ <div style="background:rgba(255,255,255,.94);color:var(--ink);border-radius:22px;padding:12px;display:flex;gap:12px;align-items:center"><span class="sq" style="background:${p.bg}"></span><span style="flex:1" class="sm"><b style="font-weight:600">${p.n}</b><br><span class="mute">Ships to your home</span></span><b style="font-size:17px;font-weight:600">$${p.usd}</b><button class="pill on" data-act="prod" data-id="${p.id}">Buy</button></div>
+ <div class="row" style="margin-top:10px"><button class="btn lime" data-act="share" data-id="${k}" style="flex:1">Share to my feed</button></div>
+ <p class="xs" style="text-align:center;margin:8px 0 0;opacity:.8">Sample story · tap the sides to skip</p></div>`,
+ after:()=>{const segs=[...$("story").querySelectorAll(".segs i")];let t0=performance.now();const D=3800;
+  const show=()=>{$("sline").textContent=m.story[idx];$("sline").style.animation="none";void $("sline").offsetWidth;$("sline").style.animation="";segs.forEach((s,i)=>s.style.width=i<idx?"100%":"0");t0=performance.now()};
+  show();V.story._nav=d=>{idx=Math.max(0,Math.min(m.story.length-1,idx+d));show()};
+  timers.push(setInterval(()=>{const f=Math.min(1,(performance.now()-t0)/D);segs[idx].style.width=f*100+"%";if(f>=1){if(idx<m.story.length-1){idx++;show()}}},50))}}};
+
+V.feed=()=>({tab:"feed",html:`<div class="col"><div class="row sb"><h1>Feed</h1><span class="pill">${S.follows.length} following</span></div>
+ <div class="col stag">${S.feed.map(f=>{const liked=S.bravos.includes(f.id);return`<article class="cd pad col" style="gap:10px"><div class="row">${av(f.who,f.col,36)}<span class="sm"><b style="font-weight:600">${esc(f.who)}</b> <span class="mute">${f.type==="story"?"shared a maker's story":f.type==="trek"?"recorded an activity":"supported a maker"}</span><br><span class="xs mute">${esc(f.when)}</span></span></div>
+ ${f.type==="story"?`<button data-act="story" data-id="${f.maker}" style="border-radius:18px;height:150px;background:linear-gradient(170deg,#C9B48E,#6F5638);color:#fff;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left"><b style="font-weight:600">${M(f.maker).n}, ${M(f.maker).role.toLowerCase()}</b><span class="xs">“${esc(M(f.maker).story[0])}”</span></button>${f.caption?`<p class="sm" style="margin:0">${esc(f.caption)}</p>`:""}`:`<b style="font-weight:600;font-size:16px">${esc(f.title)}</b><div class="grid3"><div class="stat"><span>Distance</span><b>${f.km} km</b></div><div class="stat"><span>Climb</span><b>${f.climb} m</b></div><div class="stat"><span>Time</span><b>${esc(f.time)}</b></div></div><svg viewBox="0 0 320 80" aria-hidden="true" style="width:100%;height:80px;border-radius:16px;background:#E9F0F8"><path d="M14 62 C 60 26,90 54,130 36 S 210 18,240 46 S 290 26,306 18" fill="none" stroke="#3F6AA6" stroke-width="3.5" stroke-linecap="round"/></svg>`}
+ <div class="row sb"><button class="pill ${liked?"on":""}" data-act="bravo" data-id="${f.id}" aria-pressed="${liked}">✦ Bravo · <span>${f.bravo+(liked?1:0)}</span></button>${f.type==="story"?`<button class="pill" data-act="prod" data-id="${M(f.maker).prod}">Shop this</button>`:""}</div></article>`}).join("")}</div></div>`});
+
+let rec=null;
+V.record=k=>{const t=TREKS[k||"lalibela"];rec=rec&&rec.k===(k||"lalibela")?rec:{k:k||"lalibela",sec:0,run:false};return{tab:"rec",style:"padding:0;background:#E7EEF6",html:`
+ <svg viewBox="0 0 370 824" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"><path d="M-10 200 C 100 240,200 150,380 210 M-10 420 C 120 380,240 470,380 410 M-10 620 C 140 660,260 580,380 630" stroke="#D3DEEB" stroke-width="2" fill="none"/><path d="M70 -10 L110 840 M230 -10 C 210 300,270 520,240 840" stroke="#F6F8FB" stroke-width="12" fill="none"/><path id="rpath" d="M60 640 C 110 540,140 480,180 420 S 250 300,260 180" fill="none" stroke="#3F6AA6" stroke-width="5" stroke-linecap="round" stroke-dasharray="700" stroke-dashoffset="700"/><circle id="rdotr" class="ring" cx="60" cy="640" r="18" fill="#3F6AA6" fill-opacity=".25"/><circle id="rdot" cx="60" cy="640" r="10" fill="#3F6AA6" stroke="#fff" stroke-width="4"/></svg>
+ <div style="position:relative;padding:54px 20px 0" class="row sb"><span class="ib">${S.settings.offline?"⤓":"⌁"}</span><span class="pill"><span class="${rec.run?"pulse":""}" style="color:var(--ok)">●</span> GPS ready${S.settings.offline?" · offline map":""}</span><select class="pill" id="rk" aria-label="Route" style="max-width:130px;padding-right:24px">${Object.entries(TREKS).map(([kk,v])=>`<option value="${kk}" ${kk===rec.k?"selected":""}>${v.n.split(" · ")[1]}</option>`).join("")}</select></div>
+ <div style="position:absolute;left:14px;right:14px;bottom:100px;background:rgba(255,255,255,.88);border:1px solid #fff;border-radius:30px;padding:18px;display:flex;flex-direction:column;gap:14px;backdrop-filter:blur(14px)">
+ <div class="row sb sm mute"><span>${t.n}</span><span id="rst" style="color:${rec.run?"var(--ok)":"var(--mute)"}">${rec.run?"● Recording":rec.sec?"Paused":"Ready"}</span></div>
+ <p id="rtime" style="margin:0;font-size:46px;font-weight:600;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums">00:00:00</p>
+ <div class="grid3"><div class="stat" style="background:var(--limebg)"><span>Distance</span><b id="rkm">0.00 km</b></div><div class="stat" style="background:var(--bluebg)"><span>Altitude</span><b id="ralt">${t.alt.toLocaleString()} m</b></div><div class="stat"><span>Stops</span><b id="rstop">0 / ${t.stops}</b></div></div>
+ <div class="row" id="rbtns"></div></div>`,
+ after:()=>{const tick=()=>{const f=Math.min(1,rec.sec/(t.km*900)),km=t.km*f,h=String(Math.floor(rec.sec/3600)).padStart(2,"0"),mm=String(Math.floor(rec.sec/60)%60).padStart(2,"0"),ss=String(rec.sec%60).padStart(2,"0");
+   $("rtime").textContent=`${h}:${mm}:${ss}`;$("rkm").textContent=km.toFixed(2)+" km";$("ralt").textContent=Math.round(t.alt+Math.sin(f*6)*60+f*120).toLocaleString()+" m";$("rstop").textContent=`${Math.floor(f*t.stops)} / ${t.stops}`;
+   const pth=$("rpath"),L=pth.getTotalLength();pth.style.strokeDasharray=L+" "+L;pth.style.strokeDashoffset=L*(1-f);const pt=pth.getPointAtLength(L*f);["rdot","rdotr"].forEach(i=>{$(i).setAttribute("cx",pt.x);$(i).setAttribute("cy",pt.y)})};
+  const btns=()=>{$("rbtns").innerHTML=!rec.run&&!rec.sec?`<button class="btn" data-act="rgo" style="background:var(--lime);color:var(--ink)">Start</button>`:`<button class="btn ghost" data-act="${rec.run?"rpause":"rgo"}" style="flex:1">${rec.run?"Pause":"Resume"}</button><button class="btn" data-act="rfin" style="flex:1">Finish</button>`;$("rst").textContent=rec.run?"● Recording":rec.sec?"Paused":"Ready";$("rst").style.color=rec.run?"var(--ok)":"var(--mute)"};
+  V.record._btns=btns;V.record._tick=tick;btns();tick();
+  timers.push(setInterval(()=>{if(rec.run){rec.sec+=15;tick()}},100));
+  $("rk").addEventListener("change",e=>{rec=null;go("record",e.target.value,{replace:true,dir:"fade"})})}}};
+
+let shopCat="All";
+V.shop=()=>({tab:"shop",html:`<div class="col"><div class="row sb"><h1>Shop Ethiopia</h1><button class="ib" data-act="to" data-to="cart" aria-label="Cart, ${cartCount()} items" id="cartb" style="font-weight:600;font-size:13px">${cartCount()}</button></div>
+ <p class="sm mute" style="margin:-6px 0 0">Buy from the maker, from anywhere. One parcel, shipped home.</p>
+ <div class="chips" id="cats">${["All",...new Set(PRODS.map(p=>p.cat))].map(c=>`<button class="pill ${c===shopCat?"on":""}" data-cat="${c}">${c}</button>`).join("")}</div>
+ <div class="grid2 stag" id="pgrid">${PRODS.filter(p=>shopCat==="All"||p.cat===shopCat).map(p=>`<button class="cd" data-act="prod" data-id="${p.id}" style="padding:8px;border-radius:22px;text-align:left"><div style="height:120px;border-radius:16px;background:${p.bg}"></div><p style="margin:8px 4px 0;font-size:13px;font-weight:600">${p.n}</p><p class="xs mute" style="margin:0 4px 4px">${M(p.maker).n.split(" ").pop()} · ${SI(M(p.maker).site).town}</p><b style="margin:0 4px;font-weight:600">$${p.usd}</b></button>`).join("")}</div>
+ <button class="cd pad row" data-act="to" data-to="creator" style="text-align:left;width:100%"><span class="sq" style="background:var(--limebg);display:grid;place-items:center">✂</span><span style="flex:1" class="sm"><b style="font-weight:600">Are you a maker?</b><br><span class="mute">Share your story and sell through Guzo</span></span><span class="mute">›</span></button></div>`,
+ after:()=>$("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b){shopCat=b.dataset.cat;go("shop",null,{replace:true,dir:"fade"})}})});
+
+V.prod=id=>{const p=P(id),m=M(p.maker);let q=1;return{html:`<div class="col stag"><div class="row sb">${backBtn}<button class="ib" data-act="to" data-to="cart" aria-label="Cart" style="font-weight:600;font-size:13px">${cartCount()}</button></div>
+ <div style="height:260px;border-radius:28px;background:${p.bg}"></div>
+ <div class="row sb"><div><span class="sm mute">${p.cat}</span><h1>${p.n}</h1></div><b style="font-size:26px;font-weight:600">$${p.usd}</b></div>
+ <p style="margin:0">${p.d}</p>
+ <button class="cd pad row" data-act="story" data-id="${p.maker}" style="text-align:left;width:100%">${av(m.n,m.col,48)}<span style="flex:1" class="sm"><b style="font-weight:600;font-size:14px">${m.n}</b><br><span class="mute">${m.role} · ${SI(m.site).town}</span></span><span class="pill on">Watch story</span></button>
+ <div style="background:var(--limebg);border-radius:20px;padding:12px 14px" class="sm">Ships in one combined parcel with anything else you buy. The maker is paid in birr when it's collected.</div>
+ <div class="row"><div class="qty"><button data-act="qm" aria-label="One less">−</button><b id="qv" style="min-width:18px;text-align:center">1</b><button data-act="qp" aria-label="One more">+</button></div><button class="btn" data-act="addcart" data-id="${p.id}" style="flex:1" id="addb">Add to cart · $<span id="qt">${p.usd}</span></button></div></div>`,
+ after:()=>{V.prod._q=d=>{q=Math.max(1,Math.min(9,q+d));$("qv").textContent=q;$("qt").textContent=q*p.usd};V.prod._get=()=>q}}};
+
+const totals=()=>{const it=S.cart.map(c=>({...P(c.id),q:c.q})),sub=it.reduce((t,x)=>t+x.usd*x.q,0),kg=it.reduce((t,x)=>t+x.kg*x.q,0),c=COUNTRIES.find(x=>x[0]===(S.shipTo||me()?.country||"DE"))||COUNTRIES[0],ship=it.length?Math.round(c[2]+kg*6):0;return{it,sub,kg,ship,c,total:sub+ship}};
+V.cart=()=>{const T=totals();return{html:`<div class="col stag"><div class="row">${backBtn}<h2>Cart</h2></div>
+ ${T.it.length?`<div class="cd pad list">${T.it.map(x=>`<div class="row"><span class="sq" style="background:${x.bg}"></span><span style="flex:1" class="sm"><b style="font-weight:600">${x.n}</b><br><span class="mute">by ${M(x.maker).n}</span></span><div class="qty" style="padding:2px"><button data-act="cq" data-id="${x.id}" data-d="-1" aria-label="One less" style="width:32px;height:32px">−</button><b>${x.q}</b><button data-act="cq" data-id="${x.id}" data-d="1" aria-label="One more" style="width:32px;height:32px">+</button></div></div>`).join("")}</div>
+ <div class="cd pad col" style="gap:6px"><div class="row sb sm"><span class="mute">Items</span><span>$${T.sub}</span></div><div class="row sb sm"><span class="mute">Shipping to ${T.c[1]} (${T.kg.toFixed(1)} kg)</span><span>$${T.ship}</span></div><div class="row sb" style="font-weight:600;font-size:17px;border-top:1px solid #EEF0F3;padding-top:8px"><span>Total</span><span>$${T.total}</span></div></div>
+ <button class="btn" data-act="to" data-to="checkout">Checkout</button>`:`<div class="cd pad" style="text-align:center;padding:40px 20px"><p style="font-size:40px;margin:0">🧺</p><h3>Your cart is empty</h3><p class="sm mute">Find something made by hand.</p><button class="btn" data-act="tab" data-to="shop">Browse crafts</button></div>`}</div>`}};
+
+V.checkout=()=>{const T=totals(),u=me()||{};return{html:`<div class="col stag"><div class="row">${backBtn}<h2>Checkout</h2></div>
+ <form class="col" id="fco" novalidate>
+ <h3>Ship to</h3>${fld("co-name","Full name","text","","name",`value="${esc(u.name||"")}"`)}
+ ${fld("co-addr","Street and number","text","","street-address")}
+ <div class="grid2">${fld("co-city","City","text","","address-level2")}${fld("co-zip","Postcode","text","","postal-code")}</div>
+ <div class="f"><label for="co-country">Country</label><select class="inp" id="co-country">${COUNTRIES.map(c=>`<option value="${c[0]}" ${c[0]===T.c[0]?"selected":""}>${c[1]}</option>`).join("")}</select></div>
+ ${fld("co-phone","Phone for the courier","tel","","tel","inputmode=tel")}
+ <div style="background:var(--limebg);border-radius:20px;padding:12px 14px" class="sm"><div class="row sb"><b style="font-weight:600">One combined parcel</b><b id="coship" style="font-weight:600">$${T.ship}</b></div><span style="color:#3F4A1E">${T.kg.toFixed(1)} kg · 6–9 days · tracked</span></div>
+ <h3>Pay with</h3><div class="grid2" id="pay">${["Card","Apple Pay","Google Pay","telebirr"].map((m,i)=>`<button type="button" class="pill ${i?"":"on"}" data-pay="${m}" style="justify-content:center;min-height:48px;border-radius:16px">${m}</button>`).join("")}</div>
+ <p class="xs mute" style="margin:0">Demo: no card details are asked for and no money moves. The live app hands payment to a licensed provider.</p>
+ <div class="row sb" style="font-weight:600;font-size:17px"><span>Total</span><span id="cotot">$${T.total}</span></div>
+ <button class="btn" type="submit" id="cobtn">Place order</button></form></div>`,
+ after:()=>{$("co-country").addEventListener("change",e=>{S.shipTo=e.target.value;save();const t=totals();$("coship").textContent="$"+t.ship;$("cotot").textContent="$"+t.total});
+  $("pay").addEventListener("click",e=>{const b=e.target.closest("[data-pay]");if(b)$("pay").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))});
+  $("fco").addEventListener("submit",e=>{e.preventDefault();let ok=true;[["co-name",2,"Enter the receiver's name"],["co-addr",4,"Enter a street address"],["co-city",2,"Enter a city"],["co-zip",3,"Enter a postcode"],["co-phone",7,"Enter a phone number"]].forEach(([id,n,m])=>{const bad=$(id).value.trim().length<n;$("f-"+id).classList.toggle("err",bad);$("m-"+id).textContent=bad?m:"";if(bad)ok=false});
+   if(!ok){$("scr").querySelector(".err input").focus();return}
+   $("cobtn").innerHTML='<span class="spin"></span> Processing';$("cobtn").disabled=true;
+   timers.push(setTimeout(()=>{const t=totals(),o={id:"GZ"+String(1000+S.orders.length+Math.floor(Math.random()*9000)),items:t.it.map(x=>({id:x.id,q:x.q})),total:t.total,to:$("co-city").value+", "+t.c[1],pay:$("pay").querySelector(".on").dataset.pay,date:new Date().toLocaleDateString(undefined,{day:"numeric",month:"short"}),step:1};
+    S.orders.unshift(o);S.cart=[];S.feed.unshift({id:"f"+Date.now(),type:"story",who:me()?.name||"You",col:"#9CC0EA",when:"Just now",maker:P(o.items[0].id).maker,caption:"Just supported this maker on Guzo.",bravo:0});save();badge("buyer");go("order",o.id,{root:false})},1200))})}}};
+
+const STEPS=["Paid","Maker notified by SMS","Collected and checked in Addis Ababa","Export papers done","Shipped with tracking","Delivered"];
+V.order=id=>{const o=S.orders.find(x=>x.id===id);return{html:`<div class="col stag"><div class="row">${backBtn}<h2>Order ${o.id}</h2></div>
+ <div class="hero" style="text-align:center"><div style="width:64px;height:64px;border-radius:50%;background:var(--lime);display:grid;place-items:center;margin:0 auto 10px;animation:pop .6s ease"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#121418" stroke-width="3" stroke-linecap="round"><path d="M7 14l5 5 9-10"/></svg></div><b style="font-size:20px;font-weight:600">Thank you!</b><p class="sm" style="margin:4px 0 0">$${o.total} paid with ${esc(o.pay)} · to ${esc(o.to)}</p></div>
+ <div class="cd pad"><ol class="track">${STEPS.map((s,i)=>`<li class="${i<o.step?"done":i===o.step?"now":""}"><i></i><span class="sm">${s}${i===o.step?'<br><span class="xs mute">In progress</span>':""}</span></li>`).join("")}</ol></div>
+ <div class="cd pad list">${o.items.map(it=>{const p=P(it.id);return`<div class="row"><span class="sq" style="background:${p.bg}"></span><span style="flex:1" class="sm"><b style="font-weight:600">${p.n} × ${it.q}</b><br><span class="mute">by ${M(p.maker).n}</span></span></div>`}).join("")}</div>
+ <p class="xs mute" style="margin:0">Demo order: tracking steps are simulated.</p><button class="btn ghost" data-act="tab" data-to="profile">See all orders</button></div>`}};
+
+V.guides=()=>({html:`<div class="col stag"><div class="row">${backBtn}<h1>Guides</h1></div><p class="sm mute" style="margin:-6px 0 0">Licence checks on every agency in the live app. Sample ratings.</p>
+ ${AGENCIES.map((a,i)=>`<button data-act="agency" data-id="${a.id}" class="${i?"cd":"hero"}" style="padding:16px;text-align:left;width:100%;border-radius:26px"><div class="row sb"><b style="font-weight:600;font-size:17px">${a.n}</b><span class="sm">★ ${a.rate}</span></div><p class="xs ${i?"mute":""}" style="margin:2px 0 10px">${a.rev} reviews · ${a.lang}</p><div style="display:flex;gap:8px;flex-wrap:wrap">${a.pk.map(p=>`<span style="background:${i?"var(--soft)":"rgba(255,255,255,.18)"};border-radius:12px;padding:8px 10px" class="xs">${p[0]}, ${p[1]} day${p[1]>1?"s":""}<br><b style="font-size:14px;font-weight:600">$${p[2].toLocaleString()}</b></span>`).join("")}</div></button>`).join("")}</div>`});
+
+V.agency=id=>{const a=AGENCIES.find(x=>x.id===id);return{html:`<div class="col stag">${backBtn}<div class="row">${av(a.n,"#3F6AA6",60)}<div><h2>${a.n}</h2><span class="sm mute">★ ${a.rate} · ${a.rev} sample reviews</span></div></div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill">${a.lang}</span><span class="pill" style="background:var(--limebg);border-color:var(--limebg)">Licence check pending</span></div>
+ <h3>Packages</h3>${a.pk.map((p,i)=>`<div class="cd pad row"><span style="flex:1"><b style="font-weight:600">${p[0]}</b><br><span class="xs mute">${p[1]} day${p[1]>1?"s":""} · per person</span></span><b style="font-weight:600">$${p[2].toLocaleString()}</b><button class="pill on" data-act="book" data-id="${a.id}" data-i="${i}">Book</button></div>`).join("")}
+ <h3>What travellers say</h3><div class="cd pad"><p class="sm mute" style="margin:0">Reviews appear here once real travellers complete a booking. None are shown in this prototype.</p></div></div>`}};
+
+function bookSheet(aid,i){const a=AGENCIES.find(x=>x.id===aid),p=a.pk[i],min=new Date(Date.now()+864e5*2).toISOString().slice(0,10);
+ sheet(`<h2>${p[0]}</h2><p class="sm mute" style="margin:4px 0 14px">${a.n} · $${p[2]} per person</p><form class="col" id="fbk" novalidate>
+ <div class="f" id="f-bk-date"><label for="bk-date">Start date</label><input class="inp" type="date" id="bk-date" min="${min}"><span class="msg" id="m-bk-date"></span></div>
+ <div class="f"><label>Travellers</label><div class="qty" style="align-self:flex-start"><button type="button" id="bkm" aria-label="Fewer">−</button><b id="bkn">2</b><button type="button" id="bkp" aria-label="More">+</button></div></div>
+ <div class="f"><label for="bk-note">Anything the guide should know?</label><textarea class="inp" id="bk-note" placeholder="Dietary needs, mobility, pickup point"></textarea></div>
+ <div class="row sb" style="font-weight:600;font-size:17px"><span>Total</span><span id="bkt">$${p[2]*2}</span></div>
+ <button class="btn" type="submit">Request booking</button><p class="xs mute" style="margin:0;text-align:center">You pay after the agency confirms. Demo: nothing is sent.</p></form>`,()=>{let n=2;const up=()=>{$("bkn").textContent=n;$("bkt").textContent="$"+(n*p[2]).toLocaleString()};
+ $("bkm").onclick=()=>{n=Math.max(1,n-1);up()};$("bkp").onclick=()=>{n=Math.min(12,n+1);up()};
+ $("fbk").onsubmit=e=>{e.preventDefault();const d=$("bk-date").value;if(!d||d<min){$("f-bk-date").classList.add("err");$("m-bk-date").textContent="Pick a date at least 2 days ahead";return}
+  S.bookings.push({agency:a.n,pk:p[0],date:new Date(d+"T12:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}),people:n,total:n*p[2],status:"Requested"});save();badge("guide");closeSheet();toast("Booking requested");go("profile",null,{root:true,dir:"fade"})}})}
+
+V.profile=()=>{const u=me()||{name:"Guest",email:""},km=S.activities.reduce((t,a)=>t+a.km,0);return{tab:"you",html:`<div class="col stag"><div class="row sb"><div><span class="xs mute">Profile</span><h1>${esc(u.name)}</h1><span class="xs mute">${u.role?u.role[0].toUpperCase()+u.role.slice(1):""} · ${(COUNTRIES.find(c=>c[0]===u.country)||[,""])[1]}</span></div><button data-act="settings" aria-label="Settings">${av(u.name,"#9CC0EA",60)}</button></div>
+ <div style="background:#121418;color:#fff;border-radius:24px;padding:16px" class="grid3"><div><span class="xs" style="color:#B8C0CC">Distance</span><br><b style="font-size:22px;font-weight:600;color:var(--lime)">${km.toFixed(1)}</b><span class="xs"> km</span></div><div><span class="xs" style="color:#B8C0CC">Following</span><br><b style="font-size:22px;font-weight:600;color:var(--lime)">${S.follows.length}</b></div><div><span class="xs" style="color:#B8C0CC">Orders</span><br><b style="font-size:22px;font-weight:600;color:var(--lime)">${S.orders.length}</b></div></div>
+ <div class="row sb"><h3>Ethiopia passport</h3><span class="sm mute">${S.badges.length} of ${BADGES.length}</span></div>
+ <div class="grid3">${BADGES.map(([k,n])=>{const got=S.badges.includes(k);return`<div style="text-align:center;padding:10px 4px;border-radius:18px;background:${got?"#fff":"var(--soft)"};${got?"border:1px solid var(--line)":""}" class="xs ${got?"":"mute"}"><svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true" style="display:block;margin:0 auto 4px"><path d="M24 3l6 6h9v9l6 6-6 6v9h-9l-6 6-6-6H9v-9l-6-6 6-6V9h9z" fill="${got?"#D8E86A":"#DDE2E8"}"/><path d="M14 30l7-11 5 7 3-4 5 8z" fill="${got?"#121418":"#B8C0CC"}"/></svg>${n}</div>`}).join("")}</div>
+ <h3>Orders</h3>${S.orders.length?`<div class="cd pad list">${S.orders.map(o=>`<button class="row" data-act="order" data-id="${o.id}" style="width:100%;text-align:left"><span class="sq" style="background:${P(o.items[0].id).bg}"></span><span style="flex:1" class="sm"><b style="font-weight:600">${o.id}</b> · $${o.total}<br><span class="mute">${STEPS[o.step]} · ${esc(o.date)}</span></span><span class="mute">›</span></button>`).join("")}</div>`:`<p class="sm mute" style="margin:0">No orders yet.</p>`}
+ <h3>Bookings</h3>${S.bookings.length?`<div class="cd pad list">${S.bookings.map(b=>`<div class="row"><span style="flex:1" class="sm"><b style="font-weight:600">${esc(b.pk)}</b><br><span class="mute">${esc(b.agency)} · ${esc(b.date)} · ${b.people} people</span></span><span class="tag">${b.status}</span></div>`).join("")}</div>`:`<p class="sm mute" style="margin:0">No bookings yet. <button data-act="to" data-to="guides" style="font-weight:600;color:var(--ink);padding:4px">Find a guide</button></p>`}
+ <h3>Activities</h3>${S.activities.length?`<div class="cd pad list">${S.activities.map(a=>`<div class="row sm"><span style="flex:1"><b style="font-weight:600">${esc(a.name)}</b><br><span class="mute">${a.km.toFixed(2)} km · ${esc(a.time)}</span></span></div>`).join("")}</div>`:`<p class="sm mute" style="margin:0">Record your first walk with the + button.</p>`}
+ <button class="btn ghost" data-act="settings">Settings</button></div>`}};
+
+V.creator=()=>({html:`<div class="col stag"><div class="row">${backBtn}<h2>Become a maker</h2></div><p class="sm mute" style="margin:-6px 0 0">Tell visitors who you are. We review every maker before their shop opens.</p>
+ <form class="col" id="fcr" novalidate>${fld("cr-name","Your name or group","text","","name")}
+ <div class="f"><label for="cr-craft">Your craft</label><select class="inp" id="cr-craft">${["Weaving","Wood carving","Basketry","Pottery","Painting","Jewellery","Leather"].map(c=>`<option>${c}</option>`).join("")}</select></div>
+ <div class="f"><label for="cr-site">Where visitors find you</label><select class="inp" id="cr-site">${SITES.map(s=>`<option value="${s.id}">${s.n}, ${s.town}</option>`).join("")}</select></div>
+ <div class="f" id="f-cr-story"><label for="cr-story">Your story <span class="mute" id="crc" style="font-weight:400">0 / 280</span></label><textarea class="inp" id="cr-story" maxlength="280" placeholder="Who taught you, how long a piece takes, what it means"></textarea><span class="msg" id="m-cr-story"></span></div>
+ <div class="f"><label for="cr-vid">Story video or photo</label><label for="cr-vid" class="cd" style="display:grid;place-items:center;min-height:120px;border-style:dashed;cursor:pointer;text-align:center;padding:12px" id="crdrop"><span class="sm mute">Tap to choose a video or photo<br><span class="xs">Up to 60 seconds</span></span></label><input type="file" id="cr-vid" accept="video/*,image/*" style="position:absolute;opacity:0;width:1px;height:1px"></div>
+ ${fld("cr-phone","Phone for payouts (telebirr)","tel","","tel","inputmode=tel")}
+ <button class="btn" type="submit">Send for review</button></form></div>`,
+ after:()=>{$("cr-story").addEventListener("input",e=>$("crc").textContent=e.target.value.length+" / 280");
+  $("cr-vid").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);$("crdrop").innerHTML=f.type.startsWith("video")?`<video src="${url}" muted playsinline autoplay loop style="width:100%;max-height:200px;border-radius:16px"></video>`:`<img src="${url}" alt="Chosen photo" style="width:100%;max-height:200px;object-fit:cover;border-radius:16px">`});
+  $("fcr").addEventListener("submit",e=>{e.preventDefault();let ok=true;[["cr-name",2,"Enter a name"],["cr-story",30,"Write at least 30 characters"],["cr-phone",7,"Enter a phone number"]].forEach(([id,n,m])=>{const bad=$(id).value.trim().length<n;$("f-"+id).classList.toggle("err",bad);$("m-"+id).textContent=bad?m:"";if(bad)ok=false});
+   if(ok){toast("Sent for review");back()}})}});
+
+function settingsSheet(){const u=me()||{},st=S.settings;sheet(`<h2>Settings</h2><div class="list" style="margin-top:10px">
+ ${[["notif","Notifications","Orders, bookings and new stories"],["offline","Offline maps","Download maps for saved sites"]].map(([k,n,d])=>`<div class="row"><span style="flex:1" class="sm"><b style="font-weight:600">${n}</b><br><span class="mute">${d}</span></span><button class="toggle" role="switch" aria-checked="${st[k]}" data-tog="${k}" aria-label="${n}"></button></div>`).join("")}
+ <div class="row"><label for="st-units" style="flex:1" class="sm"><b style="font-weight:600">Units</b></label><select class="pill" id="st-units"><option ${st.units==="km"?"selected":""}>km</option><option ${st.units==="mi"?"selected":""}>mi</option></select></div>
+ <div class="row"><label for="st-lang" style="flex:1" class="sm"><b style="font-weight:600">Language</b></label><select class="pill" id="st-lang">${["English","አማርኛ","Afaan Oromoo","Français","Deutsch"].map(l=>`<option ${st.lang===l?"selected":""}>${l}</option>`).join("")}</select></div>
+ <button class="row sm" data-act="editprof" style="width:100%;text-align:left"><b style="font-weight:600;flex:1">Edit profile</b><span class="mute">›</span></button>
+ <button class="row sm" data-act="signout" style="width:100%;text-align:left;color:var(--red)"><b style="font-weight:600">Sign out</b></button></div>
+ <p class="xs mute" style="margin:10px 0 0">Signed in as ${esc(u.email||"")}</p>`,()=>{
+ $("sheet").querySelectorAll("[data-tog]").forEach(b=>b.onclick=()=>{const k=b.dataset.tog;S.settings[k]=!S.settings[k];b.setAttribute("aria-checked",S.settings[k]);save()});
+ $("st-units").onchange=e=>{S.settings.units=e.target.value;save()};$("st-lang").onchange=e=>{S.settings.lang=e.target.value;save();toast("Language saved (demo)")}})}
+function editSheet(){const u=me();sheet(`<h2>Edit profile</h2><form class="col" id="fep" style="margin-top:12px" novalidate>${fld("ep-name","Full name","text","","name",`value="${esc(u.name)}"`)}<div class="f"><label for="ep-country">Country</label><select class="inp" id="ep-country">${COUNTRIES.map(c=>`<option value="${c[0]}" ${c[0]===u.country?"selected":""}>${c[1]}</option>`).join("")}</select></div><button class="btn">Save</button></form>`,()=>{
+ $("fep").onsubmit=e=>{e.preventDefault();const n=$("ep-name").value.trim();if(n.length<2){$("f-ep-name").classList.add("err");$("m-ep-name").textContent="Enter your name";return}u.name=n;u.country=$("ep-country").value;save();closeSheet();toast("Profile saved");go("profile",null,{replace:true,dir:"fade"})}})}
+function shareSheet(k){const m=M(k);sheet(`<h2>Share ${m.n.split(" ").pop()}'s story</h2><div class="row" style="margin:12px 0">${av(m.n,m.col,48)}<span class="sm"><b style="font-weight:600">${m.n}</b><br><span class="mute">“${esc(m.story[0])}”</span></span></div>
+ <form class="col" id="fsh"><div class="f"><label for="sh-cap">Add a caption</label><textarea class="inp" id="sh-cap" maxlength="200" placeholder="What did you think?"></textarea></div><button class="btn lime">Post to feed</button>
+ <button type="button" class="btn ghost" id="shcopy">Copy a link instead</button></form>`,()=>{
+ $("fsh").onsubmit=e=>{e.preventDefault();S.feed.unshift({id:"f"+Date.now(),type:"story",who:me()?.name||"You",col:"#9CC0EA",when:"Just now",maker:k,caption:$("sh-cap").value.trim(),bravo:0});save();badge("sharer");closeSheet();toast("Shared to your feed");go("feed",null,{root:true,dir:"fade"})};
+ $("shcopy").onclick=()=>{navigator.clipboard?.writeText(location.href.split("#")[0]+"#story-"+k).then(()=>toast("Link copied"),()=>toast("Couldn't copy"))}})}
+function finishSheet(){const t=TREKS[rec.k],f=Math.min(1,rec.sec/(t.km*900)),km=t.km*f,time=`${Math.floor(rec.sec/3600)}h ${String(Math.floor(rec.sec/60)%60).padStart(2,"0")}m`;
+ sheet(`<h2>Save activity</h2><div class="grid3" style="margin:12px 0"><div class="stat"><span>Distance</span><b>${km.toFixed(2)} km</b></div><div class="stat"><span>Time</span><b>${time}</b></div><div class="stat"><span>Stops</span><b>${Math.floor(f*t.stops)}</b></div></div>
+ <form class="col" id="ffin"><div class="f"><label for="fin-n">Name</label><input class="inp" id="fin-n" value="${esc(t.n.split(" · ")[0])}"></div><label class="check"><input type="checkbox" id="fin-share" checked><span>Share to my feed</span></label><button class="btn">Save</button><button type="button" class="btn ghost" id="fdisc">Discard</button></form>`,()=>{
+ $("ffin").onsubmit=e=>{e.preventDefault();const a={name:$("fin-n").value.trim()||t.n,km,time};S.activities.unshift(a);if($("fin-share").checked)S.feed.unshift({id:"f"+Date.now(),type:"trek",who:me()?.name||"You",col:"#9CC0EA",when:"Just now",title:a.name,km:+km.toFixed(1),climb:Math.round(f*(rec.k==="simien"?640:85)),time,bravo:0});
+  if(f>=.95)badge(rec.k);rec=null;save();closeSheet();toast("Activity saved");go("profile",null,{root:true,dir:"fade"})};
+ $("fdisc").onclick=()=>{rec=null;closeSheet();go("record",null,{replace:true,dir:"fade"})}})}
+function forgotSheet(){sheet(`<h2>Reset password</h2><p class="sm mute">We'll email you a link to set a new password.</p><form class="col" id="ffg" novalidate>${fld("fg-email","Email","email","you@example.com","email")}<button class="btn">Send link</button></form>`,()=>{
+ $("ffg").onsubmit=e=>{e.preventDefault();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("fg-email").value.trim())){$("f-fg-email").classList.add("err");$("m-fg-email").textContent="Enter a valid email";return}closeSheet();toast("If an account exists, a link is on its way")}})}
+
+/* ---------- actions ---------- */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||!$("phone").contains(b))return;const a=b.dataset.act,id=b.dataset.id;
+ const A={back,to:()=>go(b.dataset.to),tab:()=>go(b.dataset.to,null,{root:true,dir:"fade"}),skip:()=>go("welcome",null,{root:true,dir:"fade"}),
+  obnext:()=>{const i=stack.at(-1)[1];i<2?go("onboard",i+1,{replace:true}):go("welcome",null,{root:true})},
+  showpw:()=>{const i=$(b.dataset.for);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"Show":"Hide"},
+  demo:()=>{let u=S.users.find(x=>x.email==="demo@guzo.app");if(!u){u={name:"Selam Lemma",email:"demo@guzo.app",country:"DE",role:"traveller",joined:"2026-12-01"};S.users.push(u)}S.me=u.email;save();toast("Signed in as demo");go("home",null,{root:true,dir:"fade"})},
+  forgot:forgotSheet,search:()=>go("search"),site:()=>go("site",id),story:()=>go("story",id),prod:()=>go("prod",id),agency:()=>go("agency",id),order:()=>go("order",id),
+  sprev:()=>V.story._nav(-1),snext:()=>V.story._nav(1),
+  follow:()=>{const i=S.follows.indexOf(id);i<0?S.follows.push(id):S.follows.splice(i,1);save();b.textContent=i<0?"Following":"Follow";b.classList.add("pop");toast(i<0?"Following "+M(id).n:"Unfollowed")},
+  share:()=>shareSheet(id),savesite:()=>{b.classList.add("pop");toast("Saved for offline")},
+  bravo:()=>{const i=S.bravos.indexOf(id),n=b.querySelector("span");if(i<0){S.bravos.push(id);bravoFx(b);n.textContent=+n.textContent+1}else{S.bravos.splice(i,1);n.textContent=+n.textContent-1}b.classList.toggle("on");b.setAttribute("aria-pressed",i<0);b.classList.add("pop");setTimeout(()=>b.classList.remove("pop"),350);save()},
+  qm:()=>V.prod._q(-1),qp:()=>V.prod._q(1),
+  addcart:()=>{const q=V.prod._get(),c=S.cart.find(x=>x.id===id);c?c.q+=q:S.cart.push({id,q});save();b.innerHTML="Added ✓";b.classList.add("pop");toast(`${q} added to cart`);setTimeout(()=>go("cart"),600)},
+  cq:()=>{const c=S.cart.find(x=>x.id===id);c.q+=+b.dataset.d;S.cart=S.cart.filter(x=>x.q>0);save();go("cart",null,{replace:true,dir:"fade"})},
+  book:()=>bookSheet(id,+b.dataset.i),settings:settingsSheet,editprof:editSheet,
+  signout:()=>{S.me=null;save();closeSheet();toast("Signed out");go("welcome",null,{root:true,dir:"fade"})},
+  startTrek:()=>{rec=null;go("record",id,{root:true,dir:"fade"})},
+  rgo:()=>{rec.run=true;V.record._btns()},rpause:()=>{rec.run=false;V.record._btns()},rfin:()=>{rec.run=false;V.record._btns();finishSheet()}};
+ if(A[a]){e.preventDefault();A[a]()}});
+document.addEventListener("input",e=>{const f=e.target.closest(".f.err");if(f){f.classList.remove("err");const m=f.querySelector(".msg");if(m)m.textContent=""}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sheet").classList.contains("open"))closeSheet()});
+/* guard tabs for signed-out users */
+const guard=["home","feed","record","shop","profile"];const _go=go;
+go=(n,a,o)=>{if(guard.includes(n)&&!S.me)return _go("welcome",null,{root:true,dir:"fade"});_go(n,a,o)};
+_go("splash",null,{root:true,dir:"fade"});
+}
+</script>
+</body>
+</html>

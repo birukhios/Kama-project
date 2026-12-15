@@ -2,7 +2,8 @@
 
 Two products for the Development Bank of Ethiopia (KAMA 2026). KAMA allows ONE application, so only one is submitted:
 - **Project Radar** (DBE challenge 1, early warning): satellite + behaviour monitoring of project loans.
-- **Mekina Value** (DBE challenge 3, current lead): machine valuation for lease finance; `backend/app/valuation/`, demo at `web/mekina/`. See README.md for the full picture and the production checklist.
+- **Mekina Value** (DBE challenge 3, current lead): machine valuation for lease finance; `backend/app/valuation/`, demo at `web/mekina/`.
+- **Guzo** (side project, fits ETTE's challenge if led by shop-and-ship-home): travel app prototype in `apps/guzo/index.html`; see `apps/guzo/README.md` for features and the launch checklist. See README.md for the full picture and the production checklist.
 
 ## Layout
 - `backend/app/` FastAPI app: `api.py` routes, `scoring.py` rules engine, `auth.py` roles, `worker.py` weekly scheduler
@@ -37,3 +38,8 @@ Two products for the Development Bank of Ethiopia (KAMA 2026). KAMA allows ONE a
 2. Verify and correct site coordinates (only Hawassa is exact).
 3. Add Alembic migrations.
 4. Calibrate change thresholds on sites with known progress; write a model card.
+
+## Guzo tasks
+1. Keep `apps/guzo/index.html` as the design and behaviour reference; build the real app in Expo (React Native) under `apps/guzo/mobile/`.
+2. Real auth, payments through a licensed provider (never collect card numbers), maker payouts, shipping, offline maps: follow the checklist in `apps/guzo/README.md`.
+3. All people, makers, guides, ratings and prices in the prototype are samples; never present them as real.
