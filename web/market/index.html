@@ -404,6 +404,47 @@ a.lu:hover { text-decoration: none; transform: translateY(-2px); box-shadow: var
 .ftag.warn { background: color-mix(in srgb, #d97706 15%, transparent); color: #b45309; } .ftag.bad { background: color-mix(in srgb, #dc2626 14%, transparent); color: #b91c1c; }
 
 .moved-why { margin: 12px 0 6px; padding-left: 18px; font-size: 13.5px; color: var(--text-secondary); display: grid; gap: 4px; }
+
+details.more { margin-top: 6px; } details.more > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 14px 16px; border-radius: 14px; background: var(--surface-1); border: 1px solid var(--line); font-weight: 700; font-size: 15px; margin-bottom: 12px; min-height: 48px; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary small { font-weight: 400; color: var(--text-secondary); font-size: 13px; margin-right: auto; }
+details.more > summary::after { content: "▾"; transition: transform .2s; } details.more[open] > summary::after { transform: rotate(180deg); }
+.stars { color: #d1d5db; letter-spacing: 1px; font-size: 15px; white-space: nowrap; } .stars i { font-style: normal; } .stars .on { color: #f59e0b; }
+.stars .half { background: linear-gradient(90deg, #f59e0b 50%, #d1d5db 50%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stars.lg { font-size: 28px; }
+.rv-sum { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
+.rv-big { display: grid; justify-items: center; gap: 2px; } .rv-big b { font-size: 40px; line-height: 1; }
+.rv-dist { display: grid; gap: 4px; font-size: 12.5px; } .rv-dist div { display: grid; grid-template-columns: 26px 1fr 24px; gap: 8px; align-items: center; }
+.rv-dist i { height: 8px; border-radius: 4px; background: var(--hover); overflow: hidden; } .rv-dist i b { display: block; height: 100%; background: #f59e0b; border-radius: 4px; }
+.rv-asp { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 4px; } .rv-asp span { padding: 5px 10px; border-radius: 999px; background: var(--hover); font-size: 13px; }
+.rv-list { display: grid; gap: 10px; margin-top: 14px; } .rv { padding: 12px; border-radius: 12px; border: 1px solid var(--line); }
+.rv-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; } .rv p { margin: 6px 0 0; white-space: pre-line; font-size: 14.5px; }
+.chip-s { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--s1) 12%, transparent); }
+.rv-empty { display: grid; justify-items: start; gap: 4px; } .rv-empty p { margin: 0; color: var(--text-secondary); }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--s1); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; margin-top: 6px; }
+#sheet[hidden] { display: none; } #sheet { position: fixed; inset: 0; z-index: 100; }
+.sheet-bg { position: absolute; inset: 0; background: rgba(0,0,0,.4); }
+.sheet { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: 0; width: min(560px, 100%); box-sizing: border-box; max-height: 92vh; overflow: auto; background: var(--surface-1);
+  border-radius: 22px 22px 0 0; padding: 22px 18px calc(22px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(0,0,0,.2); animation: up .25s var(--ease); }
+@keyframes up { from { transform: translateY(30%); opacity: 0; } }
+@media (min-width: 760px) { .sheet { bottom: auto; top: 50%; transform: translateY(-50%); border-radius: 22px; animation: none; } }
+.sheet h2 { margin: 0 36px 6px 0; } .sheet label { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
+.sheet .field { width: 100%; font-size: 16px; min-height: 48px; } .sheet textarea.field { min-height: 96px; }
+.sheet-x { position: absolute; right: 12px; top: 12px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--hover); font-size: 22px; cursor: pointer; color: var(--text-primary); }
+.btn.wide { width: 100%; min-height: 50px; margin-top: 16px; font-size: 16px; justify-content: center; }
+.err { color: #b91c1c; font-size: 14px; margin: 10px 0 0; }
+.rate-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; } .rate-row span:first-child { font-size: 14.5px; }
+.rate button { border: 0; background: none; font-size: 26px; color: #d1d5db; padding: 2px 3px; cursor: pointer; min-width: 40px; min-height: 40px; }
+.rate-row.big .rate button { font-size: 36px; min-width: 48px; } .rate button.on { color: #f59e0b; }
+.check { display: flex !important; align-items: center; gap: 10px; font-weight: 400 !important; } .check input { width: 22px; height: 22px; }
+.mc-rate { font-size: 12.5px; display: inline-flex; gap: 4px; align-items: center; }
+@media (max-width: 760px) {
+  .rv-sum { grid-template-columns: 1fr; justify-items: stretch; } .rv-big { grid-template-columns: auto auto auto; justify-content: start; gap: 10px; align-items: center; }
+  .chart svg text { font-size: 13px; }
+  h1 { font-size: 26px; line-height: 1.15; } .lede { font-size: 15px; }
+  .card { padding: 14px; } .card h2 { font-size: 17px; } .card .sub { font-size: 13px; }
+}
 </style>
 </head>
 <body>
@@ -460,6 +501,7 @@ a.lu:hover { text-decoration: none; transform: translateY(-2px); box-shadow: var
   <div class="card"><h2>What features add to the asking price</h2><p class="sub">Each post is compared with the same model, listing year and age. Bar: how much more cars whose post names the feature ask, at the median. Sellers list features unevenly, so treat these as rough guides.</p><div id="mk-feat"></div></div>
   <div class="section-title"><h2>The market at a glance</h2></div>
   <div class="tiles" id="m-tiles"></div>
+  <details class="more" data-auto><summary>More market charts <small>charts and tables</small></summary>
   <div class="card">
     <div class="card-head"><div><h2>Price of the same car over time</h2><p class="sub" id="m-index-sub"></p></div>
       <div class="seg" id="m-compare"><button data-v="one" aria-pressed="true">Selected currency</button><button data-v="all" aria-pressed="false">Compare all three</button></div></div>
@@ -490,6 +532,7 @@ a.lu:hover { text-decoration: none; transform: translateY(-2px); box-shadow: var
     <div class="card"><h2>Listings by car type</h2><p class="sub">Share of car posts each quarter, last 6 years.</p><div class="chart" id="m-mix" style="margin-top:8px"></div></div>
     <div class="card"><h2>How the data is cleaned</h2><p class="sub">Every post goes through these rules; counts are from the latest rebuild.</p><div class="funnel" id="m-quality" style="margin-top:10px"></div></div>
   </div>
+  </details>
 </section>
 
 <section class="page" id="p-prices" hidden>
@@ -546,11 +589,13 @@ a.lu:hover { text-decoration: none; transform: translateY(-2px); box-shadow: var
   <div class="card decide"><h2>Should you buy now or wait?</h2><div class="decide-grid" id="o-decide"></div>
     <div class="o-check"><label for="o-q">Check a car:</label><select id="o-q" aria-label="Car to check"></select><div id="o-qout"></div></div></div>
   <div class="tiles" id="o-tiles"></div>
+  <details class="more" data-auto><summary>More forecast detail <small>charts and tables</small></summary>
   <div class="card"><h2>Why prices move: what the data and news say</h2><div id="o-drivers" style="margin-top:8px"></div></div>
   <div class="card"><div class="card-head"><div><h2>Forecast for one model</h2><p class="sub">The same car, one year older, in 12 months. Its own 7-year trend and value loss per year are used.</p></div>
     <select id="o-model" aria-label="Model"></select></div>
     <div class="tiles" id="o-mtiles"></div><div class="chart" id="o-chart"></div><div class="callout" id="o-why"></div></div>
   <div class="card"><h2>Forecast for every model</h2><p class="sub">Base scenario, 12 months ahead, same car one year older, in birr and in parallel-rate dollars.</p><div class="wrap" id="o-table" style="margin-top:8px"></div></div>
+  </details>
 </section>
 
 <section class="page" id="p-calc" hidden>
@@ -644,7 +689,8 @@ function init() {
   setupCurrency(); setupSearch(); setupSearch($("#hq"), $("#hq-list"));
   D.new_arrivals = D.new_arrivals || [];
   D.new_arrivals.forEach(a => { INFO[a.model] ||= { model: a.model, brand: a.brand, country: a.country, powertrain: a.powertrain, n: a.n, n_recent: a.n, curve: [], by_year: [], n_prices: a.n, median_birr: a.median_birr }; INFO[a.model].arrival = a; modelColor[a.model] ||= "--s3"; });
-  setupChat(); market(); drawTake(); drawFeat(); drawBrands(); drawMoved(); homePage(); pricesPage(); typesPage(); outlook(); calc(); newsPage(); footer();
+  $$("details.more[data-auto]").forEach(d => d.open = innerWidth >= 900);
+  setupChat(); loadRatings(); market(); drawTake(); drawFeat(); drawBrands(); drawMoved(); homePage(); pricesPage(); typesPage(); outlook(); calc(); newsPage(); footer();
   window.addEventListener("hashchange", route); route();
 }
 
@@ -728,8 +774,13 @@ function smoothPath(pts) {
   return out;
 }
 let gradId = 0;
-function lineChart(el, { series, xs, xLabel, yFmt, yLabel, mark, events = [], height = 300, xFmt = x => x, yZero = false }) {
-  const W = 760, H = height, P = { l: 52, r: 110, t: 16, b: 30 };
+function lineChart(el, opts) {
+  el._chart = opts;
+  let { series, xs, xLabel, yFmt, yLabel, mark, events = [], height = 300, xFmt = x => x, yZero = false } = opts;
+  const narrow = (el.clientWidth || 760) < 560;
+  const W = Math.max(330, Math.min(760, el.clientWidth || 760)), H = narrow ? Math.min(height, 230) : height;
+  const P = { l: narrow ? 46 : 52, r: narrow ? (series.length > 1 ? 74 : 16) : 110, t: 16, b: 30 };
+  if (narrow) events = [];  // event dots crowd a phone chart; they stay listed on the News page
   const all = series.flatMap(s => s.pts.map(p => p.y)).filter(v => v != null);
   if (!all.length) { el.innerHTML = `<p class="empty">Not enough data yet.</p>`; return; }
   let lo = Math.min(...all), hi = Math.max(...all); if (yZero) lo = 0;
@@ -737,9 +788,9 @@ function lineChart(el, { series, xs, xLabel, yFmt, yLabel, mark, events = [], he
   const xi = new Map(xs.map((x, i) => [x, i]));
   const X = x => P.l + (xi.get(x) / Math.max(1, xs.length - 1)) * (W - P.l - P.r);
   const Y = y => P.t + (1 - (y - lo) / (hi - lo)) * (H - P.t - P.b);
-  const xt = xs.filter((_, i) => i % Math.ceil(xs.length / 8) === 0);
+  const xt = xs.filter((_, i) => i % Math.ceil(xs.length / (narrow ? 4 : 8)) === 0);
   let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${yLabel}">`;
-  niceTicks(lo, hi, 5).forEach(t => g += `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${P.l - 8}" y="${Y(t) + 4}" text-anchor="end">${yFmt(t)}</text>`);
+  niceTicks(lo, hi, narrow ? 3 : 5).forEach(t => g += `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${P.l - 8}" y="${Y(t) + 4}" text-anchor="end">${yFmt(t)}</text>`);
   xt.forEach(x => g += `<text x="${X(x)}" y="${H - 8}" text-anchor="middle">${xFmt(x)}</text>`);
   if (xLabel) g += `<text x="${W - P.r}" y="${P.t - 4}" text-anchor="end">${xLabel} →</text>`;
   if (mark && xi.has(mark.x)) g += `<line x1="${X(mark.x)}" x2="${X(mark.x)}" y1="${P.t}" y2="${H - P.b}" stroke="var(--mark)" stroke-dasharray="4 4"/><text x="${X(mark.x) + 5}" y="${P.t + 11}">${mark.label}</text>`;
@@ -788,6 +839,9 @@ function niceTicks(lo, hi, n) {
   const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0);
   const out = []; for (let t = Math.ceil(lo / step) * step; t <= hi + 1e-9; t += step) out.push(+t.toFixed(6)); return out;
 }
+let _rz; addEventListener("resize", () => { clearTimeout(_rz); _rz = setTimeout(redrawCharts, 250); });
+function redrawCharts(root = document) { root.querySelectorAll(".chart").forEach(c => { if (c._chart && c.offsetParent) lineChart(c, c._chart); }); }
+document.addEventListener("toggle", e => { if (e.target.matches?.("details.more") && e.target.open) redrawCharts(e.target); }, true);
 function barChart(el, rows, { fmt = v => v.toLocaleString(), color = "--s1" } = {}) {
   if (!rows.length) { el.innerHTML = `<p class="empty">No data yet.</p>`; return; }
   const W = 360, bh = 18, gap = 8, P = { l: 92, r: 58 }, H = rows.length * (bh + gap), max = Math.max(...rows.map(r => r.v));
@@ -1204,6 +1258,84 @@ function brandPage(b) {
   reveal(el);
 }
 
+/* ---------- owner ratings & reviews (FastAPI /api/cars) ---------- */
+const API = "/api/cars";
+const ASPECT = { fuel: "Fuel use", reliability: "Reliability", parts: "Parts & service", comfort: "Comfort", resale: "Resale" };
+const OWNED = { owner: "Owns one", "past owner": "Owned one", "test drive": "Test drove" };
+let RATINGS = {}, ME = null;
+const tok = () => store.getItem("rv-token");
+const api = async (path, opt = {}) => {
+  const r = await fetch(API + path, { ...opt, headers: { "Content-Type": "application/json", ...(tok() ? { Authorization: "Bearer " + tok() } : {}), ...(opt.headers || {}) } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : j.detail?.[0]?.msg?.replace(/^Value error, /, "") || "Something went wrong");
+  return j;
+};
+const starRow = (v, size = "") => `<span class="stars ${size}" aria-label="${v ?? 0} out of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${v >= i - 0.25 ? "on" : v >= i - 0.75 ? "half" : ""}">★</i>`).join("")}</span>`;
+async function loadRatings() { try { RATINGS = await api("/ratings"); } catch { RATINGS = null; } }
+async function loadReviews(model) {
+  const body = $("#rv-body"), btn = $("#rv-write"); if (!body) return;
+  btn.onclick = () => reviewSheet(model);
+  let d;
+  try { d = await api("/reviews?model=" + encodeURIComponent(model)); }
+  catch { body.innerHTML = `<p class="note">Ratings need the Mekina Market server. They are not available on this copy of the site.</p>`; btn.hidden = true; return; }
+  const S = d.summary, mine = d.reviews.find(r => r.mine);
+  btn.textContent = mine ? "Edit your rating" : "Rate this car";
+  if (!S.count) { body.innerHTML = `<div class="rv-empty">${starRow(0, "lg")}<p>No ratings yet. If you own or drove a ${nice(model)}, be the first to help other buyers.</p></div>`; return; }
+  const asp = Object.entries(ASPECT).filter(([k]) => S[k] != null);
+  body.innerHTML = `<div class="rv-sum"><div class="rv-big"><b>${S.avg}</b>${starRow(S.avg)}<span class="note">${S.count} rating${S.count > 1 ? "s" : ""}</span></div>
+      <div class="rv-dist">${Object.entries(S.dist).map(([k, v]) => `<div><span>${k}★</span><i><b style="width:${v / S.count * 100}%"></b></i><span>${v}</span></div>`).join("")}</div></div>
+    ${asp.length ? `<div class="rv-asp">${asp.map(([k, t]) => `<span>${t} <b>${S[k]}</b></span>`).join("")}</div>` : ""}
+    <div class="rv-list">${d.reviews.slice(0, 6).map(r => `<div class="rv"><div class="rv-h">${starRow(r.stars)}<b>${esc(r.name)}</b>${r.owned ? `<span class="chip-s">${OWNED[r.owned]}</span>` : ""}<span class="note">${r.date}</span></div>
+      ${r.comment ? `<p>${esc(r.comment)}</p>` : ""}${r.mine ? `<button class="linkbtn" data-del="${r.id}">Delete my review</button>` : ""}</div>`).join("")}</div>
+    ${d.reviews.length > 6 ? `<p class="note">${d.reviews.length - 6} more reviews.</p>` : ""}`;
+  $$("#rv-body [data-del]").forEach(b => b.onclick = async () => { if (!confirm("Delete your review?")) return; await api("/reviews/" + b.dataset.del, { method: "DELETE" }); loadReviews(model); loadRatings(); });
+}
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+function sheet(html) {
+  let el = $("#sheet"); if (!el) { el = document.createElement("div"); el.id = "sheet"; document.body.append(el); }
+  el.innerHTML = `<div class="sheet-bg" data-close></div><div class="sheet" role="dialog" aria-modal="true"><button class="sheet-x" data-close aria-label="Close">×</button>${html}</div>`;
+  el.hidden = false; document.body.style.overflow = "hidden";
+  el.querySelectorAll("[data-close]").forEach(x => x.onclick = () => { el.hidden = true; document.body.style.overflow = ""; });
+  return el;
+}
+function signInSheet(then) {
+  const el = sheet(`<h2>Sign in to rate</h2><p class="sub">Your phone number keeps your ratings together. We never show it or store it as you typed it. You can still post as Anonymous.</p>
+    <label for="si-ph">Phone number</label><input id="si-ph" class="field" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx">
+    <label for="si-nn">Name to show on reviews</label><input id="si-nn" class="field" maxlength="40" autocomplete="nickname" placeholder="e.g. Abebe">
+    <p class="err" id="si-err" hidden></p><button class="btn primary wide" id="si-go">Continue</button>`);
+  $("#si-go").onclick = async () => {
+    try { const r = await api("/register", { method: "POST", body: JSON.stringify({ phone: $("#si-ph").value, nickname: $("#si-nn").value }) });
+      store.setItem("rv-token", r.token); ME = r.nickname; el.hidden = true; then(); }
+    catch (e) { const er = $("#si-err"); er.hidden = false; er.textContent = e.message; }
+  };
+}
+async function reviewSheet(model) {
+  if (!tok()) return signInSheet(() => reviewSheet(model));
+  try { ME = (await api("/me")).nickname; } catch { store.removeItem("rv-token"); return signInSheet(() => reviewSheet(model)); }
+  const v = { stars: 0 };
+  const pick = (k, label, big) => `<div class="rate-row ${big ? "big" : ""}"><span>${label}</span><span class="rate" data-k="${k}">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-v="${i}" aria-label="${i} star">★</button>`).join("")}</span></div>`;
+  const el = sheet(`<h2>Rate the ${nice(model)}</h2>
+    ${pick("stars", "Overall", true)}
+    <p class="sub" style="margin:10px 0 4px">Optional, tap what you know:</p>${Object.entries(ASPECT).map(([k, t]) => pick(k, t)).join("")}
+    <label>You…</label><div class="chips" id="rv-own">${Object.entries(OWNED).map(([k, t]) => `<button type="button" data-o="${k}" aria-pressed="false">${t}</button>`).join("")}</div>
+    <label for="rv-c">Review (optional)</label><textarea id="rv-c" class="field" rows="4" maxlength="1000" placeholder="What should other buyers know? Fuel, parts, problems…"></textarea>
+    <label class="check"><input type="checkbox" id="rv-anon"> Post as Anonymous <small>(shown instead of “${esc(ME)}”)</small></label>
+    <p class="err" id="rv-err" hidden></p><button class="btn primary wide" id="rv-go">Post rating</button>
+    <p class="note">Don't include phone numbers; they are hidden automatically. <button class="linkbtn" id="rv-out">Sign out</button></p>`);
+  el.querySelectorAll(".rate").forEach(r => r.querySelectorAll("button").forEach(b => b.onclick = () => {
+    v[r.dataset.k] = +b.dataset.v; r.querySelectorAll("button").forEach(x => x.classList.toggle("on", +x.dataset.v <= v[r.dataset.k])); }));
+  el.querySelectorAll("#rv-own button").forEach(b => b.onclick = () => { const on = b.getAttribute("aria-pressed") !== "true";
+    el.querySelectorAll("#rv-own button").forEach(x => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", on); v.owned = on ? b.dataset.o : ""; });
+  $("#rv-out").onclick = () => { store.removeItem("rv-token"); el.hidden = true; document.body.style.overflow = ""; };
+  $("#rv-go").onclick = async () => {
+    const er = $("#rv-err");
+    if (!v.stars) { er.hidden = false; er.textContent = "Tap 1 to 5 stars for Overall."; return; }
+    try { await api("/reviews", { method: "POST", body: JSON.stringify({ model, ...v, comment: $("#rv-c").value, anonymous: $("#rv-anon").checked }) });
+      el.hidden = true; document.body.style.overflow = ""; loadReviews(model); loadRatings(); }
+    catch (e) { er.hidden = false; er.textContent = e.message; }
+  };
+}
+
 /* ---------- compare ---------- */
 let CMP = JSON.parse(store.getItem("mm-cmp") || "[]");
 function comparePage(arg) {
@@ -1309,6 +1441,8 @@ function modelPage(model) {
     </div>
     <div class="card verdict"><div class="card-head"><h2>Buyer verdict</h2><a class="btn" href="#compare/${encodeURIComponent([model, ...CMP.filter(x => x !== model)].slice(0, 3).join(","))}">Compare with others →</a></div>
       <ul>${verdict(m).map(([k, t]) => `<li class="${k}"><span></span>${t}</li>`).join("")}</ul></div>
+    <div class="card" id="md-s-rev"><div class="card-head"><h2>Owner ratings</h2><button class="btn" id="rv-write">Rate this car</button></div><div id="rv-body"><p class="note">Loading ratings…</p></div></div>
+    <details class="more" ${innerWidth >= 900 ? "open" : ""}><summary>More price detail <small>charts, options, full table</small></summary>
     <nav class="jump" aria-label="On this page">${[["md-s-year", "By year made"], m.features?.length ? ["md-s-feat", "Features"] : null, m.trims?.length || m.imported?.length ? ["md-s-opt", "Options & import"] : null, m.arrival ? ["md-s-new", "Since arrival"] : null,
       ["md-s-trend", "Price trend"], ["md-s-grid", "Full table"]].filter(Boolean).map(([id, t]) => `<a href="#" data-to="${id}">${t}</a>`).join("")}</nav>
     <div class="card" id="md-s-year"><div class="card-head"><div><h2>Price by year made</h2></div><div class="seg" id="md-span"><button data-s="all" aria-pressed="${mpSpan === "all"}">All 7 years</button><button data-s="12" aria-pressed="${mpSpan !== "all"}">Last 12 months</button></div></div>${mpSpan === "all" ? `<p class="note" style="margin:0 0 4px">All years mixed: older posts were in cheaper birr, so in birr these read low. The table below splits them by year.</p>` : ""}<p class="sub">Bar: middle half of listings (25th–75th percentile). Dot: median. Right: number of listings.</p><div style="margin-top:10px">
@@ -1328,10 +1462,10 @@ function modelPage(model) {
     ${m.arrival ? `<div class="card" id="md-s-new"><h2>Since it arrived (${m.arrival.first_seen})</h2><p class="sub">${m.arrival.n} posts. Median asking price each month in birr; ${Math.round(m.arrival.new_share)}% of posts say brand new / 0 km. Middle half of prices: ${fmtB(m.arrival.p25)} – ${fmtB(m.arrival.p75)}.</p><div class="chart" id="md-arrival"></div></div>` : ""}
     <div class="card" id="md-s-grid"><h2>Price by year made and year listed, ${D.meta.from.slice(0, 4)}–${D.meta.to.slice(0, 4)}</h2>
       <p class="sub">Median asking price in birr. Read across a row to see the same model year get pricier in birr over time (the birr weakening); read down a column to see older cars cost less (age). Darker = higher. Blank = fewer than 3 posts.</p>
-      <div class="wrap" id="md-grid" style="margin-top:10px"></div></div>`;
+      <div class="wrap" id="md-grid" style="margin-top:10px"></div></div></details>`;
   if (m.arrival) { const mo = m.arrival.monthly; lineChart($("#md-arrival"), { xs: mo.map(r => r.month), height: 220, yZero: true, yLabel: "Price since arrival", yFmt: v => fmtB(v).replace(" birr", ""),
     series: [{ name: nice(model), color: modelColor[model] || "--s3", pts: mo.map(r => ({ x: r.month, y: r.median_birr, extra: `${r.n} posts` })) }] }); }
-  reveal(el);
+  reveal(el); loadReviews(model);
   const trend = [...$$("#p-model .card h2")].find(h => /asking price each year/i.test(h.textContent)); if (trend) trend.closest(".card").id = "md-s-trend";
   $$("#p-model .jump a").forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.dataset.to); if (t) { t.classList.add("in"); window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 120, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } });
   const qc = $("#qc-year"); if (qc) qc.onchange = () => { $("#qc-out").innerHTML = quickOut(m, +qc.value); };

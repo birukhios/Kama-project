@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from .api import router
 from .config import get_settings
 from .db import Base, SessionLocal, engine
+from .reviews import router as reviews_router
 from .seed import seed
 
 settings = get_settings()
@@ -39,6 +40,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Project Radar", version="0.1.0", lifespan=lifespan)
 app.include_router(router)
+app.include_router(reviews_router)
 
 try:
     from prometheus_fastapi_instrumentator import Instrumentator
