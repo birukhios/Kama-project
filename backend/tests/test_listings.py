@@ -199,3 +199,17 @@ def test_car_model_beats_baseline_on_synthetic():
     assert report["median_error_pct"] < report["baseline_median_error_pct"]
     p = predict(bundle, {"brand": "toyota", "model": "rav4", "age": 5, "fx_parallel": 150.0})
     assert p["low_birr"] < p["price_birr"] < p["high_birr"]
+
+
+def test_website_rows_parse_and_dedupe(tmp_path, monkeypatch):
+    from app.listings import websites
+    from app.listings.parse import parse_post
+    r = parse_post(websites._text("2022 Bestune T33", 3400000, fuel="Benzine"), "2026-12-16", "mekina.net", "mekina.net/1")
+    assert r and r.brand == "bestune" and r.model == "t33" and r.year_made == 2022 and r.price_birr == 3400000
+    out = tmp_path / "raw.csv"
+    out.write_text("family,brand,model,powertrain,year_made,hours,price_birr,region,condition,date_seen,source,url_or_note\n"
+                   "car,bestune,t33,fuel,2022,,3400000.0,unknown,average,2026-12-10,telegram,t.me/x/1\n")
+    monkeypatch.setattr(websites, "OUT", out)
+    assert websites.dedupe([r]) == []  # same car posted on Telegram 6 days earlier
+    late = parse_post(websites._text("2022 Bestune T33", 3400000), "2027-02-01", "mekina.net", "mekina.net/2")
+    assert websites.dedupe([late]) == [late]

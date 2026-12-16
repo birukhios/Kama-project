@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mekina Market: Ethiopian car prices</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>@font-face{font-family:"Cabinet Grotesk";src:url("assets/fonts/cabinet-grotesk-700.woff2") format("woff2");font-weight:700;font-display:swap}@font-face{font-family:"Cabinet Grotesk";src:url("assets/fonts/cabinet-grotesk-800.woff2") format("woff2");font-weight:800;font-display:swap}</style>
 <meta name="claude:search" content="Mekina Market: Ethiopian car prices from public sale posts. Find a fair price by budget and body type, see each model\'s prices by year made, compare up to three cars, read market insights and a 12-month price outlook, or ask the built-in advice chat. Clean modern cards with car photos and smooth charts.">
 <style>
 :root {
@@ -138,7 +141,7 @@ th { color: var(--text-secondary); font-weight: 500; white-space: nowrap; }
 .funnel { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; font-size: 13.5px; font-variant-numeric: tabular-nums; }
 .funnel span:nth-child(even) { text-align: right; }
 .funnel .tot { font-weight: 650; border-top: 1px solid var(--line); padding-top: 4px; }
-footer { color: var(--text-secondary); font-size: 12.5px; max-width: 1160px; margin: 0 auto; padding: 0 20px 40px; }
+footer { color: var(--text-secondary); font-size: 11px; line-height: 1.5; max-width: 1160px; margin: 0 auto; padding: 0 20px 40px; }
 
 /* ===== Modern theme (Framer-style motion, soft depth) ===== */
 :root { --r: 16px; --shadow: 0 1px 2px rgba(16,24,40,.04), 0 4px 16px rgba(16,24,40,.06); --shadow-h: 0 2px 4px rgba(16,24,40,.06), 0 16px 36px rgba(16,24,40,.12);
@@ -507,6 +510,87 @@ details.more > summary::after { content: "▾"; transition: transform .2s; } det
   .hero-sub { font-size: 14.5px; margin-bottom: 12px; }
 }
 @media (min-width: 761px) and (max-width: 1000px) { .today-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ===== calm, simple style (Framer-like): flat surfaces, hairlines, one accent, big type ===== */
+:root { --r: 20px; --shadow: 0 1px 0 rgba(16,24,40,.03); --shadow-h: 0 8px 24px rgba(16,24,40,.08); --bg: #fafaf9; --line: #ebebe7; --accent: #2563eb; }
+body { background: var(--bg); -webkit-font-smoothing: antialiased; letter-spacing: -0.005em; }
+h1 { letter-spacing: -0.03em; font-weight: 800; } h2 { letter-spacing: -0.02em; }
+.card, .mcard, .pick, .seg-card, .bcard, .today, .tile, .lu { box-shadow: none; border: 1px solid var(--line); border-radius: var(--r); }
+.mcard:hover, .pick:hover, .bcard:hover, a.lu:hover { box-shadow: var(--shadow-h); transform: translateY(-2px); }
+.hero { background: var(--surface-1); border: 1px solid var(--line); } .hero::before, .hero::after { display: none; }
+.hero h1 { font-size: clamp(28px, 4.4vw, 46px); line-height: 1.05; }
+header nav a { border-radius: 999px; padding: 7px 14px; transition: background .2s, color .2s; }
+header nav a[aria-current="page"] { background: var(--text-primary); color: var(--surface-1); }
+.btn, button.btn { border-radius: 999px; }
+.chips button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
+.more-links { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 16px; }
+.more-links a { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); font-weight: 600; font-size: 14px; }
+.more-links a:hover { text-decoration: none; border-color: var(--text-secondary); }
+@media (max-width: 760px) {
+  .tabbar { background: color-mix(in srgb, var(--surface-1) 86%, transparent); backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px); border: 1px solid var(--line); }
+  .tabbar a { border-radius: 16px; transition: background .25s, color .25s; }
+  .tabbar a[aria-current="page"] { background: var(--text-primary); color: var(--surface-1); }
+  #cur button[data-c="par"] { display: none; }
+  #cur button[data-c="usd"] { font-size: 0; } #cur button[data-c="usd"]::after { content: "$"; font-size: 13px; }
+  .more-links { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .more-links a { flex: none; }
+  .hero { padding: 20px 16px; border-radius: 22px; }
+}
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { --bg: #0f0f10; --line: #26262a; } }
+.lang-btn { border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); border-radius: 999px; padding: 6px 11px; font: 600 13px/1 inherit; cursor: pointer; flex: none; }
+html[lang="am"] body { font-family: system-ui, -apple-system, "Noto Sans Ethiopic", "Kefa", "Nyala", "Abyssinica SIL", sans-serif; }
+footer a { color: inherit; text-decoration: underline; }
+#p-privacy .card p { margin: 6px 0 0; line-height: 1.6; }
+
+/* ===== Strand-style design system (dark warm stone, Cabinet Grotesk + Geist) with Pantone Orange 021 C ===== */
+:root, :root:where(:not([data-theme="light"])) {
+  color-scheme: dark;
+  --orange: #FE5000; --orange-soft: color-mix(in srgb, #FE5000 16%, transparent);
+  --bg: #110F0D; --surface-1: #141210; --surface-2: #1C1917; --control: #292524; --line: #292524; --line-2: #44403C;
+  --grid: #24201E; --hover: #1C1917; --text-primary: #FAFAF9; --text-secondary: #A6A09B; --accent: #FE5000;
+  --hero-a: #141210; --hero-b: #141210; --s1: #FE5000; --s7: #FE5000;
+  --shadow: none; --shadow-h: 0 0 0 1px var(--line-2); --r: 16px;
+}
+body { background: var(--bg); color: var(--text-primary); font-family: Geist, "Inter", system-ui, -apple-system, sans-serif; font-size: 15px; letter-spacing: -0.005em; }
+html[lang="am"] body { font-family: Geist, system-ui, "Noto Sans Ethiopic", "Kefa", "Nyala", sans-serif; }
+h1, .hero h1, .brand { font-family: "Cabinet Grotesk", Geist, system-ui, sans-serif; font-weight: 800; letter-spacing: -0.02em; }
+h1 { line-height: 1.02; }
+h2 { font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); }
+.sub, .lede, .hero-sub, p.sub { color: var(--text-secondary); }
+a { color: var(--orange); }
+/* header: flat, hairline under */
+header { background: color-mix(in srgb, #110F0D 85%, transparent); border-bottom: 1px solid var(--line); }
+.brand { color: var(--text-primary); font-size: 19px; }
+.brand::before { background: var(--orange); box-shadow: none; border-radius: 7px; }
+header nav a { color: var(--text-secondary); font-weight: 500; }
+header nav a:hover { color: var(--text-primary); background: var(--surface-2); text-decoration: none; }
+header nav a[aria-current="page"] { background: var(--orange); color: #fff; }
+/* surfaces */
+.card, .mcard, .pick, .seg-card, .bcard, .today, .tile, .lu, .hero, .quick-check, .verdict, details.more, .sheet, .chat, .chat-panel {
+  background: var(--surface-1) !important; border: 1px solid var(--line) !important; border-radius: var(--r); box-shadow: none !important; }
+.hero { background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, #FE5000 14%, transparent), transparent 60%), var(--surface-1) !important; }
+.mcard:hover, .pick:hover, .bcard:hover, a.lu:hover { border-color: var(--line-2) !important; transform: translateY(-2px); }
+.tile, .tf { background: var(--surface-2); }
+/* inputs and buttons: dark pills like Strand's controls */
+input, select, textarea { background: var(--surface-2) !important; color: var(--text-primary) !important; border: 1px solid var(--line-2) !important; border-radius: 12px !important; }
+input::placeholder, textarea::placeholder { color: #78716C; }
+button, .btn, .chips button, .seg button, .more-links a, .lang-btn, .icon-btn { background: var(--control); color: var(--text-primary); border: 1px solid transparent; border-radius: 999px; font-weight: 500; }
+.chips button:hover, .more-links a:hover, .lang-btn:hover { background: #3A3532; text-decoration: none; }
+.chips button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--text-primary); color: #110F0D; border-color: var(--text-primary); }
+.btn-primary, button.primary, .btn.primary, .cta, #chat-fab, .fab, .chat-fab { background: var(--orange) !important; color: #fff !important; border-color: var(--orange) !important; }
+.more-links a { color: var(--text-primary); border: 1px solid var(--line-2); background: transparent; }
+/* small "New"-style badges */
+.badge, .tag, .pill, .chip-new { background: var(--control); color: var(--text-primary); border: 0; border-radius: 999px; }
+/* tables and charts */
+table th { color: var(--text-secondary); font-weight: 500; } table td, table th { border-color: var(--line) !important; }
+svg text { fill: var(--text-secondary); }
+hr, .divider { border-color: var(--line); }
+footer { color: #78716C; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 760px) {
+  .tabbar { background: color-mix(in srgb, #1C1917 88%, transparent) !important; border: 1px solid var(--line-2) !important; }
+  .tabbar a { color: var(--text-secondary); }
+  .tabbar a[aria-current="page"] { background: var(--orange); color: #fff; }
+  .hero { padding: 22px 16px; }
+}
 </style>
 </head>
 <body>
@@ -514,14 +598,13 @@ details.more > summary::after { content: "▾"; transition: transform .2s; } det
   <a class="brand" href="#home">Mekina Market</a>
   <nav aria-label="Sections">
     <a href="#home">Home</a>
-    <a href="#prices">Browse cars</a>
+    <a href="#prices">Cars</a>
     <a href="#compare">Compare</a>
-    <a href="#market">Market insights</a>
+    <a href="#market">Market</a>
     <a href="#outlook">Outlook</a>
-    <a href="#calc">Value calculator</a>
-    <a href="#news">News</a>
   </nav>
   <button class="icon-btn" id="m-search" aria-label="Search car models"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  <button class="lang-btn" id="lang" aria-label="ቋንቋ / Language">አማ</button>
   <div class="tools">
     <div class="search"><input id="q" type="search" placeholder="Find a car model…" autocomplete="off" aria-label="Find a car model"><ul id="q-list" role="listbox"></ul></div>
     <div class="seg" id="cur" role="group" aria-label="Currency">
@@ -559,8 +642,9 @@ details.more > summary::after { content: "▾"; transition: transform .2s; } det
 </section>
 
 <section class="page" id="p-market" hidden>
-  <h1>Market insights</h1>
-  <p class="lede">How prices move across the whole market: the birr, car types, age and where cars are made.</p>
+  <h1>Market</h1>
+  <p class="lede">How car prices are moving in Ethiopia, in plain words.</p>
+  <div class="more-links"><a href="#outlook">Price outlook</a><a href="#calc">Value calculator</a><a href="#news">News &amp; policy</a></div>
   <div class="card take"><h2>What this means for you</h2><div class="take-grid" id="mk-take"></div></div>
   <div class="card"><h2>What features add to the asking price</h2><p class="sub">Each post is compared with the same model, listing year and age. Bar: how much more cars whose post names the feature ask, at the median. Sellers list features unevenly, so treat these as rough guides.</p><div id="mk-feat"></div></div>
   <div class="section-title"><h2>The market at a glance</h2></div>
@@ -698,6 +782,16 @@ details.more > summary::after { content: "▾"; transition: transform .2s; } det
   </div>
 </section>
 </main>
+<section class="page" id="p-privacy" hidden>
+  <h1>Privacy &amp; data</h1>
+  <p class="lede">How this site gets its numbers and what it keeps about you.</p>
+  <div class="card"><h2>What we collect</h2><p>We collect public car-for-sale listings from Ethiopian websites and online markets. We keep only the car details: brand, model, year, fuel, mileage, condition, price and date.</p></div>
+  <div class="card"><h2>What we never keep</h2><p>We never store seller names, phone numbers, photos or the text of ads. The site shows only averages, never a single listing.</p></div>
+  <div class="card"><h2>Ratings and reviews</h2><p>To rate a car you sign up with a phone number. We keep only a scrambled code made from it, never the number itself. You choose to post as anonymous or with a nickname, and phone numbers typed in comments are hidden.</p></div>
+  <div class="card"><h2>On your phone</h2><p>Your choices (language, currency, sign-in) are saved only in your own browser. There are no ads and no tracking cookies.</p></div>
+  <div class="card"><h2>About the numbers</h2><p>Prices are what sellers ask, not what buyers paid. Dollar values use approximate rates. Forecasts and the fair price are estimates, not promises.</p></div>
+  <div class="card"><h2>Photos</h2><p>Car photos show the model, not a listed car. They come from Wikimedia Commons under their own free licences, and each author is credited under the photo.</p></div>
+</section>
 <footer id="foot"></footer>
 <button class="chat-fab" id="chat-fab" aria-label="Ask about cars" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Ask</span></button>
 <section class="chat" id="chat" role="dialog" aria-label="Car advice chat" hidden>
@@ -706,7 +800,7 @@ details.more > summary::after { content: "▾"; transition: transform .2s; } det
   <div class="chat-sugg" id="chat-sugg"></div>
   <form class="chat-in" id="chat-form"><input id="chat-q" placeholder="e.g. Best SUV under 8M? Vitz or Yaris?" autocomplete="off" aria-label="Your question"><button aria-label="Send">➤</button></form>
 </section>
-<nav class="tabbar" aria-label="Sections"><a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d='M3 12 12 4l9 8'/><path d='M5 10v10h14V10'/></svg>Home</a><a href="#prices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x='3' y='4' width='7' height='7' rx='1.5'/><rect x='14' y='4' width='7' height='7' rx='1.5'/><rect x='3' y='14' width='7' height='7' rx='1.5'/><rect x='14' y='14' width='7' height='7' rx='1.5'/></svg>Browse</a><a href="#compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d='M8 3v18M16 3v18M3 8h5M16 16h5'/></svg>Compare</a><a href="#market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/></svg>Insights</a><a href="#outlook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d='M3 17 9 11l4 4 8-8'/><path d='M14 7h7v7'/></svg>Outlook</a></nav>
+<nav class="tabbar" aria-label="Sections"><a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d='M3 12 12 4l9 8'/><path d='M5 10v10h14V10'/></svg>Home</a><a href="#prices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x='3' y='4' width='7' height='7' rx='1.5'/><rect x='14' y='4' width='7' height='7' rx='1.5'/><rect x='3' y='14' width='7' height='7' rx='1.5'/><rect x='14' y='14' width='7' height='7' rx='1.5'/></svg>Cars</a><a href="#compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d='M8 3v18M16 3v18M3 8h5M16 16h5'/></svg>Compare</a><a href="#market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/></svg>Market</a><a href="#outlook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d='M3 17 9 11l4 4 8-8'/><path d='M14 7h7v7'/></svg>Outlook</a></nav>
 
 
 <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js" crossorigin="anonymous"></script>
@@ -762,12 +856,12 @@ function init() {
 /* routes: #market #prices #types/electric #calc/<model> #news #model/<model> */
 function route() {
   const [page, arg] = decodeURIComponent(location.hash.slice(1) || "home").split("/");
-  const id = ["home", "market", "prices", "types", "outlook", "calc", "news", "model", "compare", "brand"].includes(page) ? page : "home";
+  const id = ["home", "privacy", "market", "prices", "types", "outlook", "calc", "news", "model", "compare", "brand"].includes(page) ? page : "home";
   $$(".page").forEach(s => { s.hidden = s.id !== "p-" + id; s.classList.remove("enter"); });
   const pg = $("#p-" + id);
   if (window.Motion && !REDUCED) Motion.animate(pg, { opacity: [0, 1], y: [12, 0] }, { duration: 0.45, ease: [0.22, 1, 0.36, 1] });
   else { void pg.offsetWidth; pg.classList.add("enter"); }
-  const navId = id === "model" || id === "brand" ? "prices" : id;
+  const navId = id === "model" || id === "brand" ? "prices" : id === "calc" || id === "news" ? "market" : id;
   $$("nav a, .tabbar a").forEach(a => a.getAttribute("href") === "#" + navId ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   if (id === "model") modelPage(arg);
   if (id === "compare") comparePage(arg);
@@ -783,8 +877,8 @@ const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function reveal(root) {
   if (window.Motion && !REDUCED) {
     // Framer-style spring stagger as cards scroll into view.
-    $$(".card, .mcard, .tile, .pick, .seg-card", root).forEach(el => { if (el.dataset.mv) return; el.dataset.mv = 1; el.style.opacity = 0;
-      Motion.inView(el, () => { Motion.animate(el, { opacity: [0, 1], y: [18, 0], scale: [0.985, 1] }, { type: "spring", stiffness: 260, damping: 26, delay: Math.random() * 0.08 }); }, { margin: "0px 0px -40px 0px" }); });
+    $$(".card, .mcard, .tile, .pick, .seg-card", root).forEach(el => { if (el.dataset.mv) return; el.dataset.mv = 1;
+      Motion.inView(el, () => { Motion.animate(el, { opacity: [0, 1], y: [8, 0] }, { duration: 0.28, ease: [0.22, 1, 0.36, 1] }); }, { margin: "0px 0px -40px 0px" }); });
     return;
   }
   $$(".card, .mcard, .tile", root).forEach((el, i) => { if (el.classList.contains("in")) return; if (!io) return el.classList.add("in");
@@ -972,10 +1066,10 @@ function market() {
     const mo = D.monthly, f = mo[0], l = mo[mo.length - 1];
     const keep = Object.values(INFO).filter(m => m.yearly_loss_pct != null && m.yearly_loss_pct >= 0 && m.n_recent >= 40).sort((a, b) => a.yearly_loss_pct - b.yearly_loss_pct)[0];
     const recentAll = Object.values(D.powertrain).reduce((s, p) => s + p.n_recent, 0) || 1;
-    $("#m-lede").textContent = `Real asking prices from Ethiopian sale channels, ${D.meta.from.slice(0, 4)}–${D.meta.to.slice(0, 4)}, cleaned and compared. The same kind of car asks ${(l.birr / f.birr).toFixed(1)}× more birr than in ${f.month.slice(0, 4)}, but only ${(l.usd / f.usd).toFixed(1)}× more dollars at the official rate and ${(l.par / f.par).toFixed(1)}× at the parallel rate: most of the rise is the birr losing value.`;
+    $("#m-lede").textContent = `Real asking prices from Ethiopian online car listings, ${D.meta.from.slice(0, 4)}–${D.meta.to.slice(0, 4)}, cleaned and compared. The same kind of car asks ${(l.birr / f.birr).toFixed(1)}× more birr than in ${f.month.slice(0, 4)}, but only ${(l.usd / f.usd).toFixed(1)}× more dollars at the official rate and ${(l.par / f.par).toFixed(1)}× at the parallel rate: most of the rise is the birr losing value.`;
     const popular = Object.values(INFO).filter(m => m.n_recent).sort((a, b) => b.n_recent - a.n_recent).slice(0, 7);
     $("#m-quick").innerHTML = `<span class="note" style="align-self:center">Popular:</span>` + popular.map(m => `<a href="#model/${m.model}">${badge(m.brand)}${nice(m.model)}</a>`).join("");
-    $("#m-stats").innerHTML = [[D.meta.rows.toLocaleString(), "clean listings"], [String(D.meta.channels), "Telegram channels"],
+    $("#m-stats").innerHTML = [[D.meta.rows.toLocaleString(), "clean listings"], [String(D.meta.channels + (D.meta.websites?.length || 0)), "online car markets"],
       [money(l.raw_median_birr), "typical car now"], [(l.birr / f.birr).toFixed(1) + "×", `birr prices since ${f.month.slice(0, 4)}`]].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join("");
     $$("#m-stats b").forEach(countUp);
     $("#m-new").innerHTML = D.new_arrivals.slice(0, 8).map(a => modelCard(INFO[a.model])).join("") || `<p class="empty">No new models in the last 2 years yet.</p>`; wireCards($("#m-new"));
@@ -1687,7 +1781,7 @@ const MOVED_WHY = {
   "Bank loans and policy": "Dearer bank car loans (15% at CBE since March 2025) and the 2024 rate policy.",
   "New model on the market": "Models new to Ethiopia start high and settle as more arrive.",
   "New or used": "Brand-new (0 km) cars versus used ones.",
-  "Options, features, import": "Option level, features like sunroof or camera, and where it was shipped from.",
+  "Option level and import country": "Option level (full option, GX, VXR…) and where the car was shipped from.",
 };
 function drawMoved() {
   const P = D.price_model, el = $("#o-moved"); if (!el || !P?.what_moved_prices) return;
@@ -1747,10 +1841,42 @@ function newsPage() {
 
 function footer() {
   const m = D.meta;
-  $("#foot").innerHTML = `Data: ${m.rows.toLocaleString()} cleaned asking prices from ${m.channels} public Telegram sale channels, ${m.from} to ${m.to}. Asking prices are what sellers ask, not what buyers paid. `
+  $("#foot").innerHTML = `<a href="#privacy">Privacy &amp; data</a> · Data: ${m.rows.toLocaleString()} cleaned asking prices from public online car listings in Ethiopia, ${m.from} to ${m.to}. Asking prices are what sellers ask, not what buyers paid. `
     + `Official USD: World Bank averages to 2023, approximate after the July 2024 float. Parallel USD: approximate; 2019–2024 are round figures from press reports, 2025–2026 from Ethiopian Economists Association data and press. `
     + `No seller names, numbers or individual posts are stored. Car photos: Wikimedia Commons (credited on each). Logos: Simple Icons (CC0); trademarks belong to their owners.`;
 }
+
+// ===== Amharic: whole-label translation of the interface; numbers, model names and long generated sentences stay as they are.
+const AM = {"The same car now asks this much more birr, mostly because the birr got weaker.": "አንድ ዓይነት መኪና አሁን ይህን ያህል ተጨማሪ ብር ይጠይቃል፤ በዋናነት ብር ስለተዳከመ ነው።", "of cars posted now. New petrol and diesel cars can't be imported since 2024.": "የአሁኑ ማስታወቂያዎች ድርሻ። ከ2024 ጀምሮ አዲስ የቤንዚንና የናፍጣ መኪኖች ወደ አገር መግባት አይችሉም።", "Expected rise. If you're ready to buy, sooner is usually cheaper.": "ጭማሪ ይጠበቃል። ለመግዛት ዝግጁ ከሆኑ ቶሎ መግዛት ብዙውን ጊዜ ርካሽ ነው።", "What we collect": "የምንሰበስበው", "We collect public car-for-sale listings from Ethiopian websites and online markets. We keep only the car details: brand, model, year, fuel, mileage, condition, price and date.": "ከኢትዮጵያ ድረ-ገጾችና የመስመር ላይ ገበያዎች ለሽያጭ የቀረቡ የመኪና ማስታወቂያዎችን እንሰበስባለን። የምንይዘው የመኪናውን ዝርዝር ብቻ ነው፦ ብራንድ፣ ሞዴል፣ ዓመት፣ ነዳጅ፣ የተጓዘበት ኪሎ ሜትር፣ ሁኔታ፣ ዋጋ እና ቀን።", "What we never keep": "ፈጽሞ የማንይዘው", "We never store seller names, phone numbers, photos or the text of ads. The site shows only averages, never a single listing.": "የሻጮችን ስም፣ ስልክ ቁጥር፣ ፎቶ ወይም የማስታወቂያ ጽሑፍ ፈጽሞ አናስቀምጥም። ድረ-ገጹ የሚያሳየው አማካይ ቁጥሮችን ብቻ ነው፤ አንድም ነጠላ ማስታወቂያ አያሳይም።", "Ratings and reviews": "ደረጃ እና አስተያየት", "To rate a car you sign up with a phone number. We keep only a scrambled code made from it, never the number itself. You choose to post as anonymous or with a nickname, and phone numbers typed in comments are hidden.": "መኪና ደረጃ ለመስጠት በስልክ ቁጥር ይመዘገባሉ። የምንይዘው ከቁጥሩ የተሠራ የተመሰጠረ ኮድ ብቻ ነው፤ ቁጥሩን ራሱን አንይዝም። በስም-አልባ ወይም በቅጽል ስም መለጠፍ ይችላሉ፤ በአስተያየት ውስጥ የተጻፉ ስልክ ቁጥሮች ይደበቃሉ።", "On your phone": "በስልክዎ ላይ", "Your choices (language, currency, sign-in) are saved only in your own browser. There are no ads and no tracking cookies.": "ምርጫዎችዎ (ቋንቋ፣ ገንዘብ፣ መግቢያ) የሚቀመጡት በራስዎ ብራውዘር ውስጥ ብቻ ነው። ማስታወቂያም ሆነ የመከታተያ ኩኪ የለም።", "About the numbers": "ስለ ቁጥሮቹ", "Prices are what sellers ask, not what buyers paid. Dollar values use approximate rates. Forecasts and the fair price are estimates, not promises.": "ዋጋዎቹ ሻጮች የሚጠይቁት እንጂ ገዢዎች የከፈሉት አይደሉም። የዶላር ዋጋዎች ግምታዊ ተመን ይጠቀማሉ። ትንበያዎችና ትክክለኛ ዋጋው ግምት እንጂ ቃል ኪዳን አይደሉም።", "Photos": "ፎቶዎች", "Car photos show the model, not a listed car. They come from Wikimedia Commons under their own free licences, and each author is credited under the photo.": "የመኪና ፎቶዎቹ ሞዴሉን ያሳያሉ እንጂ የቀረበውን መኪና አይደለም። ከWikimedia Commons በነፃ ፈቃዳቸው የተወሰዱ ሲሆን የእያንዳንዱ ፎቶ ባለቤት ከፎቶው ስር ተጠቅሷል።", "Privacy & data": "ግላዊነት እና መረጃ", "How this site gets its numbers and what it keeps about you.": "ይህ ድረ-ገጽ ቁጥሮቹን ከየት እንደሚያገኝ እና ስለእርስዎ ምን እንደሚይዝ።", "Home": "መነሻ", "Cars": "መኪኖች", "Compare": "አወዳድር", "Market": "ገበያ", "Outlook": "ትንበያ", "Birr": "ብር", "$ official": "$ ይፋዊ", "$ parallel": "$ ትይዩ", "Find a fair price for your next car": "ለቀጣዩ መኪናዎ ትክክለኛ ዋጋ ያግኙ", "Real asking prices from Ethiopian car sellers, updated every day.": "ከኢትዮጵያ መኪና ሻጮች የተሰበሰቡ እውነተኛ የመጠየቂያ ዋጋዎች፣ በየቀኑ የሚታደሱ።", "Looking for": "የሚፈልጉት", "Any type": "ማንኛውም ዓይነት", "City car": "የከተማ መኪና", "Sedan": "ሴዳን", "Pickup": "ፒካፕ", "Van & minibus": "ቫን እና ሚኒባስ", "Electric": "ኤሌክትሪክ", "Budget": "በጀት", "Any budget": "ማንኛውም በጀት", "Under 2M": "ከ2M በታች", "Popular:": "ተወዳጅ፦", "clean listings": "የተጣሩ ማስታወቂያዎች", "online car markets": "የመስመር ላይ የመኪና ገበያዎች", "typical car now": "የተለመደ መኪና አሁን", "The market today": "ገበያው ዛሬ", "Outlook →": "ትንበያ →", "Typical car today": "የተለመደ መኪና ዛሬ", "Half of the cars posted in the last 3 months ask less than this.": "ባለፉት 3 ወራት ከቀረቡት መኪኖች ግማሹ ከዚህ ያነሰ ይጠይቃሉ።", "Last 12 months": "ያለፉት 12 ወራት", "Next 12 months": "የሚቀጥሉት 12 ወራት", "Expected rise. If you're ready to buy, sooner is usually cheaper.": "ጭማሪ ይጠበቃል። ለመግዛት ዝግጁ ከሆኑ ቶሎ መግዛት ብዙውን ጊዜ ርካሽ ነው።", "Electric & plug-in": "ኤሌክትሪክ እና ፕለግ-ኢን", "Cars on the market": "በገበያ ላይ ያሉ መኪኖች", "Browse all →": "ሁሉንም ይመልከቱ →", "Fuel": "ነዳጅ", "Buyer picks": "የገዢ ምርጫዎች", "Holds its value best": "ዋጋውን በተሻለ የሚይዝ", "Cheapest popular car": "ርካሹ ተወዳጅ መኪና", "Cheapest electric": "ርካሹ ኤሌክትሪክ", "Price rising fastest": "ዋጋው በፍጥነት እየጨመረ ያለ", "Price rising slowest": "ዋጋው በዝግታ እየጨመረ ያለ", "Most choice": "ብዙ አማራጭ ያለው", "Holds value best": "ዋጋውን በተሻለ የሚይዝ", "The market by body type": "ገበያው በመኪና ዓይነት", "Full market insights →": "ሙሉ የገበያ መረጃ →", "Typical price for each kind of car. Tap one to see those cars.": "ለእያንዳንዱ የመኪና ዓይነት የተለመደ ዋጋ። መኪኖቹን ለማየት አንዱን ይንኩ።", "New on the market": "በገበያ ላይ አዲስ", "All models →": "ሁሉም ሞዴሎች →", "Models that arrived in Ethiopia in the last 2 years.": "ባለፉት 2 ዓመታት ወደ ኢትዮጵያ የገቡ ሞዴሎች።", "Plug-in hybrid": "ፕለግ-ኢን ሃይብሪድ", "Hybrid": "ሃይብሪድ", "How car prices are moving in Ethiopia, in plain words.": "በኢትዮጵያ የመኪና ዋጋ እንዴት እየተቀየረ እንደሆነ፣ በቀላል ቋንቋ።", "Price outlook": "የዋጋ ትንበያ", "Value calculator": "የዋጋ ማስያ", "News & policy": "ዜና እና ፖሊሲ", "What this means for you": "ይህ ለእርስዎ ምን ማለት ነው", "Prices follow the dollar": "ዋጋዎች ዶላርን ይከተላሉ", "Waiting has cost money": "መጠበቅ ገንዘብ አስወጥቷል", "Best for resale": "ለመልሶ መሸጥ ምርጥ", "Electric is growing": "ኤሌክትሪክ እያደገ ነው", "These are asking prices": "እነዚህ የመጠየቂያ ዋጋዎች ናቸው", "What features add to the asking price": "ምን ዓይነት ተጨማሪ ነገሮች ዋጋ ይጨምራሉ", "Cruise control": "ክሩዝ ኮንትሮል", "Leather seats": "የቆዳ ወንበሮች", "Push start / smart key": "በቁልፍ ማስነሻ / ስማርት ቁልፍ", "Parking sensors": "የፓርኪንግ ሴንሰሮች", "Reverse camera": "የኋላ ካሜራ", "360° camera": "360° ካሜራ", "Touch screen / CarPlay": "ንክኪ ስክሪን / CarPlay", "Alloy wheels": "አሎይ ጎማዎች", "Climate / dual A/C": "ክላይሜት / ድርብ ኤ.ሲ", "Lane / safety assist": "የደህንነት ረዳት", "LED lights": "LED መብራቶች", "Power seats": "ኤሌክትሪክ ወንበሮች", "Panoramic roof": "ፓኖራሚክ ጣሪያ", "Sunroof": "ሰንሩፍ", "Heated / cooled seats": "የሚሞቁ / የሚቀዘቅዙ ወንበሮች", "7 seats": "7 መቀመጫ", "Tinted windows": "ጥቁር መስታወት", "New tyres": "አዲስ ጎማዎች", "The market at a glance": "ገበያው በአጭሩ", "in birr": "በብር", "Typical asking price now": "የአሁኑ የተለመደ የመጠየቂያ ዋጋ", "Electric share of posts": "የኤሌክትሪክ መኪኖች ድርሻ", "last 12 months": "ያለፉት 12 ወራት", "Keeps value best": "ዋጋውን በተሻለ የሚይዝ", "More market charts": "ተጨማሪ የገበያ ገበታዎች", "charts and tables": "ገበታዎች እና ሰንጠረዦች", "Price of the same car over time": "የአንድ ዓይነት መኪና ዋጋ በጊዜ ሂደት", "Selected currency": "የተመረጠው ገንዘብ", "Compare all three": "ሦስቱንም አወዳድር", "Float": "ተንሳፋፊ ምንዛሪ", "Show as table": "እንደ ሰንጠረዥ አሳይ", "Month": "ወር", "Listings": "ማስታወቂያዎች", "Most listed models": "በብዛት የቀረቡ ሞዴሎች", "How fast models lose value": "ሞዴሎች በምን ያህል ፍጥነት ዋጋ ያጣሉ", "age (years) →": "ዕድሜ (ዓመት) →", "New and old cars": "አዲስ እና አሮጌ መኪኖች", "New": "አዲስ", "Used": "ያገለገለ", "Nearly new": "አዲስ ማለት የሚቻል", "Old": "አሮጌ", "Most listed new cars": "በብዛት የቀረቡ አዲስ መኪኖች", "Most listed old cars": "በብዛት የቀረቡ አሮጌ መኪኖች", "Where the cars are made": "መኪኖቹ የት ይሠራሉ", "Made in Japan": "በጃፓን የተሠራ", "Made in Korea": "በኮሪያ የተሠራ", "Made in China": "በቻይና የተሠራ", "Europe": "አውሮፓ", "USA": "አሜሪካ", "Japan": "ጃፓን", "Korea": "ኮሪያ", "China": "ቻይና", "Germany": "ጀርመን", "France": "ፈረንሳይ", "South Korea": "ደቡብ ኮሪያ", "United States": "አሜሪካ", "Listings by car type": "ማስታወቂያዎች በመኪና ዓይነት", "Share of car posts each quarter, last 6 years.": "ባለፉት 6 ዓመታት በየሩብ ዓመቱ የማስታወቂያ ድርሻ።", "How the data is cleaned": "መረጃው እንዴት እንደሚጣራ", "Prices by model": "ዋጋዎች በሞዴል", "Browse by company": "በኩባንያ ይመልከቱ", "All models": "ሁሉም ሞዴሎች", "Type": "ዓይነት", "All": "ሁሉም", "Any": "ማንኛውም", "Made in": "የተሠራበት", "Anywhere": "የትም", "Sort": "ደርድር", "Most listed": "በብዛት የቀረቡ", "Cheapest": "ርካሹ", "Priciest": "ውዱ", "Keeps value": "ዋጋ የሚይዝ", "Newest arrivals": "አዳዲስ የገቡ", "All types": "ሁሉም ዓይነቶች", "Made anywhere": "የትም የተሠራ", "Cheapest first": "ርካሹ መጀመሪያ", "Most expensive first": "ውዱ መጀመሪያ", "Clear filters": "ማጣሪያዎችን አጽዳ", "← All models": "← ሁሉም ሞዴሎች", "(shows the model, not a listed car)": "(ሞዴሉን ያሳያል፣ የቀረበውን መኪና አይደለም)", "Median asking price": "መካከለኛ የመጠየቂያ ዋጋ", "Typical age on sale": "ሲሸጥ የተለመደ ዕድሜ", "Value lost per year of age": "በየዓመቱ የሚያጣው ዋጋ", "fitted on recent listings": "ከቅርብ ማስታወቂያዎች የተሰላ", "Price check: year made": "የዋጋ ማረጋገጫ፦ የተሠራበት ዓመት", "Estimate its future value in the calculator →": "የወደፊት ዋጋውን በማስያው ይገምቱ →", "Buyer verdict": "የገዢ ውሳኔ", "Compare with others →": "ከሌሎች ጋር አወዳድር →", "Owner ratings": "የባለቤቶች ደረጃ", "Rate this car": "ይህን መኪና ደረጃ ይስጡ", "More price detail": "ተጨማሪ የዋጋ ዝርዝር", "charts, options, full table": "ገበታዎች፣ አማራጮች፣ ሙሉ ሰንጠረዥ", "By year made": "በተሠራበት ዓመት", "Features": "ተጨማሪ ነገሮች", "Options & import": "አማራጮች እና የመጣበት", "Price trend": "የዋጋ አዝማሚያ", "Full table": "ሙሉ ሰንጠረዥ", "Price by year made": "ዋጋ በተሠራበት ዓመት", "All 7 years": "ሁሉም 7 ዓመታት", "Value by age": "ዋጋ በዕድሜ", "Typical asking price each year": "በየዓመቱ የተለመደ የመጠየቂያ ዋጋ", "Features and what they add": "ተጨማሪ ነገሮች እና የሚጨምሩት ዋጋ", "Options and where it was shipped from": "አማራጮች እና ከየት እንደመጣ", "Option level": "የአማራጭ ደረጃ", "Full option": "ፉል ኦፕሽን", "Standard": "ስታንዳርድ", "Shipped from": "የመጣበት", "Used in Ethiopia": "በኢትዮጵያ ያገለገለ", "USA / Canada": "አሜሪካ / ካናዳ", "Dubai / UAE": "ዱባይ / ኤምሬትስ", "Compare cars": "መኪኖችን አወዳድር", "Electric, plug-in hybrid, hybrid and fuel cars": "ኤሌክትሪክ፣ ፕለግ-ኢን ሃይብሪድ፣ ሃይብሪድ እና የነዳጅ መኪኖች", "Price outlook: the next 12 months": "የዋጋ ትንበያ፦ የሚቀጥሉት 12 ወራት", "What made car prices go up or down this year": "በዚህ ዓመት የመኪና ዋጋን ያሳደገው ወይም የቀነሰው ምንድን ነው", "Exchange rate": "የምንዛሪ ተመን", "Model and brand": "ሞዴል እና ብራንድ", "Age of the car": "የመኪናው ዕድሜ", "Should you buy now or wait?": "አሁን ይግዙ ወይስ ይጠብቁ?", "Buying": "መግዛት", "Selling": "መሸጥ", "Saving in birr": "በብር መቆጠብ", "Check a car:": "መኪና ይፈትሹ፦", "Calm scenario": "የተረጋጋ ሁኔታ", "Base scenario": "መደበኛ ሁኔታ", "Shock scenario": "ድንገተኛ ሁኔታ", "More forecast detail": "ተጨማሪ የትንበያ ዝርዝር", "Why prices move: what the data and news say": "ዋጋዎች ለምን ይቀየራሉ፦ መረጃውና ዜናው የሚሉት", "The birr": "ብር", "Parallel-market gap": "የትይዩ ገበያ ልዩነት", "Real price trend": "እውነተኛ የዋጋ አዝማሚያ", "Forecast for one model": "ለአንድ ሞዴል ትንበያ", "Calm": "የተረጋጋ", "Base": "መደበኛ", "Shock": "ድንገተኛ", "next 12 mo": "የሚቀጥሉት 12 ወራት", "Forecast for every model": "ለሁሉም ሞዴሎች ትንበያ", "Model": "ሞዴል", "Price now": "የአሁኑ ዋጋ", "In 12 months (birr)": "በ12 ወራት (ብር)", "Change in birr": "ለውጥ በብር", "Change in $ (parallel)": "ለውጥ በ$ (ትይዩ)", "What will my car be worth?": "መኪናዬ ምን ያህል ያወጣል?", "Car model": "የመኪና ሞዴል", "Age of the car today (years)": "የመኪናው የዛሬ ዕድሜ (ዓመት)", "Price you pay (birr)": "የሚከፍሉት ዋጋ (ብር)", "Years you keep it:": "የሚይዙት ዓመታት፦", "Birr weakening against the dollar per year:": "ብር በዓመት ከዶላር አንጻር የሚያጣው፦", "Fair asking price today, from our trained model": "የዛሬ ትክክለኛ የመጠየቂያ ዋጋ፣ ከሰለጠነው ሞዴላችን", "years held →": "የተያዘባቸው ዓመታት →", "Real (USD)": "እውነተኛ (USD)", "News & policy that move car prices": "የመኪና ዋጋን የሚያንቀሳቅሱ ዜናዎችና ፖሊሲዎች", "Timeline": "የጊዜ መስመር", "Ethiopian policy": "የኢትዮጵያ ፖሊሲ", "Ethiopian economy": "የኢትዮጵያ ኢኮኖሚ", "World": "ዓለም", "Latest headlines": "የቅርብ ዜናዎች", "Ask": "ይጠይቁ", "Ask Mekina": "መኪናን ይጠይቁ", "Answers come only from our listings data": "መልሶቹ ከማስታወቂያ መረጃችን ብቻ ይመጣሉ", "Choose a car": "መኪና ይምረጡ", "+ Add a car": "+ መኪና ያክሉ", "Typical price": "የተለመደ ዋጋ", "Price change, last year": "የዋጋ ለውጥ፣ ያለፈው ዓመት", "Value lost per year": "በዓመት የሚያጣው ዋጋ", "Typical age": "የተለመደ ዕድሜ", "Posts, last 12 months": "ማስታወቂያዎች፣ ያለፉት 12 ወራት", "Body type": "የመኪና ዓይነት", "Power": "ኃይል", "Top option level": "ዋና የአማራጭ ደረጃ", "Green = best of the cars shown on that row.": "አረንጓዴ = በዚያ ረድፍ ካሉት መኪኖች ምርጡ።", "← All companies": "← ሁሉም ኩባንያዎች", "Typical asking price": "የተለመደ የመጠየቂያ ዋጋ", "last 12 months, all models": "ያለፉት 12 ወራት፣ ሁሉም ሞዴሎች", "Choice": "ምርጫ", "Sold as brand new": "እንደ አዲስ የቀረበ", "of recent posts say new / 0 km": "የቅርብ ማስታወቂያዎች አዲስ / 0 ኪ.ሜ ይላሉ", "Car types sold": "የቀረቡ የመኪና ዓይነቶች", "Share of posts in the last 12 months.": "ባለፉት 12 ወራት የማስታወቂያ ድርሻ።", "Other": "ሌላ", "Not posted recently": "በቅርቡ አልቀረበም", "Compare top 3 →": "ዋናዎቹን 3 አወዳድር →", "Typical price each year, in dollars": "በየዓመቱ የተለመደ ዋጋ፣ በዶላር", "Fuel price and fuel-car ban": "የነዳጅ ዋጋ እና የነዳጅ መኪና እገዳ", "New or used": "አዲስ ወይም ያገለገለ", "Option level and import country": "የአማራጭ ደረጃ እና የመጣበት አገር", "Best car under 3M": "ከ3M በታች ምርጥ መኪና", "Family SUV under 8M": "ከ8M በታች የቤተሰብ SUV", "Vitz or Yaris?": "Vitz ወይስ Yaris?", "Cheapest electric car": "ርካሹ ኤሌክትሪክ መኪና", "Which cars hold value best?": "የትኞቹ መኪኖች ዋጋቸውን በተሻለ ይይዛሉ?", "Will prices go up next year?": "በሚቀጥለው ዓመት ዋጋ ይጨምራል?", "Find a car model…": "የመኪና ሞዴል ይፈልጉ…", "Search a model: Vitz, Dzire, Seagull, Q05…": "ሞዴል ይፈልጉ፦ Vitz, Dzire, Seagull, Q05…", "Filter by name or brand…": "በስም ወይም በብራንድ ያጣሩ…", "Add a car: type a model or brand…": "መኪና ያክሉ፦ ሞዴል ወይም ብራንድ ይጻፉ…", "e.g. Best SUV under 8M? Vitz or Yaris?": "ለምሳሌ፦ ከ8M በታች ምርጥ SUV? Vitz ወይስ Yaris?", "Your question": "ጥያቄዎ", "Send": "ላክ", "Data": "መረጃ", "Price outlook ": "የዋጋ ትንበያ"};
+const AMC = { Japan: "ጃፓን", China: "ቻይና", "South Korea": "ደቡብ ኮሪያ", Germany: "ጀርመን", France: "ፈረንሳይ", "United States": "አሜሪካ", Korea: "ኮሪያ" };
+const AMP = [
+  [/^([\d.,]+[MkK]?) birr$/, "$1 ብር"], [/^(\d+) (posts|listings)$/, "$1 ማስታወቂያዎች"], [/^· (\d+) posts$/, "· $1 ማስታወቂያዎች"], [/^(\d+) yrs$/, "$1 ዓመት"],
+  [/^(\d+) posts · (\d+) yrs old$/, "$1 ማስታወቂያዎች · $2 ዓመት ያገለገለ"], [/^(\d+) posts · (\d+) models$/, "$1 ማስታወቂያዎች · $2 ሞዴሎች"],
+  [/^(.+) · made in (.+)$/, (m, a, c) => `${a} · በ${AMC[c] || c} የተሠራ`], [/^typical · from (.+)$/, "የተለመደ · ከ$1 ጀምሮ"],
+  [/^(Fuel|Hybrid|Plug-in hybrid|Plug-in|Electric) (\d+%)$/, (m, a, b) => `${AM[a] || a} ${b}`], [/^loses (.+) per year of age$/, "በዓመት $1 ያጣል"],
+  [/^(City car|Sedan|SUV|Pickup|Van & minibus|Other) · (Fuel|Electric|Hybrid)$/, (m, a, b) => `${AM[a] || a} · ${AM[b]}`],
+  [/^Bargain < (.+)$/, "ርካሽ < $1"], [/^Fair (.+)$/, "ተገቢ $1"], [/^High > (.+)$/, "ውድ > $1"], [/^Most ask (.+)\.$/, "ብዙዎቹ $1 ይጠይቃሉ።"],
+];
+let LANG = store.getItem("lang") || "en";
+function amText(t) { const k = t.trim(); if (!k) return null; if (AM[k]) return t.replace(k, AM[k]);
+  for (const [re, to] of AMP) if (re.test(k)) return t.replace(k, k.replace(re, to)); return null; }
+let amBusy = false;
+function applyLang(root = document.body) {
+  if (!root || !root.nodeType) return;
+  amBusy = true;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { if (n.parentNode?.closest?.("script,style")) continue;
+    if (LANG === "am") { const en = n.__en ?? n.nodeValue, am = amText(en); if (am) { n.__en = en; n.__am = am; if (n.nodeValue !== am) n.nodeValue = am; } }
+    else if (n.__en != null) { n.nodeValue = n.__en; delete n.__en; delete n.__am; } }
+  (root.querySelectorAll ? root : document).querySelectorAll("[placeholder],[aria-label]").forEach(e => { for (const a of ["placeholder", "aria-label"]) { const v = e.getAttribute(a); if (v == null) continue;
+    const en = e["__" + a] ?? v; if (LANG === "am") { const t = AM[en]; if (t) { e["__" + a] = en; e.setAttribute(a, t); } } else if (e["__" + a]) { e.setAttribute(a, e["__" + a]); delete e["__" + a]; } } });
+  amBusy = false;
+}
+new MutationObserver(ms => { if (amBusy || LANG !== "am") return; for (const m of ms) { if (m.type === "characterData") { const n = m.target; if (n.nodeValue === n.__am) continue; delete n.__en; applyLang(n.parentNode || document.body); } else m.addedNodes.forEach(x => x.nodeType === 1 ? applyLang(x) : x.nodeType === 3 && applyLang(x.parentNode)); } })
+  .observe(document.body, { childList: true, subtree: true, characterData: true });
+function setLang(l) { LANG = l; store.setItem("lang", l); document.documentElement.lang = l === "am" ? "am" : "en"; $("#lang").textContent = l === "am" ? "EN" : "አማ"; applyLang(); }
+$("#lang").addEventListener("click", () => setLang(LANG === "am" ? "en" : "am"));
+setLang(LANG);
 </script>
 </body>
 </html>

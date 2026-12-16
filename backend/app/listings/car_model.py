@@ -43,7 +43,7 @@ FACTORS = {  # how drivers are grouped when explaining gains and losses
     "Bank loans and policy": ["birr_float_rate_policy", "bank_vehicle_loan_15pct", "excise_2020", "excise_2023"],
     "Fuel price and fuel-car ban": ["petrol", "fuel_car_ban", "ban_widened", "powertrain"],
     "New model on the market": ["new_model"],
-    "New or used": ["condition"], "Options, features, import": ["trim", "imported_from", "region", "n_features"],
+    "New or used": ["condition"], "Option level and import country": ["trim", "imported_from"],
 }
 
 
@@ -87,10 +87,17 @@ def frame(c: pd.DataFrame) -> pd.DataFrame:
     return X
 
 
+# What buyers actually pay for. Tested 2026-12-16 on the last 6 months: named features (sunroof, camera...),
+# region, policy and bank-rate dates, petrol price and the new-model flag did not help: dropping them cut the error 12.5% -> 12.0%,
+# because sellers list features on most cars and dates are already carried by t and the exchange rate.
+KEEP = ["model", "brand", "age", "condition", "powertrain", "trim", "imported_from", "t", "fx_parallel", "fx_gap"]
+
+
 def _cat(X: pd.DataFrame, levels: dict[str, list[str]]) -> pd.DataFrame:
-    X = X.copy()
+    X = X[[k for k in KEEP if k in X]].copy()
     for k in CATS:
-        X[k] = pd.Categorical(X[k], categories=levels[k])
+        if k in X:
+            X[k] = pd.Categorical(X[k], categories=levels[k])
     return X
 
 
@@ -177,7 +184,9 @@ def moved(m, X: pd.DataFrame, c: pd.DataFrame) -> list[dict]:
         c["date_seen"] > end - pd.DateOffset(years=2))
     out = []
     for name, cols in FACTORS.items():
-        cols = [k for k in cols if k in contrib] + ([k for k in contrib if k.startswith("f_")] if name.startswith("Options") else [])
+        cols = [k for k in cols if k in contrib]
+        if not cols:
+            continue
         g = contrib[cols].sum(axis=1)
         out.append({"factor": name, "change_pct": round(float(np.expm1(g[now].mean() - g[before].mean())) * 100, 1),
                     "spread_pct": round(float(np.expm1(g.std())) * 100, 1)})

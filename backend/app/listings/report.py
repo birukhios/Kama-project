@@ -328,8 +328,9 @@ def build(d: pd.DataFrame) -> dict:
             "rows": int(len(d)), "cars": int(len(c)), "model_known": int(len(known)),
             "from": d["date_seen"].min().date().isoformat(), "to": d["date_seen"].max().date().isoformat(),
             "channels": int(d["url_or_note"].str.extract(r"t\.me/([^/]+)/")[0].nunique()),
+            "websites": sorted(d.loc[~d["url_or_note"].str.startswith("t.me/"), "source"].dropna().unique().tolist()),
             "recent_from": recent["date_seen"].min().date().isoformat(),
-            "note": "Asking prices from public Telegram sale channels, not sale prices. USD uses approximate rates.",
+            "note": "Asking prices from public online car listings in Ethiopia, not sale prices. USD uses approximate rates.",
         },
         "monthly": [{"month": m, "n": int(r.n), "birr": _r(r.birr, 1), "usd": _r(r.usd, 1), "par": _r(r.par, 1),
                      "raw_median_birr": _r(raw_med.get(m), -3), "fx": _r(fx.get(m), 2), "fx_par": _r(fxp.get(m), 1)}

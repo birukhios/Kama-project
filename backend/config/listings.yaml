@@ -28,7 +28,10 @@ telegram_channels:
   - SamAutomotive          # active to 2022
   - beeresumekinakirayenasheyache  # rent + sale, active to 2022
   - abelyirgawcars                 # added on request
-  - EthioCarMarket                 # added on request
+  - EthioCarMarket
+  - CarExpress21
+  - Carmarketsolution
+  - Solagent                 # added on request
 # Checked and left out: ethiocar (photo posts, no prices), kiyacarr (mostly houses), pentacars, addis_cart,
 # electric_car_in_ethiopia, allelectriccar (no priced sale posts in the public preview).
 
