@@ -1,0 +1,106 @@
+# Events that can move Ethiopian car prices. Shown on the market site's timeline and price charts.
+# kind: policy (Ethiopian government rule), economy (Ethiopian economy), world (global).
+# Keep a source URL on every event; mark confidence "reported" when sources disagree on details.
+events:
+  - date: "2020-03-13"
+    kind: world
+    title: COVID-19 reaches Ethiopia
+    effect: Shipping and factory disruption cut new car supply worldwide; used car prices rose.
+    source: https://en.wikipedia.org/wiki/COVID-19_pandemic_in_Ethiopia
+  - date: "2020-02-01"
+    kind: policy
+    title: Excise Tax Proclamation 1186/2020
+    effect: Excise on used imported cars raised sharply (up to 500% for older, larger engines); used prices moved close to new.
+    source: https://addisfortune.news/new-excise-tax-accelerates-car-prices
+    confidence: reported
+  - date: "2021-03-01"
+    kind: world
+    title: Global chip shortage hits car production
+    effect: Fewer new cars made worldwide through 2021-22; used car prices rose in most markets.
+    source: https://en.wikipedia.org/wiki/2020%E2%80%93present_global_chip_shortage
+  - date: "2022-02-24"
+    kind: world
+    title: Russia invades Ukraine, oil price spike
+    effect: Higher fuel and shipping costs; pressure on Ethiopia's foreign currency.
+    source: https://en.wikipedia.org/wiki/2022_Russia%E2%80%93European_Union_gas_dispute
+  - date: "2023-06-01"
+    kind: policy
+    title: Excise Tax (Amendment) Proclamation 1287/2023
+    effect: Excise on small used imports cut (up to 1300cc from 30% to 5%); defines "new" as under 3 years and 4,000 km.
+    source: https://globaltaxnews.ey.com/news/2023-1055-ethiopia-issues-excise-tax-amendment-proclamation-2023
+    confidence: reported
+  - date: "2023-11-19"
+    kind: world
+    title: Red Sea shipping attacks begin
+    effect: Longer routes and higher freight to Djibouti, Ethiopia's main port.
+    source: https://en.wikipedia.org/wiki/Red_Sea_crisis
+  - date: "2023-12-26"
+    kind: economy
+    title: Ethiopia misses Eurobond payment (default)
+    effect: Foreign currency shortage deepens; harder for importers to get dollars.
+    source: https://en.wikipedia.org/wiki/Economy_of_Ethiopia
+  - date: "2024-01-29"
+    kind: policy
+    title: Petrol and diesel car imports stopped
+    effect: Only electric cars can be imported; existing fuel cars become scarcer, EV supply grows. EVs exempt from VAT, excise and surtax.
+    source: https://climatepolicydatabase.org/policies/electric-vehicle-import-mandate-and-ice-vehicle-ban
+    confidence: reported
+  - date: "2024-07-29"
+    kind: economy
+    title: Birr floated, IMF programme
+    effect: Birr loses about half its dollar value within months; birr car prices jump, dollar prices fall.
+    source: https://en.wikipedia.org/wiki/2024_Ethiopian_foreign_exchange_rate_policy
+  - date: "2024-10-08"
+    kind: policy
+    title: Fuel prices raised (petrol 91 birr/litre)
+    effect: First of repeated hikes as fuel subsidies are removed; running a fuel car costs more.
+    source: https://allafrica.com/stories/202410090405.html
+  - date: "2025-05-08"
+    kind: policy
+    title: Fuel prices up 10 birr/litre (petrol 122)
+    effect: Fuel cars cost more to run; supports EV demand.
+    source: https://addisinsight.net/2025/05/08/ethiopia-increases-fuel-prices-by-10-birr-per-litre-at-retail-level/
+  - date: "2025-05-15"
+    kind: policy
+    title: Fuel-vehicle ban widened to assembly kits and trucks
+    effect: Local assembly of fuel cars also stopped.
+    source: https://www.energytransitionafrica.com/insights/article/ethiopia-ev-ban-explainer-africa-energy-transition-2026
+    confidence: reported
+  - date: "2025-07-01"
+    kind: economy
+    title: EV prices fall as Chinese imports flood market
+    effect: BYD Seagull asking prices down to about 2.7M birr in mid-2025.
+    source: https://birrmetrics.com/ev-prices-fall-by-up-to-1-million-birr-in-ethiopia-as-chinese-imports-flood-market/
+  - date: "2025-12-10"
+    kind: policy
+    title: Fuel prices up 9 birr/litre (petrol 129)
+    effect: Continued subsidy removal.
+    source: https://addisinsight.net/2025/12/10/ethiopia-raises-fuel-prices-benzene-climbs-to-129-12-birr-per-liter/
+  - date: "2026-02-22"
+    kind: economy
+    title: EV sales boom after the import ban
+    effect: BYD Seagull around 3.6M birr and Yuan Up around 4.9M birr in Addis showrooms.
+    source: https://businessmirror.com.ph/2026/02/22/electric-vehicle-sales-boom-as-ethiopia-bans-importation-of-fossil-fuel-vehicles/
+  - date: "2026-03-10"
+    kind: policy
+    title: Fuel prices raised (petrol 132 birr/litre)
+    effect: Government cites higher global oil prices.
+    source: https://addisinsight.net/2026/03/11/fuel-prices-raised-across-ethiopia-as-government-responds-to-higher-global-oil-costs/
+  - date: "2026-05-04"
+    kind: world
+    title: Global fuel crisis, petrol 167.50 birr/litre
+    effect: Biggest single fuel hike; kerosene doubles. Running costs of fuel cars jump.
+    source: https://birrmetrics.com/ethiopia-raises-fuel-prices-again-as-petrol-reaches-167-50-birr-a-litre/
+  - date: "2026-10-27"
+    kind: economy
+    title: NBE auction, dollar at about 159.7 birr
+    effect: Birr stable against the dollar in late 2026.
+    source: https://capitalethiopia.com/2026/10/27/weighted-average-dollar-rate-falls-to-159-70-birr-in-nbe-latest-auction/
+
+# Headlines for the "Latest news" list: RSS feeds, kept only when a headline mentions these words.
+news_feeds:
+  - {name: Birr Metrics, url: "https://birrmetrics.com/feed/"}
+  - {name: Addis Insight, url: "https://addisinsight.net/feed/"}
+  - {name: Capital, url: "https://capitalethiopia.com/feed/"}
+news_keywords: [car, cars, vehicle, vehicles, ev, electric, byd, toyota, fuel, petrol, benzene, diesel, birr, dollar,
+                exchange rate, forex, import, customs, tax, excise, tariff, nbe, national bank, imf, inflation, oil, auction]

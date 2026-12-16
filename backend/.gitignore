@@ -1,0 +1,9 @@
+data/listings_raw.csv
+data/ethiopia_prices.csv
+*.session
+data/listings_raw_v1.csv
+data/listings_raw_v*.csv
+data/mekina_fields.csv
+data/options.csv
+data/powertrain_fix.csv
+*.session-journal

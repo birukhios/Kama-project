@@ -15,12 +15,15 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import least_squares
 
-FEATURES = ["age", "hours", "family", "origin", "condition", "region", "source"]
-CATEGORICAL = ["family", "origin", "condition", "region", "source"]
+# listed_year lets the model learn shifts like the July 2024 birr float; brand/model separate a Vitz from a Land Cruiser.
+FEATURES = ["age", "hours", "family", "brand", "model", "powertrain", "listed_year", "origin", "condition", "region", "source"]
+CATEGORICAL = ["family", "brand", "model", "powertrain", "origin", "condition", "region", "source"]
 # Research-style starting points; replaced by fitted values when data exists.
 DEFAULT_CURVES = {
     "tractor": (0.94, 0.105, 0.0016), "excavator": (0.92, 0.10, 0.0014), "backhoe": (0.93, 0.11, 0.0015),
     "generator": (0.90, 0.09, 0.0018), "mill": (0.88, 0.12, 0.0010), "truck": (0.93, 0.12, 0.0012),
+    "loader": (0.93, 0.10, 0.0014), "grader": (0.93, 0.10, 0.0013),
+    "car": (0.95, 0.10, 0.0010),  # car hours = km / 40, see app/listings/parse.py
 }
 
 
@@ -158,7 +161,7 @@ def load_ethiopia_prices(path: str) -> pd.DataFrame:
 def synthetic(n: int = 2000, seed: int = 1) -> pd.DataFrame:
     """Generated market for tests and demos. Not real prices."""
     rng = np.random.default_rng(seed)
-    fam = rng.choice(list(DEFAULT_CURVES), n)
+    fam = rng.choice(["tractor", "excavator", "backhoe", "generator", "mill", "truck"], n)
     age = rng.integers(0, 15, n)
     hours = age * rng.uniform(300, 2500, n)
     origin = rng.choice(["eu_jp", "cn_in"], n, p=[0.4, 0.6])

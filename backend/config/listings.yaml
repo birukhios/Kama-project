@@ -1,0 +1,88 @@
+# Price sources for Mekina Value. Every value collected is an ASKING price, not a sale price.
+#
+# Public Telegram channels to read (usernames without @). Add only public channels.
+# Checked 2026-12-15: each has a public t.me/s preview and priced sale posts. All cars; no public
+# machinery channel found yet (machinery sellers mostly use Jiji, Facebook and dealer sites).
+telegram_channels:
+  - mekinanet              # mekina.net, ~6.9k subscribers, most posts
+  - ethiocar2              # Ethio Car Broker, ~7.9k
+  - ethio_car              # ኢትዮ መኪና ሽያጭ, ~4.1k
+  - car_market_ethio       # CAR MARKET ETHIOPIA
+  - Car_For_Sale_In_Addis  # Paragon Cars, ~6.8k
+  - Bigmekina              # Big mekina Net
+  - sbcars                 # Sell & Buy Cars, ~0.5k, few posts carry a year
+  # Added 2026-12-16 from Telegram's public channel search; each checked for priced sale posts.
+  - halalautomarket        # HALAL AUTO IMPORT, ~4.1k
+  - beshbeshcarss          # BeshBesh Car Dealership, ~2.0k
+  - girumtt                # Ethio Addis Car Market, ~2.4k
+  - eyaddiscarm            # Addis Ababa car market, ~1.6k
+  - Henaca                 # Car market in Addis, ~1.4k
+  - ethio_car_for_sale     # car for sale ethiopia, ~1.5k
+  - AutoLinkEthiopiaa      # AutoLink Ethiopia, ~0.5k
+  - sellandbuyhouse        # house + car sales; house posts are filtered out
+  - Ethiopiancarforsales   # Heni cars for sale
+  - foziicarmarket         # Fozi, prices written "Waga 5.6" (millions)
+  - BYDETHIOPIA1           # BYD ETHIOPIA, electric cars
+  - bar_nemi               # car sale and rent; rent posts are filtered out
+  - abel6999               # YD car & houses, active to 2023
+  - SamAutomotive          # active to 2022
+  - beeresumekinakirayenasheyache  # rent + sale, active to 2022
+  - abelyirgawcars                 # added on request
+  - EthioCarMarket                 # added on request
+# Checked and left out: ethiocar (photo posts, no prices), kiyacarr (mostly houses), pentacars, addis_cart,
+# electric_car_in_ethiopia, allelectriccar (no priced sale posts in the public preview).
+
+# Websites checked on 2026-12-15 (do not scrape without written permission):
+#   jiji.com.et  - rules.html 7.16 forbids copying other users' content without consent. Ask Jiji for a data
+#                  partnership or use its published price summaries by hand.
+#   engocha.com  - robots.txt Content-Signal ai-train=no. Excluded.
+#   qefira.com   - no robots.txt served; check its terms before adding.
+
+# Birr per USD by month, to turn asking prices into a stable unit. Fill from NBE published rates.
+# APPROXIMATE anchors from NBE auction results reported in the press (not NBE monthly averages);
+# each rate applies from that month until the next anchor; months before the first use the first.
+# Replace with NBE's published monthly averages before any submission.
+# 2019-2023: World Bank GEM official annual averages (via africa-api.com). Before the July 2024 float the
+# official rate was about half the parallel-market rate that import-priced cars tracked, so pre-float USD
+# prices read LOW; treat pre-2024-08 rows with care.
+# 2024-08 to 2025-12: approximate, interpolated from the 2024 (82.6) and 2025 (~138) averages.
+fx_birr_per_usd:
+  "2019-01": 29.07
+  "2020-01": 34.93
+  "2021-01": 43.73
+  "2022-01": 51.76
+  "2023-01": 54.60
+  "2024-01": 57.0  # pre-float peg
+  "2024-08": 105   # float on 2024-07-29
+  "2024-10": 120
+  "2025-01": 128
+  "2025-06": 135
+  "2025-09": 142
+  "2025-12": 152
+  "2026-01": 157   # exchange-rates.org 2026 average (~0.006367 USD per birr)
+  "2026-06": 158   # Ethiopian Monitor, 2026-06-16 auction
+  "2026-08": 160.2 # Capital, special auction marginal rate
+  "2026-10": 159.7 # Capital, 2026-10-27 auction weighted average
+
+# Parallel-market ("black market") birr per USD. Cars are often priced off this rate, especially before the
+# July 2024 float. APPROXIMATE: 2019-2024 are round figures from press reports (no monthly series exists);
+# 2025-2026 from Ethiopian Economists Association data via stockmarket.et, allAfrica, Addis Insight, Ecofin.
+fx_parallel_birr_per_usd:
+  "2019-01": 36
+  "2020-01": 45
+  "2021-01": 55
+  "2021-11": 70    # war period
+  "2022-06": 90
+  "2023-01": 100
+  "2023-07": 105
+  "2024-01": 120
+  "2024-08": 125   # float: official jumps toward the parallel rate
+  "2025-01": 150
+  "2025-08": 174   # record low on the parallel market, official ~137 (allAfrica)
+  "2026-01": 178
+  "2026-07": 178   # EEA: 19 birr above official on July 1
+  "2026-09": 187   # EEA: 16.2% gap on Sept 30
+  "2026-12": 185   # trackers 182-192 in December
+
+# New price in USD per family/brand, when a listing has none. Fill from dealer quotes.
+new_price_usd: {}
