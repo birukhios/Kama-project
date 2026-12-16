@@ -445,6 +445,68 @@ details.more > summary::after { content: "▾"; transition: transform .2s; } det
   h1 { font-size: 26px; line-height: 1.15; } .lede { font-size: 15px; }
   .card { padding: 14px; } .card h2 { font-size: 17px; } .card .sub { font-size: 13px; }
 }
+
+/* ===== phone-first layer (≤760px): short pages, one idea per screen ===== */
+@media (max-width: 760px) {
+  main, .wrap-main { padding-left: 14px; padding-right: 14px; }
+  /* car lists become compact rows: small photo, name, price, trend */
+  .cards { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .mcard { flex-direction: row; align-items: center; border-radius: 14px; min-height: 76px; }
+  .mcard .img, .mcard .noimg { width: 96px; min-width: 96px; aspect-ratio: 4/3; border-radius: 10px; margin: 6px; overflow: hidden; }
+  .mcard .body { padding: 8px 12px 8px 4px; min-width: 0; flex: 1; }
+  .mcard .name { font-size: 15px; flex-wrap: wrap; gap: 4px; } .mcard .name .badge { width: 18px; height: 18px; }
+  .mcard .price { font-size: 17px; margin: 1px 0 0; }
+  .mcard .meta { display: none; }
+  /* Home: search first, then a few results; long text and stats moved out of the way */
+  .hero { padding: 18px 16px; } .hero h1 { font-size: 25px; margin-bottom: 4px; }
+  #m-lede, #m-stats { display: none; }
+  .finder .chips, .filters .chips, .lu-chips, #rv-own { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  .finder .chips::-webkit-scrollbar, .filters .chips::-webkit-scrollbar { display: none; }
+  .chips button, .chips a { white-space: nowrap; flex: none; min-height: 40px; }
+  #h-res > :nth-child(n+6) { display: none; }
+  #m-new > :nth-child(n+5) { display: none; }
+  /* swipe strips instead of tall grids */
+  .picks, .segs, .brands { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; padding-bottom: 6px; margin-right: -14px; padding-right: 14px; scrollbar-width: none; }
+  .picks::-webkit-scrollbar, .segs::-webkit-scrollbar, .brands::-webkit-scrollbar { display: none; }
+  .pick, .seg-card, .bcard { flex: 0 0 72%; scroll-snap-align: start; }
+  .seg-card { flex-basis: 44%; padding: 12px; }
+  .section-title h2 { font-size: 19px; }
+  /* Browse: filters scroll with the page instead of covering it */
+  .filters { position: static; padding: 10px; gap: 8px; }
+  .filters input { max-width: none; font-size: 16px; min-height: 44px; }
+  .sub, .card .sub { line-height: 1.4; }
+  .tiles .tile .d { display: none; }
+  .jump { display: none; }
+  .lu-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .lu { grid-template-columns: 72px 1fr; grid-template-rows: auto auto auto; column-gap: 10px; align-items: center; padding: 6px; }
+  .lu-img { grid-row: 1 / 4; margin: 0; aspect-ratio: 4/3; }
+  .lu-t { display: none; } .lu-n { font-size: 15px; } .lu-p { margin: 0; }
+  #h-res-sub { display: none; }
+  .lede { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14.5px; }
+  .lede.open { -webkit-line-clamp: unset; }
+  #cp-presets, #cp-sugg, #m-quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #cp-presets > *, #cp-sugg > *, #m-quick > * { flex: none; white-space: nowrap; }
+  #cp-sugg .note, #cp-presets .note, #m-quick .note { display: none; }
+  #c-fx-note, .moved-why { display: none; }
+  table { font-size: 13px; }
+}
+
+.hero-sub { margin: 2px 0 14px; color: var(--text-secondary); font-size: 15.5px; }
+.today { margin: 18px 0 8px; padding: 16px; border-radius: var(--r); background: var(--surface-1); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); box-shadow: var(--shadow); }
+.today-h { display: flex; justify-content: space-between; align-items: baseline; } .today-h h2 { margin: 0 0 10px; font-size: 19px; }
+.today-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tf { display: flex; gap: 10px; align-items: flex-start; } .ti { font-size: 22px; line-height: 1.2; }
+.tf-k { font-size: 12.5px; color: var(--text-secondary); font-weight: 600; } .tf-v { font-size: 24px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.tf p { margin: 2px 0 0; font-size: 13px; color: var(--text-secondary); line-height: 1.35; }
+@media (max-width: 760px) {
+  .today { margin: 14px 0 6px; padding: 14px; }
+  .today-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .tf { padding: 10px 0; border-top: 1px solid var(--line); } .tf:first-child { border-top: 0; padding-top: 2px; }
+  .tf-v { font-size: 22px; }
+  #m-quick { display: none; }
+  .hero-sub { font-size: 14.5px; margin-bottom: 12px; }
+}
+@media (min-width: 761px) and (max-width: 1000px) { .today-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
@@ -472,6 +534,7 @@ details.more > summary::after { content: "▾"; transition: transform .2s; } det
 <section class="page" id="p-home">
   <div class="hero">
     <h1>Find a fair price for your next car</h1>
+    <p class="hero-sub">Real asking prices from Ethiopian car sellers, updated every day.</p>
     <p class="lede" id="m-lede"></p>
     <div class="search"><input id="hq" type="search" placeholder="Search a model: Vitz, Dzire, Seagull, Q05…" autocomplete="off" aria-label="Search a car model"><ul id="hq-list" role="listbox"></ul></div>
     <div class="finder">
@@ -481,16 +544,17 @@ details.more > summary::after { content: "▾"; transition: transform .2s; } det
     <div class="quick" id="m-quick"></div>
     <div class="stat-row" id="m-stats"></div>
   </div>
+  <div class="today" id="h-today"></div>
   <div class="section-title"><h2 id="h-res-title">Cars in your budget</h2><a href="#prices" id="h-res-all">Browse all →</a></div>
   <p class="sub" id="h-res-sub" style="margin:-6px 0 12px"></p>
   <div class="cards" id="h-res"></div>
   <div class="section-title"><h2>Buyer picks</h2></div>
   <div class="picks" id="h-picks"></div>
   <div class="section-title"><h2>The market by body type</h2><a href="#market">Full market insights →</a></div>
-  <p class="sub" style="margin:-6px 0 12px">Typical asking price now and how many cars are on offer. Tap one to filter the cars above.</p>
+  <p class="sub" style="margin:-6px 0 12px">Typical price for each kind of car. Tap one to see those cars.</p>
   <div class="segs" id="h-segs"></div>
   <div class="section-title"><h2>New on the market</h2><a href="#prices">All models →</a></div>
-  <p class="sub" style="margin:-6px 0 12px">Models first posted in the last 2 years: mostly new Chinese electric and plug-in cars. Click one for its prices.</p>
+  <p class="sub" style="margin:-6px 0 12px">Models that arrived in Ethiopia in the last 2 years.</p>
   <div class="cards" id="m-new" style="margin-bottom:22px"></div>
 </section>
 
@@ -689,8 +753,9 @@ function init() {
   setupCurrency(); setupSearch(); setupSearch($("#hq"), $("#hq-list"));
   D.new_arrivals = D.new_arrivals || [];
   D.new_arrivals.forEach(a => { INFO[a.model] ||= { model: a.model, brand: a.brand, country: a.country, powertrain: a.powertrain, n: a.n, n_recent: a.n, curve: [], by_year: [], n_prices: a.n, median_birr: a.median_birr }; INFO[a.model].arrival = a; modelColor[a.model] ||= "--s3"; });
+  document.addEventListener("click", e => { const l = e.target.closest?.(".lede"); if (l && innerWidth <= 760) l.classList.toggle("open"); });
   $$("details.more[data-auto]").forEach(d => d.open = innerWidth >= 900);
-  setupChat(); loadRatings(); market(); drawTake(); drawFeat(); drawBrands(); drawMoved(); homePage(); pricesPage(); typesPage(); outlook(); calc(); newsPage(); footer();
+  setupChat(); loadRatings(); market(); drawTake(); drawFeat(); drawBrands(); drawMoved(); drawToday(); homePage(); pricesPage(); typesPage(); outlook(); calc(); newsPage(); footer();
   window.addEventListener("hashchange", route); route();
 }
 
@@ -905,7 +970,7 @@ function market() {
   $("#m-quality").innerHTML = rows.map(([k, v]) => `<span>${k}</span><span>${v >= 0 ? v.toLocaleString() : "−" + (-v).toLocaleString()}</span>`).join("") + `<span class="tot">Clean listings used</span><span class="tot">${q.clean.toLocaleString()}</span>`;
   renderers.market = () => {
     const mo = D.monthly, f = mo[0], l = mo[mo.length - 1];
-    const keep = Object.values(INFO).filter(m => m.yearly_loss_pct != null && m.n_recent >= 40).sort((a, b) => a.yearly_loss_pct - b.yearly_loss_pct)[0];
+    const keep = Object.values(INFO).filter(m => m.yearly_loss_pct != null && m.yearly_loss_pct >= 0 && m.n_recent >= 40).sort((a, b) => a.yearly_loss_pct - b.yearly_loss_pct)[0];
     const recentAll = Object.values(D.powertrain).reduce((s, p) => s + p.n_recent, 0) || 1;
     $("#m-lede").textContent = `Real asking prices from Ethiopian sale channels, ${D.meta.from.slice(0, 4)}–${D.meta.to.slice(0, 4)}, cleaned and compared. The same kind of car asks ${(l.birr / f.birr).toFixed(1)}× more birr than in ${f.month.slice(0, 4)}, but only ${(l.usd / f.usd).toFixed(1)}× more dollars at the official rate and ${(l.par / f.par).toFixed(1)}× at the parallel rate: most of the rise is the birr losing value.`;
     const popular = Object.values(INFO).filter(m => m.n_recent).sort((a, b) => b.n_recent - a.n_recent).slice(0, 7);
@@ -925,7 +990,7 @@ function market() {
   };
   renderers.market();
 }
-function drawTake() { const el = $("#mk-take"); if (el && !el.innerHTML) el.innerHTML = takeaways().map(([i, t, b]) => `<div class="tk"><span class="tk-i">${i}</span><div><b>${t}</b><p>${b}</p></div></div>`).join(""); }
+function drawTake() { const el = $("#mk-take"); if (el && !el.innerHTML) el.innerHTML = takeaways().map(([i, t, b]) => `<div class="tf-k"><span class="tk-i">${i}</span><div><b>${t}</b><p>${b}</p></div></div>`).join(""); }
 function drawIndex() {
   const mo = D.monthly, S = { birr: { name: "Birr", color: "--s1" }, usd: { name: "USD official", color: "--s2" }, par: { name: "USD parallel", color: "--s3" } };
   const keys = compareAll ? ["birr", "usd", "par"] : [CUR];
@@ -1006,6 +1071,21 @@ function trendOf(m) {
 const arrow = v => v == null ? "" : `<span class="trend ${v > 0.02 ? "up" : v < -0.02 ? "down" : "flat"}">${v > 0.02 ? "▲" : v < -0.02 ? "▼" : "●"} ${v > 0 ? "+" : ""}${Math.round(v * 100)}%</span>`;
 const marketLoss = () => { const v = D.models.map(m => m.yearly_loss_pct).filter(x => x != null).sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; };
 const HF = { seg: "all", budget: "all", ...JSON.parse(store.getItem("mm-home") || "{}") };
+// Home: the market in three plain facts (price today, last year, next year), each with what it means.
+function drawToday() {
+  const el = $("#h-today"); if (!el || !D.monthly?.length) return;
+  const last3 = D.monthly.slice(-3).map(r => r.raw_median_birr).filter(Boolean).sort((a, b) => a - b), typical = last3[Math.floor(last3.length / 2)];
+  const F = fxFacts(), b = scenarios(F).find(x => x.k === "base"), up = F.birrTrend, next = b?.birr;
+  const ev = D.powertrain_mix?.at(-1), evs = ev ? (ev.electric + ev.plugin) / Math.max(1, ev.fuel + ev.hybrid + ev.plugin + ev.electric) : null;
+  const rows = [
+    ["🚗", "Typical car today", money(typical), "Half of the cars posted in the last 3 months ask less than this."],
+    ["📈", "Last 12 months", (up >= 0 ? "+" : "") + Math.round(up * 100) + "%", up > 0.05 ? "The same car now asks this much more birr, mostly because the birr got weaker." : "Prices have been fairly steady."],
+    ["🔮", "Next 12 months", next != null ? (next >= 0 ? "+" : "") + Math.round(next * 100) + "%" : "–", next > 0.05 ? "Expected rise. If you're ready to buy, sooner is usually cheaper." : "No big rise expected. No need to rush."],
+    evs != null ? ["⚡", "Electric & plug-in", Math.round(evs * 100) + "%", "of cars posted now. New petrol and diesel cars can't be imported since 2024."] : null,
+  ].filter(Boolean);
+  el.innerHTML = `<div class="today-h"><h2>The market today</h2><a href="#outlook">Outlook →</a></div>
+    <div class="today-grid">${rows.map(([i, k, v, t]) => `<div class="tf"><span class="ti">${i}</span><div><div class="tf-k">${k}</div><div class="tf-v">${v}</div><p>${t}</p></div></div>`).join("")}</div>`;
+}
 function takeaways() {
   const F = fxFacts(), f = D.monthly[0], l = D.monthly[D.monthly.length - 1];
   const keep = D.models.filter(m => m.yearly_loss_pct != null && m.yearly_loss_pct >= 0 && m.n_recent >= 40).sort((a, b) => a.yearly_loss_pct - b.yearly_loss_pct);
@@ -1052,7 +1132,7 @@ function homePage() {
   }
   // buyer picks (fixed, from whole market)
   const pool = D.models.filter(m => m.n_recent >= 20);
-  const keep = [...pool].filter(m => m.yearly_loss_pct != null).sort((a, b) => a.yearly_loss_pct - b.yearly_loss_pct)[0];
+  const keep = [...pool].filter(m => m.yearly_loss_pct != null && m.yearly_loss_pct >= 0 && (m.n_recent || 0) >= 40).sort((a, b) => a.yearly_loss_pct - b.yearly_loss_pct)[0];
   const ev = Object.values(INFO).filter(m => m.powertrain === "electric" && m.n_prices >= 10 && modelPrice(m)).sort((a, b) => modelPrice(a) - modelPrice(b))[0];
   const rise = [...pool].filter(trendOf).sort((a, b) => trendOf(b).birr - trendOf(a).birr)[0];
   const choice = [...pool].sort((a, b) => b.n_recent - a.n_recent)[0];
@@ -1614,10 +1694,11 @@ function drawMoved() {
   const rows = P.what_moved_prices, top = Math.max(...rows.map(r => Math.abs(r.change_pct)), 3), A = P.accuracy_by || {};
   el.hidden = false;
   el.innerHTML = `<h2>What made car prices go up or down this year</h2>
-    <p class="sub">From our trained model: how much each factor changed the typical asking price over the last 12 months, against the 12 before. Green raised prices, red lowered them.</p>
-    <div class="fbars">${rows.map(r => `<div class="fb" title="${MOVED_WHY[r.factor] || ""}"><span class="fl">${r.factor}</span>
+    <p class="sub">Last 12 months vs the 12 before. Green pushed prices up, red pulled them down.</p>
+    <div class="fbars">${rows.filter(r => Math.abs(r.change_pct) >= 1).map(r => `<div class="fb" title="${MOVED_WHY[r.factor] || ""}"><span class="fl">${r.factor}</span>
       <span class="ft"><i class="${r.change_pct >= 0 ? "pos" : "neg"}" style="width:${Math.max(1.5, Math.abs(r.change_pct) / top * 100)}%"></i></span>
       <span class="fv">${r.change_pct > 0 ? "+" : ""}${r.change_pct}%</span></div>`).join("")}</div>
+    <p class="note">Little or no effect this year: ${rows.filter(r => Math.abs(r.change_pct) < 1).map(r => r.factor.toLowerCase()).join(", ")}.</p>
     <ul class="moved-why">${rows.filter(r => Math.abs(r.change_pct) >= 1).map(r => `<li><b>${r.factor}:</b> ${MOVED_WHY[r.factor] || ""}</li>`).join("")}</ul>
     <p class="note">How accurate the model is (typical error on the last 6 months): brand-new cars ${A.new_cars ?? "–"}%, used cars ${A.used_cars ?? "–"}%,
       models new to the market in the last 2 years ${A.new_models_lt_2y ?? "–"}%, older models ${A.older_models ?? "–"}%.
