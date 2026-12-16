@@ -162,7 +162,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const P=id=>PRODS.find(p=>p.id===id),M=id=>MAKERS[id],SI=id=>SITES.find(s=>s.id===id);
 const initials=n=>n.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
 const me=()=>S.users.find(u=>u.email===S.me);
-function badge(k){if(!S.badges.includes(k)){S.badges.push(k);save();setTimeout(()=>toast("Badge unlocked: "+BADGES.find(b=>b[0]===k)[1]),500)}}
+function badge(k){if(!S.badges.includes(k)){S.badges.push(k);save();setTimeout(()=>toast("New badge: "+BADGES.find(b=>b[0]===k)[1]),500)}}
 
 /* ---------- router ---------- */
 let stack=[],timers=[];
@@ -199,20 +199,20 @@ function bravoFx(btn){const r=btn.getBoundingClientRect(),pr=$("phone").getBound
 
 /* ---------- views ---------- */
 const V={};
-V.splash=()=>({style:"display:grid;place-items:center;padding:0",html:`<div class="col" style="align-items:center;gap:16px;animation:fd .6s ease both">${logo(96)}<div style="font-size:48px;font-weight:600;letter-spacing:-.03em">guzo</div><div class="mute" style="font-family:'Noto Sans Ethiopic',sans-serif">ጉዞ · your journey</div></div>`,after:()=>timers.push(setTimeout(()=>go(S.me?"home":"onboard",0,{root:true,dir:"fade"}),1300))});
+V.splash=()=>({style:"display:grid;place-items:center;padding:0",html:`<div class="col" style="align-items:center;gap:16px;animation:fd .6s ease both">${logo(96)}<div style="font-size:48px;font-weight:600;letter-spacing:-.03em">guzo</div><div class="mute" style="font-family:'Noto Sans Ethiopic',sans-serif">ጉዞ · crafts with the maker's story</div></div>`,after:()=>timers.push(setTimeout(()=>go(S.me?"home":"onboard",0,{root:true,dir:"fade"}),1300))});
 
-const OB=[["Walk the heritage","Maps that work at the site, even offline, with routes through every church and castle.","#D6E2EE"],["Meet the makers","Watch artisans tell their stories where they work, and share them with friends.","#E9DCC6"],["Carry it home","Buy from the maker at the site or from anywhere. One parcel, shipped to your door.","#EAF2C2"]];
+const OB=[["Offline site maps","Routes through Lalibela's churches and Gondar's castles that work without signal.","#D6E2EE"],["The maker's story","Each piece links to a short film of the person who made it, recorded where they work.","#E9DCC6"],["Shipped home","Buy at the stall or from abroad. Everything you order travels in one parcel.","#EAF2C2"]];
 V.onboard=i=>({style:"display:flex;flex-direction:column;padding-bottom:28px",html:`<div class="row sb"><span>${logo(36)}</span><button class="sm" data-act="skip" style="font-weight:600;padding:10px">Skip</button></div>
  <div class="fade" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px">
   <div style="height:300px;border-radius:32px;background:${OB[i][2]};display:grid;place-items:center">${[siteArt(SITES[2],220),`<div style="width:200px;height:200px;border-radius:50%;background:conic-gradient(#D8E86A,#7FA6D6,#D8E86A);display:grid;place-items:center">${av("Almaz W","#8A5A33",170)}</div>`,`<div style="width:220px;height:170px;border-radius:24px;background:${PRODS[0].bg};box-shadow:0 20px 40px rgba(0,0,0,.15)"></div>`][i]}</div>
   <h1 style="font-size:32px">${OB[i][0]}</h1><p class="mute" style="margin:0;font-size:16px">${OB[i][1]}</p></div>
  <div class="col"><div class="dots">${OB.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div><button class="btn" data-act="obnext">${i<2?"Next":"Get started"}</button></div>`});
 
-V.welcome=()=>({style:"display:flex;flex-direction:column;padding-bottom:28px",html:`<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px" class="stag"><div class="ph" style="height:300px;margin:0 -4px;background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(0,0,0,.35)),url(img/hero.webp) center/cover,#5B3A20"></div>${logo(64)}<h1 style="font-size:34px">Ethiopia, one journey at a time</h1><p class="mute" style="margin:0;font-size:16px">Create an account to save your trips, follow makers, and track orders and bookings.</p></div>
+V.welcome=()=>({style:"display:flex;flex-direction:column;padding-bottom:28px",html:`<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px" class="stag"><div class="ph" style="height:300px;margin:0 -4px;background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(0,0,0,.35)),url(img/hero.webp) center/cover,#5B3A20"></div>${logo(64)}<h1 style="font-size:34px">Buy Ethiopian crafts from the people who make them</h1><p class="mute" style="margin:0;font-size:16px">Create an account to save your trips, follow makers, and track orders and bookings.</p></div>
  <div class="col"><button class="btn" data-act="to" data-to="signup">Create account</button><button class="btn ghost" data-act="to" data-to="signin">I already have an account</button><p class="xs mute" style="text-align:center;margin:0">Demo app: your account stays in this browser only.</p></div>`});
 
 const fld=(id,label,type="text",ph="",auto="",extra="")=>`<div class="f" id="f-${id}"><label for="${id}">${label}</label>${type==="password"?`<div class="pw"><input class="inp" id="${id}" type="password" placeholder="${ph}" autocomplete="${auto}" ${extra}><button type="button" data-act="showpw" data-for="${id}">Show</button></div>`:`<input class="inp" id="${id}" type="${type}" placeholder="${ph}" autocomplete="${auto}" ${extra}>`}<span class="msg" id="m-${id}"></span></div>`;
-V.signup=()=>({html:`<div class="col stag">${backBtn}<h1>Create your account</h1><p class="mute sm" style="margin:-6px 0 0">Takes under a minute.</p>
+V.signup=()=>({html:`<div class="col stag">${backBtn}<h1>Create your account</h1><p class="mute sm" style="margin:-6px 0 0">Email and a password.</p>
  <form class="col" id="fsu" novalidate>
  ${fld("su-name","Full name","text","Selam Lemma","name")}${fld("su-email","Email","email","you@example.com","email","inputmode=email")}
  ${fld("su-pass","Password","password","At least 8 characters","new-password")}<div class="meter" aria-hidden="true"><i id="pwm"></i></div><span class="xs mute" id="pwt">Use 8+ characters with a number.</span>
@@ -349,7 +349,7 @@ const totals=()=>{const it=S.cart.map(c=>({...P(c.id),q:c.q})),sub=it.reduce((t,
 V.cart=()=>{const T=totals();return{html:`<div class="col stag"><div class="row">${backBtn}<h2>Cart</h2></div>
  ${T.it.length?`<div class="cd pad list">${T.it.map(x=>`<div class="row"><span class="sq" style="background:${x.bg}"></span><span style="flex:1" class="sm"><b style="font-weight:600">${x.n}</b><br><span class="mute">by ${M(x.maker).n}</span></span><div class="qty" style="padding:2px"><button data-act="cq" data-id="${x.id}" data-d="-1" aria-label="One less" style="width:32px;height:32px">−</button><b>${x.q}</b><button data-act="cq" data-id="${x.id}" data-d="1" aria-label="One more" style="width:32px;height:32px">+</button></div></div>`).join("")}</div>
  <div class="cd pad col" style="gap:6px"><div class="row sb sm"><span class="mute">Items</span><span>$${T.sub}</span></div><div class="row sb sm"><span class="mute">Shipping to ${T.c[1]} (${T.kg.toFixed(1)} kg)</span><span>$${T.ship}</span></div><div class="row sb" style="font-weight:600;font-size:17px;border-top:1px solid #EEF0F3;padding-top:8px"><span>Total</span><span>$${T.total}</span></div></div>
- <button class="btn" data-act="to" data-to="checkout">Checkout</button>`:`<div class="cd pad" style="text-align:center;padding:40px 20px"><p style="font-size:40px;margin:0">🧺</p><h3>Your cart is empty</h3><p class="sm mute">Find something made by hand.</p><button class="btn" data-act="tab" data-to="shop">Browse crafts</button></div>`}</div>`}};
+ <button class="btn" data-act="to" data-to="checkout">Checkout</button>`:`<div class="cd pad" style="text-align:center;padding:40px 20px"><p style="font-size:40px;margin:0">🧺</p><h3>Your cart is empty</h3><p class="sm mute">Browse pieces from makers in Lalibela, Gondar, Debark and Harar.</p><button class="btn" data-act="tab" data-to="shop">Browse crafts</button></div>`}</div>`}};
 
 V.checkout=()=>{const T=totals(),u=me()||{};return{html:`<div class="col stag"><div class="row">${backBtn}<h2>Checkout</h2></div>
  <form class="col" id="fco" novalidate>
