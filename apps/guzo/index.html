@@ -18,6 +18,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ph{border-radius:24px;box-shadow:0 18px 36px -20px rgba(18,20,24,.5);animation:fd .5s ease both}
 </style>
 </head>
 <body>
@@ -112,7 +113,7 @@ textarea.inp{padding:14px 16px;min-height:96px;resize:vertical}
   <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
   <div class="toast" id="toast" role="status"></div>
 </div>
-<p style="position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#5B6270;margin:0;pointer-events:none" id="foot">Prototype: sample people, products, guides and prices. Accounts and orders stay in this browser; no payment is taken.</p>
+<p style="position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#5B6270;margin:0;pointer-events:none" id="foot">Prototype: sample people, products, guides and prices. Accounts and orders stay in this browser; no payment is taken. Photos from Unsplash.</p>
 
 <script>
 {
@@ -131,11 +132,11 @@ const MAKERS={
  amina:{n:"Weyzero Amina",role:"Basket weaver",site:"jugol",col:"#C4423A",story:["Harari homes hang these baskets on the wall.","The colours tell which family made them."],prod:"p3"}
 };
 const PRODS=[
- {id:"p1",n:"Netela shawl",cat:"Textiles",maker:"almaz",usd:38,kg:.4,bg:"repeating-linear-gradient(0deg,#E9DFC8 0 14px,#0A6B45 14px 18px)",d:"Handspun cotton with a woven green border. About 1.8 m long."},
- {id:"p2",n:"Carved hand cross",cat:"Wood",maker:"tesfaye",usd:24,kg:.3,bg:"linear-gradient(135deg,#8A5A33,#5B3A20)",d:"Olive wood, carved in a Lalibela church pattern. 20 cm."},
- {id:"p3",n:"Harari basket",cat:"Baskets",maker:"amina",usd:55,kg:1.1,bg:"radial-gradient(circle,#E0A526 0 18%,#C4423A 18% 34%,#E9DFC8 34% 46%,#C4423A 46% 60%,#F3E9D2 60%)",d:"Wall basket in grass and dyed fibre. 45 cm across."},
+ {id:"p1",n:"Netela shawl",cat:"Textiles",maker:"almaz",usd:38,kg:.4,bg:"url(img/p1.webp) center/cover,#D9CFBE",d:"Handspun cotton with a woven green border. About 1.8 m long."},
+ {id:"p2",n:"Carved hand cross",cat:"Wood",maker:"tesfaye",usd:24,kg:.3,bg:"url(img/p2.webp) center/cover,#D9CFBE",d:"Olive wood, carved in a Lalibela church pattern. 20 cm."},
+ {id:"p3",n:"Harari basket",cat:"Baskets",maker:"amina",usd:55,kg:1.1,bg:"url(img/p3.webp) center/cover,#D9CFBE",d:"Wall basket in grass and dyed fibre. 45 cm across."},
  {id:"p4",n:"Painted icon",cat:"Painting",maker:"haile",usd:72,kg:.5,bg:"linear-gradient(135deg,#2B4C7E,#E0A526)",d:"Natural pigments on goatskin, Gondarine style. 30 × 40 cm."},
- {id:"p6",n:"Highland wool blanket",cat:"Textiles",maker:"debark",usd:64,kg:1.8,bg:"repeating-linear-gradient(90deg,#6D6457 0 20px,#EFE6D4 20px 26px)",d:"Thick sheep's wool, woven on a floor loom in Debark."}
+ {id:"p6",n:"Highland wool blanket",cat:"Textiles",maker:"debark",usd:64,kg:1.8,bg:"url(img/p6.webp) center/cover,#D9CFBE",d:"Thick sheep's wool, woven on a floor loom in Debark."}
 ];
 const AGENCIES=[
  {id:"lasta",n:"Lasta Heritage Guides",rate:4.8,rev:312,lang:"English, French, Amharic",sites:["giyorgis"],pk:[["Lalibela in a day",1,45],["Churches and Asheten Maryam",2,120]]},
@@ -192,7 +193,7 @@ $("sbg").addEventListener("click",closeSheet);
 const backBtn=`<button class="ib" data-act="back" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#121418" stroke-width="2" stroke-linecap="round"><path d="M10 3L5 8l5 5"/></svg></button>`;
 const logo=s=>`<svg width="${s}" height="${s}" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="16" fill="#121418"/><path d="M11 36 L21 22 L27 30 L33 21 L42 36 Z" fill="#D8E86A"/><circle cx="37" cy="14" r="4" fill="#9CC0EA"/></svg>`;
 const av=(n,c,s=44)=>`<span class="av" style="width:${s}px;height:${s}px;background:${c};font-size:${s/3}px">${esc(initials(n))}</span>`;
-const siteArt=(s,h=200)=>`<svg viewBox="0 0 350 200" role="img" aria-label="Illustration of ${esc(s.n)}" style="width:100%;height:${h}px;border-radius:24px;display:block;background:linear-gradient(160deg,${s.c1},${s.c2})">${s.id==="giyorgis"?'<rect x="95" y="20" width="160" height="160" rx="16" fill="rgba(0,0,0,.12)"/><path d="M155 40h40v45h45v40h-45v45h-40v-45h-45V85h45z" fill="rgba(70,45,20,.55)"/>':s.id==="simien"?'<path d="M0 200 L70 90 L120 140 L190 50 L260 130 L300 100 L350 160 V200Z" fill="rgba(30,50,80,.45)"/><path d="M0 200 L90 140 L160 170 L240 120 L350 190 V200Z" fill="rgba(30,50,80,.65)"/>':s.id==="fasil"?'<rect x="110" y="70" width="130" height="100" fill="rgba(60,70,30,.5)"/><rect x="95" y="50" width="34" height="120" rx="17" fill="rgba(60,70,30,.65)"/><rect x="221" y="50" width="34" height="120" rx="17" fill="rgba(60,70,30,.65)"/>':'<g fill="rgba(120,40,20,.45)"><rect x="40" y="80" width="60" height="90"/><rect x="110" y="60" width="70" height="110"/><rect x="190" y="90" width="50" height="80"/><rect x="250" y="70" width="60" height="100"/></g>'}</svg>`;
+const PH={giyorgis:1,fasil:1,simien:1};const siteArt=(s,h=200)=>PH[s.id]?`<div role="img" aria-label="Photo of ${esc(s.n)}" class="ph" style="height:${h}px;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.28)),url(img/${s.id}.webp) center/cover,linear-gradient(160deg,${s.c1},${s.c2})"></div>`:`<svg viewBox="0 0 350 200" role="img" aria-label="Illustration of ${esc(s.n)}" style="width:100%;height:${h}px;border-radius:24px;display:block;background:linear-gradient(160deg,${s.c1},${s.c2})">${s.id==="giyorgis"?'<rect x="95" y="20" width="160" height="160" rx="16" fill="rgba(0,0,0,.12)"/><path d="M155 40h40v45h45v40h-45v45h-40v-45h-45V85h45z" fill="rgba(70,45,20,.55)"/>':s.id==="simien"?'<path d="M0 200 L70 90 L120 140 L190 50 L260 130 L300 100 L350 160 V200Z" fill="rgba(30,50,80,.45)"/><path d="M0 200 L90 140 L160 170 L240 120 L350 190 V200Z" fill="rgba(30,50,80,.65)"/>':s.id==="fasil"?'<rect x="110" y="70" width="130" height="100" fill="rgba(60,70,30,.5)"/><rect x="95" y="50" width="34" height="120" rx="17" fill="rgba(60,70,30,.65)"/><rect x="221" y="50" width="34" height="120" rx="17" fill="rgba(60,70,30,.65)"/>':'<g fill="rgba(120,40,20,.45)"><rect x="40" y="80" width="60" height="90"/><rect x="110" y="60" width="70" height="110"/><rect x="190" y="90" width="50" height="80"/><rect x="250" y="70" width="60" height="100"/></g>'}</svg>`;
 const cartCount=()=>S.cart.reduce((t,c)=>t+c.q,0);
 function bravoFx(btn){const r=btn.getBoundingClientRect(),pr=$("phone").getBoundingClientRect();for(let i=0;i<7;i++){const s=document.createElement("span");s.className="burst";s.textContent=["✦","✧","•"][i%3];s.style.left=(r.left-pr.left+r.width/2)+"px";s.style.top=(r.top-pr.top+r.height/2)+"px";s.style.color=i%2?"#3F6AA6":"#9BB02A";s.style.setProperty("--dx",(Math.cos(i)*40)+"px");s.style.setProperty("--dy",(-20-Math.abs(Math.sin(i*2))*40)+"px");$("phone").append(s);setTimeout(()=>s.remove(),800)}}
 
@@ -207,7 +208,7 @@ V.onboard=i=>({style:"display:flex;flex-direction:column;padding-bottom:28px",ht
   <h1 style="font-size:32px">${OB[i][0]}</h1><p class="mute" style="margin:0;font-size:16px">${OB[i][1]}</p></div>
  <div class="col"><div class="dots">${OB.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div><button class="btn" data-act="obnext">${i<2?"Next":"Get started"}</button></div>`});
 
-V.welcome=()=>({style:"display:flex;flex-direction:column;padding-bottom:28px",html:`<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px" class="stag">${logo(64)}<h1 style="font-size:34px">Ethiopia, one journey at a time</h1><p class="mute" style="margin:0;font-size:16px">Create an account to save your trips, follow makers, and track orders and bookings.</p></div>
+V.welcome=()=>({style:"display:flex;flex-direction:column;padding-bottom:28px",html:`<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px" class="stag"><div class="ph" style="height:300px;margin:0 -4px;background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(0,0,0,.35)),url(img/hero.webp) center/cover,#5B3A20"></div>${logo(64)}<h1 style="font-size:34px">Ethiopia, one journey at a time</h1><p class="mute" style="margin:0;font-size:16px">Create an account to save your trips, follow makers, and track orders and bookings.</p></div>
  <div class="col"><button class="btn" data-act="to" data-to="signup">Create account</button><button class="btn ghost" data-act="to" data-to="signin">I already have an account</button><p class="xs mute" style="text-align:center;margin:0">Demo app: your account stays in this browser only.</p></div>`});
 
 const fld=(id,label,type="text",ph="",auto="",extra="")=>`<div class="f" id="f-${id}"><label for="${id}">${label}</label>${type==="password"?`<div class="pw"><input class="inp" id="${id}" type="password" placeholder="${ph}" autocomplete="${auto}" ${extra}><button type="button" data-act="showpw" data-for="${id}">Show</button></div>`:`<input class="inp" id="${id}" type="${type}" placeholder="${ph}" autocomplete="${auto}" ${extra}>`}<span class="msg" id="m-${id}"></span></div>`;
@@ -289,7 +290,8 @@ V.site=id=>{const s=SI(id);const ag=AGENCIES.filter(a=>a.sites.includes(id));ret
  ${s.trek?`<button class="btn" data-act="startTrek" data-id="${s.trek}">Start ${TREKS[s.trek].n.split(" · ")[0].toLowerCase()}</button>`:""}
  <a class="btn ghost" href="https://www.openstreetmap.org/search?query=${encodeURIComponent(s.n+" "+s.town)}" target="_blank" rel="noopener" style="text-decoration:none">Open map in OpenStreetMap</a></div>`}};
 
-V.story=k=>{const m=M(k),p=P(m.prod);let idx=0;return{style:"padding:0",html:"",over:`<div class="story" id="story">
+const SB=k=>({almaz:"url(img/s-almaz.webp)",amina:"url(img/s-amina.webp)"})[k]||(PH[M(k).site]?`url(img/${M(k).site}.webp)`:"none");
+V.story=k=>{const m=M(k),p=P(m.prod);let idx=0;return{style:"padding:0",html:"",over:`<div class="story" id="story" style="background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.1) 30%,rgba(0,0,0,.15) 60%,rgba(0,0,0,.8)),${SB(k)} center/cover,#2A2420">
  <div class="segs">${m.story.map(()=>`<span><i></i></span>`).join("")}</div>
  <div class="row" style="margin-top:14px">${av(m.n,"rgba(255,255,255,.25)",40)}<span style="flex:1;font-size:14px;font-weight:600">${m.n}<br><span class="xs" style="font-weight:400">${m.role} · ${SI(m.site).town}</span></span><button class="pill" data-act="follow" data-id="${k}" style="background:transparent;color:#fff;border-color:#fff">${S.follows.includes(k)?"Following":"Follow"}</button><button aria-label="Close story" data-act="back" style="color:#fff;font-size:26px;padding:4px 8px">×</button></div>
  <button class="tapz" data-act="sprev" aria-label="Previous clip" style="left:0"></button><button class="tapz" data-act="snext" aria-label="Next clip" style="right:0"></button>
