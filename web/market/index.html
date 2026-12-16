@@ -591,6 +591,17 @@ footer { color: #78716C; border-top: 1px solid var(--line); padding-top: 18px; }
   .tabbar a[aria-current="page"] { background: var(--orange); color: #fff; }
   .hero { padding: 22px 16px; }
 }
+.tasks { margin: 0 0 18px; } .tasks h2 { font-size: 18px; margin: 0 0 10px; }
+.task-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.task { display: grid; gap: 4px; padding: 16px; border-radius: 16px; background: var(--surface-1); border: 1px solid var(--line); color: var(--text-primary); transition: border-color .2s, transform .2s; }
+.task:hover { text-decoration: none; border-color: var(--orange); transform: translateY(-2px); }
+.task-i { font-size: 22px; } .task-t { font-weight: 600; font-size: 15px; } .task-s { color: var(--text-secondary); font-size: 13px; }
+.next { margin: 26px 0 8px; padding: 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface-1); }
+.next h2 { font-size: 16px; margin: 0 0 10px; } .next-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.next-row a { padding: 10px 16px; border-radius: 999px; background: var(--orange); color: #fff; font-weight: 600; font-size: 14px; }
+.next-row a + a { background: var(--control); color: var(--text-primary); }
+.next-row a:hover { text-decoration: none; filter: brightness(1.1); }
+@media (max-width: 760px) { .task-grid { grid-template-columns: 1fr 1fr; } .task { padding: 14px; } .next-row a { flex: 1 1 auto; text-align: center; } }
 </style>
 </head>
 <body>
@@ -627,6 +638,7 @@ footer { color: #78716C; border-top: 1px solid var(--line); padding-top: 18px; }
     <div class="quick" id="m-quick"></div>
     <div class="stat-row" id="m-stats"></div>
   </div>
+  <nav class="tasks" aria-label="What do you want to do?"><h2>What do you want to do?</h2><div class="task-grid"><a class="task" href="#prices"><span class="task-i">🔎</span><span class="task-t">Find a car</span><span class="task-s">Prices for 150+ models</span></a><a class="task" href="#calc"><span class="task-i">🧮</span><span class="task-t">Is this price fair?</span><span class="task-s">Check a price you were offered</span></a><a class="task" href="#compare"><span class="task-i">⚖️</span><span class="task-t">Compare cars</span><span class="task-s">Two or three side by side</span></a><a class="task" href="#outlook"><span class="task-i">📅</span><span class="task-t">Buy now or wait?</span><span class="task-s">Where prices go next</span></a></div></nav>
   <div class="today" id="h-today"></div>
   <div class="section-title"><h2 id="h-res-title">Cars in your budget</h2><a href="#prices" id="h-res-all">Browse all →</a></div>
   <p class="sub" id="h-res-sub" style="margin:-6px 0 12px"></p>
@@ -868,6 +880,7 @@ function route() {
   if (id === "brand") brandPage(arg);
   if (id === "types") setType(arg || curType);
   if (id === "calc" && arg && INFO[arg] && [...$("#c-model").options].some(o => o.value === arg)) { $("#c-model").value = arg; calcDefaults(); runCalc(); }
+  try { addNext(id); } catch (e) { /* NEXT not ready yet */ }
   window.scrollTo(0, 0);
   requestAnimationFrame(() => reveal(pg));
 }
@@ -1857,9 +1870,104 @@ const AMP = [
   [/^(City car|Sedan|SUV|Pickup|Van & minibus|Other) · (Fuel|Electric|Hybrid)$/, (m, a, b) => `${AM[a] || a} · ${AM[b]}`],
   [/^Bargain < (.+)$/, "ርካሽ < $1"], [/^Fair (.+)$/, "ተገቢ $1"], [/^High > (.+)$/, "ውድ > $1"], [/^Most ask (.+)\.$/, "ብዙዎቹ $1 ይጠይቃሉ።"],
 ];
-let LANG = store.getItem("lang") || "en";
-function amText(t) { const k = t.trim(); if (!k) return null; if (AM[k]) return t.replace(k, AM[k]);
-  for (const [re, to] of AMP) if (re.test(k)) return t.replace(k, k.replace(re, to)); return null; }
+
+const AMC2 = { Japanese: "ጃፓን", Chinese: "ቻይና", Korean: "ኮሪያ", "South Korean": "ደቡብ ኮሪያ", German: "ጀርመን", French: "ፈረንሳይ", American: "አሜሪካ", British: "እንግሊዝ", Swedish: "ስዊድን", Indian: "ህንድ" };
+const PTA = { Fuel: "ነዳጅ", Hybrid: "ሃይብሪድ", "Plug-in hybrid": "ፕለግ-ኢን ሃይብሪድ", Electric: "ኤሌክትሪክ" };
+const AMP2 = [
+  [/^([\d,]+) listings since (\d{4}) · typical age (\d+) yrs · loses (-?[\d.]+)%\/yr$/, "ከ$2 ጀምሮ $1 ማስታወቂያዎች · የተለመደ ዕድሜ $3 ዓመት · በዓመት $4% ያጣል"],
+  [/^([\d,]+) listings since (\d{4}) · typical age (\d+) yrs$/, "ከ$2 ጀምሮ $1 ማስታወቂያዎች · የተለመደ ዕድሜ $3 ዓመት"],
+  [/^([\d,]+) listings since (\d{4})$/, "ከ$2 ጀምሮ $1 ማስታወቂያዎች"],
+  [/^([\d,]+) recent posts · (\d+) models$/, "$1 የቅርብ ማስታወቂያዎች · $2 ሞዴሎች"],
+  [/^([\d,]+) listings · (.+)$/, "$1 ማስታወቂያዎች · $2"], [/^([\d,]+) models$/, "$1 ሞዴሎች"],
+  [/^(\d{4}Q\d) (Fuel|Hybrid|Plug-in hybrid|Electric): (\d+) listings \((\d+%)\)$/, (m, q, t, n, p) => `${q} ${PTA[t]}፦ ${n} ማስታወቂያዎች (${p})`],
+  [/^Loses about (.+) per year of age \(market typical: (.+)\)\.$/, "በዓመት ዕድሜ ወደ $1 ያጣል (የገበያው የተለመደ፦ $2)።"],
+  [/^Typical asking price (.+), (\d+) posts this year\.$/, "የተለመደ የመጠየቂያ ዋጋ $1፣ በዚህ ዓመት $2 ማስታወቂያዎች።"],
+  [/^Typical asking price (.+)\. No fuel cost; check battery health\.$/, "የተለመደ የመጠየቂያ ዋጋ $1። የነዳጅ ወጪ የለም፤ የባትሪውን ጤንነት ያረጋግጡ።"],
+  [/^(.+) up in birr from (\d+) to (\d+): buy sooner rather than later\.$/, "ከ$2 እስከ $3 በብር $1 ጨምሯል፦ ቶሎ መግዛት ይሻላል።"],
+  [/^(.+) posts this year: easiest to compare and negotiate\.$/, "በዚህ ዓመት $1 ማስታወቂያዎች፦ ለማወዳደርና ለመደራደር ቀላሉ።"],
+  [/^(.+) posts this year$/, "በዚህ ዓመት $1 ማስታወቂያዎች"],
+  [/^Real asking prices from Ethiopian online car listings, (.+), cleaned and compared\. The same kind of car asks (.+) more birr than in (\d+), but only (.+) more dollars at the official rate and (.+) at the parallel rate: most of the rise is the birr losing value\.$/, "ከኢትዮጵያ የመስመር ላይ የመኪና ማስታወቂያዎች የተሰበሰቡ፣ የተጣሩና የተነጻጸሩ እውነተኛ የመጠየቂያ ዋጋዎች፣ $1። አንድ ዓይነት መኪና ከ$3 ጋር ሲነጻጸር $2 ብር ይጠይቃል፤ በዶላር ግን በይፋዊ ተመን $4፣ በትይዩ ተመን $5 ብቻ ነው፦ አብዛኛው ጭማሪ ብር ዋጋ በማጣቱ ነው።"],
+  [/^birr prices since (\d+)$/, "ከ$1 ጀምሮ የብር ዋጋዎች"],
+  [/^(\d+) models, most listed first\. Price = typical asking price in the last 12 months; arrow = change over the last year in birr\.$/, "$1 ሞዴሎች፣ በብዛት የቀረቡት መጀመሪያ። ዋጋ = ባለፉት 12 ወራት የተለመደ የመጠየቂያ ዋጋ፤ ቀስት = ባለፈው ዓመት በብር የታየ ለውጥ።"],
+  [/^A typical car asks (.+) more birr than in (\d+), but about the same in dollars\. Rising birr prices mostly mean a weaker birr, not cars getting dearer\.$/, "የተለመደ መኪና ከ$2 ጋር ሲነጻጸር $1 ብር ይጠይቃል፤ በዶላር ግን ተመሳሳይ ነው። የብር ዋጋ መጨመር በአብዛኛው ብር መዳከሙን እንጂ መኪኖች መወደዳቸውን አያሳይም።"],
+  [/^Over the last year the same car rose (.+) in birr\. If you have the money, buying sooner has usually been cheaper\.$/, "ባለፈው ዓመት አንድ ዓይነት መኪና በብር $1 ጨምሯል። ገንዘቡ ካለዎት ቶሎ መግዛት ብዙውን ጊዜ ርካሽ ሆኖ ቆይቷል።"],
+  [/^(.+) lose the least value with age: only (.+) per year \(typical: (.+)\)\.$/, "$1 በዕድሜ በጣም ትንሽ ዋጋ ያጣሉ፦ በዓመት $2 ብቻ (የተለመደው፦ $3)።"],
+  [/^Electric and plug-in cars are (.+) of posts now vs (.+) a year earlier\. New fuel cars can't be imported \(2024 ban\), so used fuel cars hold value\.$/, "ኤሌክትሪክና ፕለግ-ኢን መኪኖች አሁን ከማስታወቂያዎቹ $1 ናቸው፤ ከአንድ ዓመት በፊት $2 ነበሩ። አዲስ የነዳጅ መኪኖች ወደ አገር መግባት አይችሉም (የ2024 እገዳ)፤ ስለዚህ ያገለገሉ የነዳጅ መኪኖች ዋጋቸውን ይይዛሉ።"],
+  [/^From (.+) cleaned sale posts\. Real deals usually close a little lower, so use them as a ceiling when you negotiate\.$/, "ከ$1 የተጣሩ የሽያጭ ማስታወቂያዎች። እውነተኛ ሽያጮች ብዙውን ጊዜ ትንሽ ዝቅ ብለው ይዘጋሉ፤ ስለዚህ ሲደራደሩ እንደ ከፍተኛ ወሰን ይጠቀሙባቸው።"],
+  [/^median car post, (.+)$/, "መካከለኛ የመኪና ማስታወቂያ፣ $1"],
+  [/^loses about (.+) per year of age$/, "በዓመት ወደ $1 ያጣል"],
+  [/^Cars split by age \(a post saying "brand new" or "0 km" counts as new\)\. Chart: typical asking price each year, (.+), in (.+?)\.$/, "መኪኖች በዕድሜ ተከፍለዋል (\"brand new\" ወይም \"0 km\" የሚል ማስታወቂያ እንደ አዲስ ይቆጠራል)። ገበታ፦ በየዓመቱ የተለመደ የመጠየቂያ ዋጋ፣ $1።"],
+  [/^median, last 12 months · (.+) of posts$/, "መካከለኛ፣ ያለፉት 12 ወራት · ከማስታወቂያዎቹ $1"],
+  [/^(\d+%) electric, (\d+%) hybrid or plug-in$/, "$1 ኤሌክትሪክ፣ $2 ሃይብሪድ ወይም ፕለግ-ኢን"],
+  [/^By the maker's home country, all (.+) listings with a known model\..*$/, "በአምራቹ አገር፣ ሞዴላቸው የታወቀ ሁሉም የ$1 ማስታወቂያዎች። ገበታ፦ የተመሳሳይ መኪኖች ዋጋ በየዓመቱ፤ 100 = የእያንዳንዱ ሞዴል የሁሉም ዓመታት የተለመደ ዋጋ፣ ስለዚህ የተለያዩ መኪኖችን የሚሸጡ አገሮች በፍትሃዊነት ይነጻጸራሉ።"],
+  [/^Photo: (.+),$/, "ፎቶ፦ $1፣"],
+  [/^(.+) is a (.+) maker \((.+)\)$/, (m, b, a, c) => `${b} የ${AMC2[a] || AM[c] || c} አምራች ነው`],
+  [/^([\d,]+) listings in the last 12 months across (\d+) model years\. Prices in birr\.$/, "ባለፉት 12 ወራት በ$2 የሞዴል ዓመታት $1 ማስታወቂያዎች። ዋጋዎች በብር።"],
+  [/^typical asking price for a (\d+) (.+), from (.+) posts in (\d+)\.$/, "ለ$1 $2 የተለመደ የመጠየቂያ ዋጋ፣ በ$4 ከቀረቡ $3 ማስታወቂያዎች።"],
+  [/^Fair price for a (\d+)$/, "ለ$1 ሞዴል ትክክለኛ ዋጋ"], [/^([\d,]+) posts in (\d{4})$/, "በ$2 $1 ማስታወቂያዎች"],
+  [/^Prices (rose|fell) (.+) in birr from (\d+) to (\d+) \((.+) in parallel-rate dollars(.*)\)\.(.*)$/, (m, d, p, a, b, u, why, tail) => `ከ${a} እስከ ${b} ዋጋዎች በብር ${p} ${d === "rose" ? "ጨምረዋል" : "ቀንሰዋል"} (በትይዩ ዶላር ${u}${why ? "፤ በዋናነት ብር በመዳከሙ" : ""})።${/unlikely/.test(tail) ? " መጠበቅ ዋጋውን ሊያቀንሰው አይችልም።" : /wait/i.test(tail) ? " መጠበቅ ሊጠቅም ይችላል።" : ""}`],
+  [/^Prices were about flat from (\d+) to (\d+)\.$/, "ከ$1 እስከ $2 ዋጋዎች ብዙም አልተቀየሩም።"],
+  [/^Loses value faster than most: about (.+) per year of age vs (.+) typical\. Good to buy used, weaker to resell\.$/, "ከብዙዎቹ በፍጥነት ዋጋ ያጣል፦ በዓመት ወደ $1፣ የተለመደው $2 ነው። ያገለገለ ለመግዛት ጥሩ፣ መልሶ ለመሸጥ ደካማ።"],
+  [/^Holds value well: loses about (.+) per year of age, better than the market's typical (.+)\.$/, "ዋጋውን በደንብ ይይዛል፦ በዓመት ወደ $1 ያጣል፣ ከገበያው የተለመደ $2 የተሻለ።"],
+  [/^Lots of choice: (.+) posts in the last 12 months, so compare a few before you pay\.$/, "ብዙ ምርጫ፦ ባለፉት 12 ወራት $1 ማስታወቂያዎች፤ ከመክፈልዎ በፊት ጥቂቶቹን ያወዳድሩ።"],
+  [/^Rare on the market \((.+) recent posts\): prices vary more, so check carefully\.$/, "በገበያ ላይ ብርቅ ነው ($1 የቅርብ ማስታወቂያዎች)፦ ዋጋዎች ይለያያሉ፤ በጥንቃቄ ያረጋግጡ።"],
+  [/^Most posted option level: (.+) \((.+) typical\)\.$/, (m, t, p) => `በብዛት የቀረበው የአማራጭ ደረጃ፦ ${AM[t] || t} (የተለመደ ${p})።`],
+  [/^No ratings yet\. If you own or drove an? (.+), be the first to help other buyers\.$/, "እስካሁን ደረጃ የለም። $1 ካለዎት ወይም ካሽከረከሩ፣ ሌሎች ገዢዎችን ለመርዳት የመጀመሪያው ይሁኑ።"],
+  [/^Median of all (.+) posts each year, in birr\. Hover for listings\.$/, "የሁሉም $1 ማስታወቂያዎች መካከለኛ ዋጋ በየዓመቱ፣ በብር። ለማስታወቂያዎቹ ያመልክቱ።"],
+  [/^(.+) posts that name a feature vs those that don't, same listing year and age\. Use it to judge if a "full option" price is fair\.$/, "ተጨማሪ ነገር የሚጠቅሱ የ$1 ማስታወቂያዎች ከማይጠቅሱት ጋር፣ በተመሳሳይ የቀረበበት ዓመትና ዕድሜ። የ\"full option\" ዋጋ ተገቢ መሆኑን ለመገምገም ይጠቀሙበት።"],
+  [/^How accurate the model is \(typical error on the last 6 months\): brand-new cars (.+), used cars (.+), models new to the market in the last 2 years (.+), older models (.+)\. Bank loans: .*$/, "ሞዴሉ ምን ያህል ትክክል ነው (ባለፉት 6 ወራት የተለመደ ስህተት)፦ አዲስ መኪኖች $1፣ ያገለገሉ $2፣ ባለፉት 2 ዓመታት ወደ ገበያ የገቡ ሞዴሎች $3፣ የቆዩ ሞዴሎች $4። የባንክ ብድር፦ ይፋ የሚሆነው የወለድ ለውጥ ብቻ ነው እንጂ ባንኮች ምን ያህል የመኪና ብድር እንደሰጡ አይደለም፤ ስለዚህ ውጤቱ የሚለካው በእነዚያ ቀናት ነው።"],
+  [/^Buy sooner if you can\. In the base case the same car costs about (.+) more birr in 12 months \(calm (.+), shock (.+)\)\.$/, "ከቻሉ ቶሎ ይግዙ። በመደበኛው ሁኔታ ተመሳሳይ መኪና በ12 ወራት ውስጥ ወደ $1 ተጨማሪ ብር ያወጣል (የተረጋጋ $2፣ ድንገተኛ $3)።"],
+  [/^The same car moved (.+) in birr over the last year, so there is little rush\.$/, "ተመሳሳይ መኪና ባለፈው ዓመት በብር $1 ተቀይሯል፤ ስለዚህ መቸኮል አያስፈልግም።"],
+  [/^Cash in birr loses about (.+) a year against the dollar in the base case\. A car bought with it holds dollar value better than the cash does\.$/, "በመደበኛው ሁኔታ በብር የተያዘ ጥሬ ገንዘብ በዓመት ከዶላር አንጻር ወደ $1 ያጣል። በዚያ ገንዘብ የተገዛ መኪና የዶላር ዋጋውን ከጥሬ ገንዘቡ በተሻለ ይይዛል።"],
+  [/^in 12 months \((.+) in birr, (.+) in dollars\)\. Range: Calm (.+) · Base (.+) · Shock (.+)\.$/, "ይደርሳል፣ በ12 ወራት (በብር $1፣ በዶላር $2)። ክልል፦ የተረጋጋ $3 · መደበኛ $4 · ድንገተኛ $5።"],
+  [/^same car, same age, in birr over 12 months; (.+) in dollars$/, "ተመሳሳይ መኪና፣ ተመሳሳይ ዕድሜ፣ በ12 ወራት በብር፤ በዶላር $1"],
+  [/^the birr weakens slower \((.+) a year\) and dollar prices stay flat$/, "ብር በዝግታ ይዳከማል (በዓመት $1)፣ የዶላር ዋጋዎች አይቀየሩም"],
+  [/^the birr weakens as in the last 12 months \((.+)\); dollar prices keep 30% of last year's (.+) move \((.+)\)$/, "ብር ባለፉት 12 ወራት እንደነበረው ይዳከማል ($1)፤ የዶላር ዋጋዎች የባለፈውን ዓመት $2 ለውጥ 30% ይቀጥላሉ ($3)"],
+  [/^a war or debt shock pushes the official rate to about (\d+) birr\/\$ \(as Addis Insight warned\), and buyers pull back (.+) in dollar terms$/, "ጦርነት ወይም የዕዳ ቀውስ ይፋዊ ተመኑን ወደ $1 ብር/$ ይገፋዋል (Addis Insight እንዳስጠነቀቀው)፣ ገዢዎችም በዶላር $2 ይቀንሳሉ"],
+  [/^Official rate (.+) → (.+) birr\/\$ in 12 months \((.+)\)\. Car asking prices follow the dollar: since (\d+) they rose (.+) in birr but only (.+) in parallel dollars\.$/, "ይፋዊ ተመን በ12 ወራት $1 → $2 ብር/$ ($3)። የመኪና ዋጋ ዶላርን ይከተላል፦ ከ$4 ጀምሮ በብር $5 ጨምሯል፣ በትይዩ ዶላር ግን $6 ብቻ።"],
+  [/^The black-market rate \((.+)\) is (.+) above official\. Sellers often price off it, so if the official rate catches up, birr prices rise further even with no real change\.$/, "የጥቁር ገበያ ተመኑ ($1) ከይፋዊው $2 ይበልጣል። ሻጮች ብዙውን ጊዜ በእሱ ይተምናሉ፤ ስለዚህ ይፋዊው ተመን ቢጠጋ፣ ምንም እውነተኛ ለውጥ ባይኖርም የብር ዋጋ ይበልጥ ይጨምራል።"],
+  [/^In parallel dollars, the same car is (.+) vs a year ago; in birr (.+)\.$/, "በትይዩ ዶላር ተመሳሳይ መኪና ከአንድ ዓመት በፊት ጋር ሲነጻጸር $1 ነው፤ በብር $2።"],
+  [/^No new petrol or diesel cars enter, so the fuel fleet only ages\. (.+) fuel posts vs (.+) electric in the last 12 months\..*$/, "አዲስ የቤንዚን ወይም የናፍጣ መኪና አይገባም፤ ስለዚህ ያሉት የነዳጅ መኪኖች ያረጃሉ እንጂ አይታደሱም። ባለፉት 12 ወራት $1 የነዳጅ እና $2 የኤሌክትሪክ ማስታወቂያዎች። ያገለገሉ የነዳጅ መኪኖች ከዕድሜያቸው በላይ ዋጋቸውን ይይዛሉ፤ አዳዲስ ስለሚገቡ ኤሌክትሪክ መኪኖች ደግሞ በፍጥነት ዋጋ ያጣሉ ብለው ይጠብቁ።"],
+  [/^Policy: (.+) \((\d{4}-\d\d-\d\d)\)$/, (m, t, d) => `ፖሊሲ፦ ${AM[t] || t} (${d})`],
+  [/^(.+) in birr · (.+) in dollars$/, "በብር $1 · በዶላር $2"],
+  [/^How: (.+) loses about$/, "እንዴት፦ $1 ወደ"],
+  [/^a year, averaged with the market's (.+); 30% of that is carried forward \(capped at ±10%\)\. Base case: birr (.+) weaker × real (.+) × one year of age =$/, "በዓመት ነው፣ ከገበያው $1 ጋር ተደምሮ አማካይ ተወስዷል፤ ከዚያ 30% ይቀጥላል (ከ±10% አይበልጥም)። መደበኛ ሁኔታ፦ ብር $2 መዳከም × እውነተኛ $3 × የአንድ ዓመት ዕድሜ ="],
+  [/^Last 12 months: official (.+) → (.+) birr\/\$ \((.+)\), parallel (.+) → (.+) \((.+)\)\. After the 2024 float it was far faster\.$/, "ያለፉት 12 ወራት፦ ይፋዊ $1 → $2 ብር/$ ($3)፣ ትይዩ $4 → $5 ($6)። ከ2024 ተንሳፋፊ ምንዛሪ በኋላ በጣም ፈጣን ነበር።"],
+  [/^Usual range (.+) – (.+) · (used|new), (\d+) years old$/, (m, a, b, c, y) => `የተለመደ ክልል ${a} – ${b} · ${c === "new" ? "አዲስ" : "ያገለገለ"}፣ ${y} ዓመት`],
+  [/^(A bit below|Well below|A bit above|Well above|Close to) the fair price \((.+)\)$/, (m, w, p) => `${{ "A bit below": "ከትክክለኛው ዋጋ ትንሽ በታች", "Well below": "ከትክክለኛው ዋጋ በጣም በታች", "A bit above": "ከትክክለኛው ዋጋ ትንሽ በላይ", "Well above": "ከትክክለኛው ዋጋ በጣም በላይ", "Close to": "ከትክክለኛው ዋጋ ጋር ተቀራራቢ" }[w]} (${p})`],
+  [/^Learned from (.+) posts\. Tested on posts from (.+) to (.+): typically (.+) off the asking price \(a simple average is (.+) off\)\. The range held (.+) of cars, so treat it as a guide\. Asking prices, not sale prices\.$/, "ከ$1 ማስታወቂያዎች የተማረ። ከ$2 እስከ $3 ባሉ ማስታወቂያዎች ተፈትኗል፦ በተለምዶ ከመጠየቂያ ዋጋው $4 ይርቃል (ቀላል አማካይ $5 ይርቃል)። ክልሉ $6 መኪኖችን ይዟል፤ ስለዚህ እንደ መመሪያ ይውሰዱት። የመጠየቂያ ዋጋዎች እንጂ የሽያጭ ዋጋዎች አይደሉም።"],
+  [/^(.+), (\d+) years old today, sold after (\d+) years? \((\d+) years old\)\. Estimated value when you sell:$/, "$1፣ ዛሬ $2 ዓመት፣ ከ$3 ዓመት በኋላ ሲሸጥ ($4 ዓመት)። ሲሸጡ የሚገመተው ዋጋ፦"],
+  [/^in birr: (.+) on the (.+) you pay$/, "በብር፦ ከሚከፍሉት $2 ላይ $1"], [/^(.+) in today's dollars$/, "በዛሬ ዶላር $1"],
+  [/^real value: (.+) \(from (.+) at the official rate, (.+)\)$/, "እውነተኛ ዋጋ፦ $1 (በይፋዊ ተመን ከ$2፣ $3)"],
+  [/^Why: in the last 12 months each extra year of age cut (.+) asking prices by about$/, "ለምን፦ ባለፉት 12 ወራት እያንዳንዱ ተጨማሪ ዓመት የ$1 የመጠየቂያ ዋጋን ወደ"],
+  [/^\(([\d,]+) listings\)\. If the birr weakens faster than that, the birr price can rise while the car still loses real value\.$/, "ቀንሷል ($1 ማስታወቂያዎች)። ብር ከዚያ በፍጥነት ከተዳከመ፣ መኪናው እውነተኛ ዋጋ እያጣ የብር ዋጋው ሊጨምር ይችላል።"],
+  [/^(.+) · (\d{4}-\d\d-\d\d)$/, "$1 · $2"],
+  [/^\+ (.+)$/, "+ $1"],
+  [/^(.+) · (\d+)% of car posts in the last 12 months$/, (m, c, p) => `${AM[c] || c} · ባለፉት 12 ወራት ከመኪና ማስታወቂያዎች ${p}%`],
+  [/^(better|worse) than the market's (.+) · #(\d+) of (\d+)$/, (m, w, p, r, n) => `ከገበያው ${p} ${w === "better" ? "የተሻለ" : "የከፋ"} · ከ${n} ${r}ኛ`],
+  [/^posts in 12 months · (\d+) models$/, "ማስታወቂያዎች በ12 ወራት · $1 ሞዴሎች"],
+  [/^Holds value well: its cars lose about (.+) a year of age, less than the market's (.+)\. Good for resale\.$/, "ዋጋውን በደንብ ይይዛል፦ መኪኖቹ በዓመት ወደ $1 ያጣሉ፣ ከገበያው $2 ያነሰ። ለመልሶ መሸጥ ጥሩ።"],
+  [/^Its cars lose about (.+) a year of age, more than the market's (.+)\. Better bought used than new\.$/, "መኪኖቹ በዓመት ወደ $1 ያጣሉ፣ ከገበያው $2 የበለጠ። ከአዲስ ይልቅ ያገለገለ መግዛት ይሻላል።"],
+  [/^Its cars lose about (.+) a year of age \(market typical (.+)\)\.$/, "መኪኖቹ በዓመት ወደ $1 ያጣሉ (የገበያው የተለመደ $2)።"],
+  [/^In parallel-rate dollars its typical price moved (.+) from (\d+) to (\d+)(: demand is rising|: demand is cooling)?\.$/, (m, p, a, b, d) => `በትይዩ ዶላር የተለመደ ዋጋው ከ${a} እስከ ${b} ${p} ተቀይሯል${d ? (/rising/.test(d) ? "፦ ፍላጎት እየጨመረ ነው" : "፦ ፍላጎት እየቀነሰ ነው") : ""}።`],
+  [/^One of the most common makes \((.+) of posts\): parts, mechanics and buyers are easy to find\.$/, "በጣም ከተለመዱት ብራንዶች አንዱ (ከማስታወቂያዎቹ $1)፦ መለዋወጫ፣ መካኒክና ገዢ በቀላሉ ይገኛል።"],
+  [/^A smaller make here \((.+) of posts\): check parts and service before you buy\.$/, "እዚህ ብዙም ያልተለመደ ብራንድ (ከማስታወቂያዎቹ $1)፦ ከመግዛትዎ በፊት መለዋወጫና አገልግሎት ያረጋግጡ።"],
+  [/^Mostly electric or plug-in \((.+) of posts\): ask for battery health and charger\.$/, "በአብዛኛው ኤሌክትሪክ ወይም ፕለግ-ኢን (ከማስታወቂያዎቹ $1)፦ የባትሪውን ጤንነትና ቻርጀሩን ይጠይቁ።"],
+  [/^Median of all (.+) posts, parallel rate\. Removes the birr's fall so you see real demand\.$/, "የሁሉም $1 ማስታወቂያዎች መካከለኛ ዋጋ፣ በትይዩ ተመን። የብርን መውደቅ ያስወግዳል፤ እውነተኛ ፍላጎትን ያያሉ።"],
+  [/^(\d+) models · (\d+) with prices here\. Tap a type to filter\.$/, "$1 ሞዴሎች · $2 ዋጋ ያላቸው። ለማጣራት ዓይነት ይንኩ።"],
+  [/^Pick (.+) to spend less now, (.+) if you plan to resell\.$/, "አሁን ትንሽ ለማውጣት $1ን፣ መልሶ ለመሸጥ ካሰቡ $2ን ይምረጡ።"],
+  [/^Similar to (.+) \(same body type, similar price\):$/, "ከ$1 ጋር ተመሳሳይ (ተመሳሳይ ዓይነት፣ ተቀራራቢ ዋጋ)፦"],
+  [/^· Data: ([\d,]+) cleaned asking prices from public online car listings in Ethiopia, (.+) to (.+)\. Asking prices are what sellers ask.*$/, "· መረጃ፦ በኢትዮጵያ ከሚገኙ የመስመር ላይ የመኪና ማስታወቂያዎች $1 የተጣሩ የመጠየቂያ ዋጋዎች፣ ከ$2 እስከ $3። የመጠየቂያ ዋጋ ሻጮች የሚጠይቁት እንጂ ገዢዎች የከፈሉት አይደለም። ይፋዊ USD፦ እስከ 2023 የዓለም ባንክ አማካይ፣ ከሐምሌ 2024 ተንሳፋፊ ምንዛሪ በኋላ ግምታዊ። ትይዩ USD፦ ግምታዊ፤ 2019–2024 ከጋዜጣ ዘገባዎች የተወሰዱ ክብ ቁጥሮች፣ 2025–2026 ከኢትዮጵያ ኢኮኖሚክስ ማኅበር መረጃና ከጋዜጦች። የሻጭ ስም፣ ስልክ ቁጥር ወይም ነጠላ ማስታወቂያ አይቀመጥም። የመኪና ፎቶዎች፦ Wikimedia Commons (በእያንዳንዱ ላይ ተጠቅሷል)። ሎጎዎች፦ Simple Icons (CC0)፤ የንግድ ምልክቶቹ የባለቤቶቻቸው ናቸው።"],
+];
+AMP.unshift(...AMP2);
+Object.assign(AM, {"What do you want to do?": "ምን ማድረግ ይፈልጋሉ?", "Find a car": "መኪና ይፈልጉ", "Prices for 150+ models": "ከ150 በላይ ሞዴሎች ዋጋ", "Is this price fair?": "ይህ ዋጋ ተገቢ ነው?", "Check a price you were offered": "የቀረበልዎትን ዋጋ ያረጋግጡ", "Compare cars": "መኪኖችን አወዳድር", "Two or three side by side": "ሁለት ወይም ሦስት ጎን ለጎን", "Buy now or wait?": "አሁን ይግዙ ወይስ ይጠብቁ?", "Where prices go next": "ዋጋዎች ወዴት ያመራሉ", "What next?": "ቀጥሎ ምን?", "Find a car →": "መኪና ይፈልጉ →", "Is this price fair? →": "ይህ ዋጋ ተገቢ ነው? →", "Compare cars →": "መኪኖችን አወዳድር →", "Buy now or wait? →": "አሁን ይግዙ ወይስ ይጠብቁ? →", "News & policy →": "ዜና እና ፖሊሲ →", "Market →": "ገበያ →", "Home →": "መነሻ →"});
+AMP.unshift([/^([\d,]+) posts · (\d+) models$/, "$1 ማስታወቂያዎች · $2 ሞዴሎች"], [/^(\d+) years?$/, "$1 ዓመት"], [/^Plug-in (\d+%)$/, "ፕለግ-ኢን $1"],
+  [/^(City car|Sedan|SUV|Pickup|Van & minibus|Other) · (Fuel|Electric|Hybrid|Plug-in)$/, (m, a, b) => `${AM[a] || a} · ${AM[b] || "ፕለግ-ኢን"}`]);
+Object.assign(AM, {"birr prices since 2019": "ከ2019 ጀምሮ የብር ዋጋዎች", "Each post is compared with the same model, listing year and age. Bar: how much more cars whose post names the feature ask, at the median. Sellers list features unevenly, so treat these as rough guides.": "እያንዳንዱ ማስታወቂያ ከተመሳሳይ ሞዴል፣ የቀረበበት ዓመትና ዕድሜ ጋር ይነጻጸራል። አሞሌው ተጨማሪ ነገሩን የሚጠቅሱ መኪኖች በመካከለኛ ዋጋ ምን ያህል ተጨማሪ እንደሚጠይቁ ያሳያል። ሻጮች ተጨማሪ ነገሮችን ወጥ ባልሆነ መንገድ ስለሚዘረዝሩ እንደ ግምታዊ መመሪያ ይውሰዱት።", "Same model at the same age, month by month, in birr. First year = 100. Dashed line: birr float (July 2024). Circles on the axis: policy, economy and world events; hover a month to read them.": "ተመሳሳይ ሞዴል በተመሳሳይ ዕድሜ፣ በየወሩ፣ በብር። የመጀመሪያው ዓመት = 100። ሰረዝ መስመር፦ የብር ተንሳፋፊ ምንዛሪ (ሐምሌ 2024)። በዘንጉ ላይ ያሉ ክቦች የፖሊሲ፣ የኢኮኖሚና የዓለም ክስተቶች ናቸው፤ ለማንበብ ወር ላይ ያመልክቱ።", "Official birr/$": "ይፋዊ ብር/$", "Parallel birr/$": "ትይዩ ብር/$", "USD official": "USD ይፋዊ", "USD parallel": "USD ትይዩ", "Last 12 months. Each model's youngest common age = 100%. Pick up to 6 models.": "ያለፉት 12 ወራት። የእያንዳንዱ ሞዴል በብዛት የሚታየው ትንሹ ዕድሜ = 100%። እስከ 6 ሞዴሎች ይምረጡ።", "Youngest common age = 100%.": "በብዛት የሚታየው ትንሹ ዕድሜ = 100%።", "New (0–1 yrs or 0 km)": "አዲስ (0–1 ዓመት ወይም 0 ኪ.ሜ)", "Nearly new (2–5 yrs)": "አዲስ ማለት የሚቻል (2–5 ዓመት)", "Used (6–12 yrs)": "ያገለገለ (6–12 ዓመት)", "Old (13+ yrs)": "አሮጌ (13+ ዓመት)", "Every post goes through these rules; counts are from the latest rebuild.": "እያንዳንዱ ማስታወቂያ በእነዚህ ሕጎች ያልፋል፤ ቁጥሮቹ ከቅርብ ጊዜው ማሻሻያ ናቸው።", "Priced posts collected": "የተሰበሰቡ ዋጋ ያላቸው ማስታወቂያዎች", "No year given": "ዓመት ያልተገለጸ", "Impossible year (e.g. a 2019 Seagull)": "የማይቻል ዓመት (ለምሳሌ የ2019 Seagull)", "Price out of range (under 150k or over 80M birr)": "ከክልል ውጭ ዋጋ (ከ150 ሺህ በታች ወይም ከ80M ብር በላይ)", "Same car posted again (cross-posts)": "ተመሳሳይ መኪና በድጋሚ የቀረበ", "Price far from similar cars (robust outlier test)": "ከተመሳሳይ መኪኖች በጣም የራቀ ዋጋ", "No reference price": "የማጣቀሻ ዋጋ የሌለው", "Clean listings used": "ጥቅም ላይ የዋሉ የተጣሩ ማስታወቂያዎች", "Every model with enough listings, all years since 2019. Filter by car type or where it is made. Click one for prices by year made, value by age and its trend.": "በቂ ማስታወቂያ ያላቸው ሁሉም ሞዴሎች፣ ከ2019 ጀምሮ። በመኪና ዓይነት ወይም በተሠራበት አገር ያጣሩ። በተሠራበት ዓመት ዋጋ፣ በዕድሜ ዋጋና አዝማሚያውን ለማየት አንዱን ይጫኑ።", "Bar: middle half of listings (25th–75th percentile). Dot: median. Right: number of listings.": "አሞሌ፦ የማስታወቂያዎቹ መካከለኛ ግማሽ (25ኛ–75ኛ ፐርሰንታይል)። ነጥብ፦ መካከለኛ ዋጋ። በቀኝ፦ የማስታወቂያዎች ብዛት።", "The same model at different option levels (trim) and import countries, from what the posts say. Bar: middle half of prices; number: median and posts. Only labels with 3+ posts are shown.": "ተመሳሳይ ሞዴል በተለያዩ የአማራጭ ደረጃዎችና የመጣበት አገር፣ ማስታወቂያዎቹ እንደሚሉት። አሞሌ፦ የዋጋዎቹ መካከለኛ ግማሽ፤ ቁጥር፦ መካከለኛ ዋጋና የማስታወቂያ ብዛት። 3 እና ከዚያ በላይ ማስታወቂያ ያላቸው ብቻ ይታያሉ።", "Price by year made and year listed, 2019–2026": "ዋጋ በተሠራበት እና በቀረበበት ዓመት፣ 2019–2026", "Median asking price in birr. Read across a row to see the same model year get pricier in birr over time (the birr weakening); read down a column to see older cars cost less (age). Darker = higher. Blank = fewer than 3 posts.": "መካከለኛ የመጠየቂያ ዋጋ በብር። ረድፉን በአግድም ካነበቡ ተመሳሳይ የሞዴል ዓመት በጊዜ ሂደት በብር እንዴት እንደወደደ ያያሉ (ብር በመዳከሙ)፤ ዓምዱን ወደ ታች ካነበቡ አሮጌ መኪኖች ዋጋቸው እንደሚያንስ ያያሉ (ዕድሜ)። ጠቆር ያለ = ከፍ ያለ። ባዶ = ከ3 ያነሱ ማስታወቂያዎች።", "Made ↓ / Listed →": "የተሠራበት ↓ / የቀረበበት →", "Pick up to three models to see price, value-keeping and choice side by side.": "ዋጋን፣ ዋጋ መያዝንና የምርጫ ብዛትን ጎን ለጎን ለማየት እስከ ሦስት ሞዴሎች ይምረጡ።", "Petrol and diesel car imports stopped in January 2024, so new supply is almost all electric; fuel cars on sale are the existing fleet.": "የቤንዚንና የናፍጣ መኪኖች ገቢ በጥር 2024 ቆሟል፤ ስለዚህ አዲስ አቅርቦቱ ሙሉ በሙሉ ማለት ይቻላል ኤሌክትሪክ ነው። ለሽያጭ የቀረቡት የነዳጅ መኪኖች በአገር ውስጥ ያሉት ናቸው።", "A forecast built from the 7 years of listings, the birr's recent path, the gap to the parallel rate, and the policies on the News page. Three scenarios, each with its reasons. An estimate from asking prices, not financial advice.": "ከ7 ዓመታት ማስታወቂያዎች፣ ከብር የቅርብ ጊዜ ጉዞ፣ ከትይዩ ተመን ልዩነትና በዜና ገጹ ላይ ካሉ ፖሊሲዎች የተሠራ ትንበያ። ሦስት ሁኔታዎች፣ እያንዳንዳቸው ከምክንያታቸው ጋር። ከመጠየቂያ ዋጋዎች የተገኘ ግምት እንጂ የፋይናንስ ምክር አይደለም።", "Last 12 months vs the 12 before. Green pushed prices up, red pulled them down.": "ያለፉት 12 ወራት ከዚያ በፊት ከነበሩት 12 ወራት ጋር። አረንጓዴ ዋጋን ገፍቶ አሳድጓል፣ ቀይ ደግሞ ጎትቶ ቀንሷል።", "Little or no effect this year: fuel price and fuel-car ban, new or used, option level and import country.": "በዚህ ዓመት ትንሽ ወይም ምንም ውጤት ያልነበራቸው፦ የነዳጅ ዋጋና የነዳጅ መኪና እገዳ፣ አዲስ ወይም ያገለገለ፣ የአማራጭ ደረጃና የመጣበት አገር።", "Exchange rate:": "የምንዛሪ ተመን፦", "Model and brand:": "ሞዴል እና ብራንድ፦", "Age of the car:": "የመኪናው ዕድሜ፦", "The birr kept weakening, so the same car asks more birr.": "ብር መዳከሙን ቀጥሏል፤ ስለዚህ አንድ ዓይነት መኪና ተጨማሪ ብር ይጠይቃል።", "The mix of models posted shifted, for example toward cheaper Chinese EVs.": "የቀረቡት ሞዴሎች ስብጥር ተቀይሯል፤ ለምሳሌ ወደ ርካሽ የቻይና ኤሌክትሪክ መኪኖች።", "Every year older lowers a car's value; the cars posted this year were a little older on average.": "እያንዳንዱ ተጨማሪ ዓመት የመኪናን ዋጋ ይቀንሳል፤ በዚህ ዓመት የቀረቡት መኪኖች በአማካይ ትንሽ ያረጁ ነበሩ።", "Your car ages a year, but the birr usually more than makes up for it: most models are worth more birr in 12 months while losing value in dollars. Selling to buy dollars? Sell sooner.": "መኪናዎ አንድ ዓመት ያረጃል፤ ነገር ግን የብር መዳከም ብዙውን ጊዜ ከዚያ በላይ ይካሳል፦ አብዛኞቹ ሞዴሎች በ12 ወራት ውስጥ በብር ብዙ ያወጣሉ፣ በዶላር ግን ዋጋ ያጣሉ። ዶላር ለመግዛት ነው የሚሸጡት? ቶሎ ይሽጡ።", "today is likely to ask about": "ዛሬ፣ የሚጠይቀው ዋጋ ወደ", "same car, same age, in birr over 12 months; 0% in dollars": "ተመሳሳይ መኪና፣ ተመሳሳይ ዕድሜ፣ በ12 ወራት በብር፤ በዶላር 0%", "Fuel-car import ban (Jan 2024)": "የነዳጅ መኪና ገቢ እገዳ (ጥር 2024)", "The same car, one year older, in 12 months. Its own 7-year trend and value loss per year are used.": "ተመሳሳይ መኪና፣ አንድ ዓመት አርጅቶ፣ በ12 ወራት። የራሱ የ7 ዓመት አዝማሚያና በዓመት የሚያጣው ዋጋ ጥቅም ላይ ውለዋል።", "of its value per year of age. Its own dollar trend over the last years is": "ዋጋውን በዓመት ዕድሜ ያጣል። ባለፉት ዓመታት የራሱ የዶላር አዝማሚያ", "in birr.": "በብር።", "Base scenario, 12 months ahead, same car one year older, in birr and in parallel-rate dollars.": "መደበኛ ሁኔታ፣ ከ12 ወራት በኋላ፣ ተመሳሳይ መኪና አንድ ዓመት አርጅቶ፣ በብርና በትይዩ ዶላር።", "Estimate a car's value after you keep it a few years, from the depreciation pattern in the listings and an exchange-rate assumption. An estimate from asking prices, not financial advice.": "መኪናን ለጥቂት ዓመታት ከያዙት በኋላ ያለውን ዋጋ ይገምቱ፤ ከማስታወቂያዎቹ የዋጋ ቅነሳ ሁኔታና ከምንዛሪ ተመን ግምት ይሰላል። ከመጠየቂያ ዋጋዎች የተገኘ ግምት እንጂ የፋይናንስ ምክር አይደለም።", "A bit below the fair price": "ከትክክለኛው ዋጋ ትንሽ በታች", "Government rulings, the Ethiopian economy and world events, with sources. They are also marked on the Market price chart.": "የመንግሥት ውሳኔዎች፣ የኢትዮጵያ ኢኮኖሚና የዓለም ክስተቶች፣ ከምንጮቻቸው ጋር። በገበያ ዋጋ ገበታው ላይም ምልክት ተደርገዋል።", "Birr Metrics, Addis Insight and Capital, filtered to cars, fuel, the birr, imports and tax.": "ከBirr Metrics፣ Addis Insight እና Capital፣ ስለ መኪና፣ ነዳጅ፣ ብር፣ ገቢ ዕቃና ታክስ ብቻ የተመረጡ።", "Ethiopian policy · details differ between sources": "የኢትዮጵያ ፖሊሲ · ዝርዝሩ በምንጮች መካከል ይለያያል", "Similar to Yaris (same body type, similar price):": "ከYaris ጋር ተመሳሳይ (ተመሳሳይ ዓይነት፣ ተቀራራቢ ዋጋ)፦", "Median of all posts per year, in birr.": "የሁሉም ማስታወቂያዎች መካከለኛ ዋጋ በየዓመቱ፣ በብር።", "Plug-in 0%": "ፕለግ-ኢን 0%", "Is the RAV4 a good buy?": "RAV4 ጥሩ ግዢ ነው?", "Vitz ወይስ Yaris?": "Vitz ወይስ Yaris?", "Electric: ask for battery health and the charger; fuel import rules favour EVs (see News).": "ኤሌክትሪክ፦ የባትሪውን ጤንነትና ቻርጀሩን ይጠይቁ፤ የነዳጅ መኪና ገቢ ሕጎች ኤሌክትሪክ መኪኖችን ይደግፋሉ (ዜናን ይመልከቱ)።", "Prices were about flat": "ዋጋዎች ብዙም አልተቀየሩም", "NBE auction, dollar at about 159.7 birr": "የብሔራዊ ባንክ ጨረታ፣ ዶላር ወደ 159.7 ብር", "Global fuel crisis, petrol 167.50 birr/litre": "የዓለም የነዳጅ ቀውስ፣ ቤንዚን 167.50 ብር በሊትር", "Biggest single fuel hike; kerosene doubles. Running costs of fuel cars jump.": "ትልቁ ነጠላ የነዳጅ ጭማሪ፤ ኬሮሲን በእጥፍ ጨመረ። የነዳጅ መኪኖች የሥራ ወጪ በከፍተኛ ሁኔታ ጨመረ።", "Fuel prices raised (petrol 132 birr/litre)": "የነዳጅ ዋጋ ጨመረ (ቤንዚን 132 ብር በሊትር)", "Fuel prices up 9 birr/litre (petrol 129)": "ነዳጅ በሊትር 9 ብር ጨመረ (ቤንዚን 129)", "Fuel prices up 10 birr/litre (petrol 122)": "ነዳጅ በሊትር 10 ብር ጨመረ (ቤንዚን 122)", "Fuel prices raised (petrol 91 birr/litre)": "የነዳጅ ዋጋ ጨመረ (ቤንዚን 91 ብር በሊትር)", "Fuel cars cost more to run; supports EV demand.": "የነዳጅ መኪኖችን ማንቀሳቀስ ውድ ሆነ፤ የኤሌክትሪክ መኪና ፍላጎትን ይደግፋል።", "First of repeated hikes as fuel subsidies are removed; running a fuel car costs more.": "የነዳጅ ድጎማ ሲነሳ ከተደጋገሙት ጭማሪዎች የመጀመሪያው፤ የነዳጅ መኪና ማንቀሳቀስ ውድ ሆነ።", "Birr floated, IMF programme": "ብር ተንሳፋፊ ምንዛሪ ሆነ፣ የIMF ፕሮግራም", "Birr loses about half its dollar value within months; birr car prices jump, dollar prices fall.": "ብር በጥቂት ወራት ውስጥ የዶላር ዋጋውን ግማሽ ያህል አጣ፤ የመኪና ዋጋ በብር ዘለለ፣ በዶላር ግን ወረደ።", "Petrol and diesel car imports stopped": "የቤንዚንና የናፍጣ መኪኖች ገቢ ቆመ", "Only electric cars can be imported; existing fuel cars become scarcer, EV supply grows. EVs exempt from VAT, excise and surtax.": "ወደ አገር መግባት የሚችሉት ኤሌክትሪክ መኪኖች ብቻ ናቸው፤ ያሉት የነዳጅ መኪኖች እየተመናመኑ፣ የኤሌክትሪክ መኪና አቅርቦት እያደገ ነው። ኤሌክትሪክ መኪኖች ከተ.እ.ታ፣ ከኤክሳይዝና ከሱር ታክስ ነፃ ናቸው።", "Ethiopia misses Eurobond payment (default)": "ኢትዮጵያ የዩሮቦንድ ክፍያ አልፈጸመችም (ዕዳ አለመክፈል)", "Foreign currency shortage deepens; harder for importers to get dollars.": "የውጭ ምንዛሪ እጥረት ተባባሰ፤ አስመጪዎች ዶላር ማግኘት ከበዳቸው።", "Red Sea shipping attacks begin": "በቀይ ባሕር የመርከብ ጥቃቶች ጀመሩ", "Longer routes and higher freight to Djibouti, Ethiopia's main port.": "ወደ ጅቡቲ፣ የኢትዮጵያ ዋና ወደብ፣ ረዘም ያለ መንገድና ከፍ ያለ የጭነት ዋጋ።", "Excise Tax (Amendment) Proclamation 1287/2023": "የኤክሳይዝ ታክስ (ማሻሻያ) አዋጅ 1287/2015", "Excise on small used imports cut (up to 1300cc from 30% to 5%); defines \"new\" as under 3 years and 4,000 km.": "በትንንሽ ያገለገሉ ገቢ መኪኖች ላይ ያለው ኤክሳይዝ ቀነሰ (እስከ 1300cc ከ30% ወደ 5%)፤ \"አዲስ\" ማለት ከ3 ዓመትና ከ4,000 ኪ.ሜ በታች እንደሆነ ይገልጻል።", "Russia invades Ukraine, oil price spike": "ሩሲያ ዩክሬንን ወረረች፣ የነዳጅ ዋጋ ዘለለ", "Higher fuel and shipping costs; pressure on Ethiopia's foreign currency.": "ከፍ ያለ የነዳጅና የመርከብ ወጪ፤ በኢትዮጵያ የውጭ ምንዛሪ ላይ ጫና።", "Global chip shortage hits car production": "የዓለም የቺፕ እጥረት የመኪና ምርትን ጎዳ", "Fewer new cars made worldwide through 2021-22; used car prices rose in most markets.": "በ2021–22 በዓለም ዙሪያ ጥቂት አዲስ መኪኖች ተመረቱ፤ በአብዛኞቹ ገበያዎች የያገለገሉ መኪኖች ዋጋ ጨመረ።", "COVID-19 reaches Ethiopia": "ኮቪድ-19 ኢትዮጵያ ደረሰ", "Shipping and factory disruption cut new car supply worldwide; used car prices rose.": "የመርከብና የፋብሪካ መስተጓጎል በዓለም ዙሪያ የአዲስ መኪና አቅርቦትን ቀነሰ፤ የያገለገሉ መኪኖች ዋጋ ጨመረ።", "Excise Tax Proclamation 1186/2020": "የኤክሳይዝ ታክስ አዋጅ 1186/2012", "Excise on used imported cars raised sharply (up to 500% for older, larger engines); used prices moved close to new.": "በያገለገሉ ገቢ መኪኖች ላይ ያለው ኤክሳይዝ በከፍተኛ ሁኔታ ጨመረ (ለአሮጌና ትልቅ ሞተር እስከ 500%)፤ የያገለገሉ ዋጋ ወደ አዲሱ ተጠጋ።", "EV sales boom after the import ban": "ከገቢ እገዳው በኋላ የኤሌክትሪክ መኪና ሽያጭ ጨመረ", "EV prices fall as Chinese imports flood market": "የቻይና ገቢ መኪኖች ገበያውን ሲያጥለቀልቁ የኤሌክትሪክ መኪና ዋጋ ወረደ", "Fuel-vehicle ban widened to assembly kits and trucks": "የነዳጅ መኪና እገዳ ወደ መገጣጠሚያ ዕቃዎችና የጭነት መኪኖች ተስፋፋ", "Local assembly of fuel cars also stopped.": "የነዳጅ መኪኖች የአገር ውስጥ ገጣጠም ደግሞ ቆመ።", "Continued subsidy removal.": "የድጎማ መነሳት ቀጠለ።", "Government cites higher global oil prices.": "መንግሥት የዓለም የነዳጅ ዋጋ መጨመርን ምክንያት አድርጓል።", "Hi! Tell me your budget and what you need, or name a car.": "ሰላም! በጀትዎንና የሚፈልጉትን ይንገሩኝ፣ ወይም የመኪና ስም ይጥቀሱ።"});
+let LANG = store.getItem("lang") || "am";
+function amFix(x) { return x.replace(/\bbirr\b/g, "ብር").replace(/\byrs\b/g, "ዓመት").replace(/\blistings\b/g, "ማስታወቂያዎች"); }
+function amText(t) { const k = t.trim().replace(/\s+/g, " "); if (!k) return null; if (AM[k]) return AM[k];
+  for (const [re, to] of AMP) if (re.test(k)) return amFix(k.replace(re, to)); return null; }
 let amBusy = false;
 function applyLang(root = document.body) {
   if (!root || !root.nodeType) return;
@@ -1877,6 +1985,26 @@ new MutationObserver(ms => { if (amBusy || LANG !== "am") return; for (const m o
 function setLang(l) { LANG = l; store.setItem("lang", l); document.documentElement.lang = l === "am" ? "am" : "en"; $("#lang").textContent = l === "am" ? "EN" : "አማ"; applyLang(); }
 $("#lang").addEventListener("click", () => setLang(LANG === "am" ? "en" : "am"));
 setLang(LANG);
+
+// "What next?" card at the end of each page, so every page leads somewhere.
+const NEXT = {
+  home: [["#prices", "Find a car"], ["#calc", "Is this price fair?"]],
+  prices: [["#compare", "Compare cars"], ["#calc", "Is this price fair?"]],
+  model: [["#compare", "Compare cars"], ["#calc", "Is this price fair?"], ["#outlook", "Buy now or wait?"]],
+  brand: [["#prices", "Find a car"], ["#compare", "Compare cars"]],
+  compare: [["#calc", "Is this price fair?"], ["#outlook", "Buy now or wait?"]],
+  market: [["#outlook", "Buy now or wait?"], ["#prices", "Find a car"]],
+  outlook: [["#calc", "Is this price fair?"], ["#news", "News & policy"]],
+  calc: [["#outlook", "Buy now or wait?"], ["#compare", "Compare cars"]],
+  news: [["#outlook", "Buy now or wait?"], ["#market", "Market"]],
+  types: [["#prices", "Find a car"], ["#compare", "Compare cars"]],
+  privacy: [["#home", "Home"]],
+};
+function addNext(id) {
+  const pg = $("#p-" + id); if (!pg || !NEXT[id]) return;
+  pg.querySelector(":scope > .next")?.remove();
+  pg.insertAdjacentHTML("beforeend", `<nav class="next" aria-label="What next?"><h2>What next?</h2><div class="next-row">${NEXT[id].map(([h, t]) => { const arg = (location.hash.split("/")[1] || ""); const withCar = id === "model" && arg && (h === "#compare" || h === "#calc"); return `<a href="${withCar ? h + "/" + arg : h}">${t} →</a>`; }).join("")}</div></nav>`);
+}
 </script>
 </body>
 </html>
