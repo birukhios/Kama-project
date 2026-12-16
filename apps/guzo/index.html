@@ -181,6 +181,11 @@ $("nav").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(
 
 /* ---------- ui helpers ---------- */
 function toast(t){const el=$("toast");el.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#D8E86A" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 8.5l3 3 6-7"/></svg>${esc(t)}`;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){};el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),2200)}
+function qr(seed,sz,col){let h=0;for(const c of String(seed))h=(h*31+c.charCodeAt(0))>>>0;const n=11,c=sz/n;let r="";for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=(x<3&&y<3)||(x>7&&y<3)||(x<3&&y>7);let on;if(f)on=!(x%10==1&&y%10==1)&&!((x==1||x==9)&&y==1)&&!(x==1&&y==9);else{h=(h*1103515245+12345)>>>0;on=(h>>16)&1}if(on)r+=`<rect x="${x*c}" y="${y*c}" width="${c}" height="${c}"/>`}return`<svg width="${sz}" height="${sz}" fill="${col}" aria-hidden="true">${r}</svg>`}
+function tagSheet(id){const p=P(id),m=M(p.maker);sheet(`<h2>Story tag</h2><p class="sm mute" style="margin:4px 0 14px">Every piece ships with this card. Anyone who scans it sees ${esc(m.n.split(" ")[0])}'s story, even without the app.</p>
+<div class="cd pad col" style="align-items:center;gap:10px;text-align:center"><div style="padding:14px;background:#fff;border-radius:18px;box-shadow:0 10px 30px -14px rgba(18,20,24,.35)">${qr(p.id,150,"#121418")}</div><b style="font-weight:600">${esc(p.n)}</b><span class="xs mute">Made by ${esc(m.n)} · ${SI(m.site).town} · Tag GZ-${p.id.toUpperCase()}</span></div>
+<div class="sm" style="margin:12px 0;background:var(--limebg);border-radius:16px;padding:10px 12px">A gift? The person who receives it can scan, watch the story and order more from the same maker.</div>
+<button class="btn" data-act="tagscan" data-id="${p.maker}">Simulate a scan</button>`)}
 function sheet(html,after){$("sheet").innerHTML=`<div class="grab"></div>${html}`;$("sheet").classList.add("open");$("sbg").classList.add("open");after&&after();setTimeout(()=>$("sheet").querySelector("input,textarea,button")?.focus(),300)}
 function closeSheet(){$("sheet").classList.remove("open");$("sbg").classList.remove("open")}
 $("sbg").addEventListener("click",closeSheet);
@@ -333,7 +338,8 @@ V.prod=id=>{const p=P(id),m=M(p.maker);let q=1;return{html:`<div class="col stag
  <div class="row sb"><div><span class="sm mute">${p.cat}</span><h1>${p.n}</h1></div><b style="font-size:26px;font-weight:600">$${p.usd}</b></div>
  <p style="margin:0">${p.d}</p>
  <button class="cd pad row" data-act="story" data-id="${p.maker}" style="text-align:left;width:100%">${av(m.n,m.col,48)}<span style="flex:1" class="sm"><b style="font-weight:600;font-size:14px">${m.n}</b><br><span class="mute">${m.role} · ${SI(m.site).town}</span></span><span class="pill on">Watch story</span></button>
- <div style="background:var(--limebg);border-radius:20px;padding:12px 14px" class="sm">Ships in one combined parcel with anything else you buy. The maker is paid in birr when it's collected.</div>
+ <button class="cd pad row" data-act="tag" data-id="${p.id}" style="text-align:left;width:100%"><span style="width:48px;height:48px;border-radius:14px;background:#121418;display:grid;place-items:center">${qr(p.id,30,"#fff")}</span><span style="flex:1" class="sm"><b style="font-weight:600;font-size:14px">Story tag included</b><br><span class="mute">Scan it at home to see who made this</span></span><span class="pill">View</span></button>
+ <div style="background:var(--limebg);border-radius:20px;padding:12px 14px" class="sm">Order from anywhere: ships in one combined parcel with anything else you buy. The maker is paid in birr when it's collected.</div>
  <div class="row"><div class="qty"><button data-act="qm" aria-label="One less">−</button><b id="qv" style="min-width:18px;text-align:center">1</b><button data-act="qp" aria-label="One more">+</button></div><button class="btn" data-act="addcart" data-id="${p.id}" style="flex:1" id="addb">Add to cart · $<span id="qt">${p.usd}</span></button></div></div>`,
  after:()=>{V.prod._q=d=>{q=Math.max(1,Math.min(9,q+d));$("qv").textContent=q;$("qt").textContent=q*p.usd};V.prod._get=()=>q}}};
 
@@ -445,6 +451,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   forgot:forgotSheet,search:()=>go("search"),site:()=>go("site",id),story:()=>go("story",id),prod:()=>go("prod",id),agency:()=>go("agency",id),order:()=>go("order",id),
   sprev:()=>V.story._nav(-1),snext:()=>V.story._nav(1),
   follow:()=>{const i=S.follows.indexOf(id);i<0?S.follows.push(id):S.follows.splice(i,1);save();b.textContent=i<0?"Following":"Follow";b.classList.add("pop");toast(i<0?"Following "+M(id).n:"Unfollowed")},
+  tag:()=>tagSheet(id),tagscan:()=>{closeSheet();toast("Tag scanned");setTimeout(()=>go("story",id),250)},
   share:()=>shareSheet(id),savesite:()=>{b.classList.add("pop");toast("Saved for offline")},
   bravo:()=>{const i=S.bravos.indexOf(id),n=b.querySelector("span");if(i<0){S.bravos.push(id);bravoFx(b);n.textContent=+n.textContent+1}else{S.bravos.splice(i,1);n.textContent=+n.textContent-1}b.classList.toggle("on");b.setAttribute("aria-pressed",i<0);b.classList.add("pop");setTimeout(()=>b.classList.remove("pop"),350);save()},
   qm:()=>V.prod._q(-1),qp:()=>V.prod._q(1),
