@@ -1,10 +1,18 @@
 """Raw listings (data/listings_raw.csv or hand-collected rows) -> clean frame for training and the site.
 
 Each rule is explainable, and the number of rows it removes is kept in df.attrs["quality"]:
+0. not_local: sources whose prices are not local asking prices. cargebeya.com (checked 2026-12-16): its 2019
+   import ads quote dollar-converted prices without duty (30-60% of the same cars elsewhere), deposits and
+   placeholders, so its rows stay in the raw file but are left out.
 1. no_year / no_price: age or price unknown.
 2. bad_year: year made before 1980, more than a year after the post, or before the model existed
    (a 2019 "Seagull" is a typo: the Seagull launched in 2023).
-3. price_bounds: cars outside 150k to 80M birr (a misread number, a deposit, or a monthly payment).
+3. zero_shift: a car priced almost exactly 10x or 100x the same model, listing year and age band on other
+   sources (else the same model a year either side) is divided back (some automatic posts add one or two
+   zeros: "ETB 125000000" for a 1999 Yaris). Run twice, the second time against corrected prices.
+   placeholder: one source using the exact same non-round price for 5+ different models (CarGebeya import ads show
+   291,197 birr, i.e. $10,000 at the 2019 rate, for a Prado and a Land Cruiser alike) is not an asking price.
+   Then price_bounds: cars outside 150k to 80M birr (a misread number, a deposit, or a monthly payment).
 4. crosspost: the same model, year, exact price and mileage (to the nearest 1,000 km, when given) posted
    again within 45 days, on any channel. Brokers post one car to many channels; it counts once.
 5. outlier: robust z-score on log price within model x age band x listing year (median and MAD, 8+
@@ -28,6 +36,7 @@ from .telegram import CONFIG, OUT
 FIRST_YEAR = {"seagull": 2023, "dolphin": 2021, "atto 3": 2022, "yuan": 2021, "song plus": 2020, "id.4": 2020,
               "id.6": 2021, "leopard": 2023, "ioniq": 2016, "c-hr": 2016, "creta": 2015, "spresso": 2019, "dzire": 2008}
 CAR_MIN, CAR_MAX = 150_000, 80_000_000
+NOT_LOCAL = {"cargebeya.com"}
 
 
 def _fx(month: str, table: dict) -> float | None:
@@ -47,12 +56,38 @@ def _robust_z(logp: pd.Series, keys: list, min_n: int) -> pd.Series:
     return z.where(n >= min_n, 0.0)
 
 
+def _zero_shift(cars: pd.DataFrame, min_n: int = 5) -> pd.Series:
+    """Divide prices that sit at ~10x or ~100x what other sources ask for the same model, listing year and age."""
+    price = cars["price_birr"].astype(float).copy()
+    src = cars["url_or_note"].astype(str).str.extract(r"^(?:t\.me/)?([^/]+)")[0].fillna(cars["source"].astype(str))
+    age = (cars["listed_year"] - cars["year_made"].astype(int)).clip(0, 40)
+    band = pd.cut(age, [-1, 2, 5, 8, 12, 40]).astype(str)
+    known = cars["model"] != "unknown"
+    for s in src[known].unique():
+        mine, other = known & (src == s), known & (src != s)
+        o_all = cars[other].assign(band=band[other])
+        # Last fallback: other sources in the year before, the same year and the year after.
+        near = pd.concat([o_all.assign(listed_year=o_all["listed_year"] + d) for d in (-1, 0, 1)])
+        for keys, o in ((["model", "listed_year", "band"], o_all), (["model", "listed_year"], o_all), (["model", "listed_year"], near)):
+            g = o.groupby(keys)["price_birr"].agg(["median", "size"])
+            g = g[g["size"] >= min_n]["median"]
+            m = cars[mine].assign(band=band[mine])
+            ref = pd.Series(pd.MultiIndex.from_frame(m[keys]).map(g.to_dict().get), index=m.index, dtype=float)
+            r = price[m.index] / ref
+            untouched = price[m.index] == cars.loc[m.index, "price_birr"]
+            for k in (100, 10):
+                hit = r.between(k * 0.6, k * 1.6) & untouched
+                price.loc[hit[hit].index] = price[hit[hit].index] / k
+                untouched &= ~hit
+    return price
+
+
 def clean(raw: pd.DataFrame, config: dict) -> pd.DataFrame:
     q: dict[str, int] = {"raw": len(raw)}
     df = raw.copy()
     df["date_seen"] = pd.to_datetime(df["date_seen"])
     df["listed_year"] = df["date_seen"].dt.year
-    for col, default in (("model", "unknown"), ("powertrain", "fuel")):
+    for col, default in (("model", "unknown"), ("powertrain", "fuel"), ("source", ""), ("url_or_note", "")):
         if col not in df:
             df[col] = default
     # The model decides the brand ("Dolphin" is BYD even if the post also mentions Toyota).
@@ -65,12 +100,21 @@ def clean(raw: pd.DataFrame, config: dict) -> pd.DataFrame:
         q[reason] = int(mask.sum())
         df = df[~mask]
 
+    drop(df["source"].astype(str).isin(NOT_LOCAL), "not_local")
     drop(df["price_birr"].isna(), "no_price")
     drop(df["year_made"].isna(), "no_year")
     y = df["year_made"].astype(int)
     first = df["model"].map(FIRST_YEAR).fillna(1980)
     drop((y < 1980) | (y > df["listed_year"] + 1) | (y < first), "bad_year")
     car = df["family"] == "car"
+    fixed = _zero_shift(df[car])
+    fixed = _zero_shift(df[car].assign(price_birr=fixed)).where(lambda x: x != fixed, fixed)
+    q["zero_shift"] = int((fixed != df.loc[car, "price_birr"]).sum())
+    df.loc[car, "price_birr"] = fixed
+    src = df["url_or_note"].astype(str).str.extract(r"^(?:t\.me/)?([^/]+)")[0]
+    n_models = df[car].groupby([src[car], df.loc[car, "price_birr"]])["model"].transform("nunique")
+    odd = df["price_birr"] % 1000 != 0  # round prices (1,500,000) are naturally shared; 291,197 is not
+    drop(car & odd & n_models.reindex(df.index, fill_value=0).ge(5), "placeholder")
     drop(car & ((df["price_birr"] < CAR_MIN) | (df["price_birr"] > CAR_MAX)), "price_bounds")
     df["age"] = (df["listed_year"] - df["year_made"].astype(int)).clip(0, 40)
 

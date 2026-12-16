@@ -1,62 +1,67 @@
 {
   "note": "Ethiopian ASKING prices from public Telegram posts, not sale prices",
-  "rows_train": 25862,
-  "rows_test": 3985,
+  "rows_train": 26376,
+  "rows_test": 3996,
   "test_period": "2026-06-16 to 2026-12-16",
-  "median_error_pct": 12.0,
-  "within_10pct": 41.6,
-  "within_20pct": 75.3,
-  "baseline_median_error_pct": 29.3,
+  "median_error_pct": 11.9,
+  "within_10pct": 42.3,
+  "within_20pct": 76.1,
+  "baseline_median_error_pct": 29.8,
   "range_target_pct": 80.0,
-  "range_coverage_pct": 67.6,
-  "range_median_width_pct": 46.9,
+  "range_coverage_pct": 66.6,
+  "range_median_width_pct": 47.3,
   "best_models": [
     {
-      "model": "id.4",
-      "median_error_pct": 4.6,
-      "n": 41
-    },
-    {
-      "model": "bz4x",
-      "median_error_pct": 5.9,
-      "n": 67
-    },
-    {
-      "model": "tucson",
-      "median_error_pct": 6.6,
-      "n": 169
-    },
-    {
       "model": "song plus",
-      "median_error_pct": 6.8,
+      "median_error_pct": 5.1,
       "n": 59
     },
     {
-      "model": "rush",
-      "median_error_pct": 7.7,
-      "n": 44
-    },
-    {
-      "model": "id.6",
-      "median_error_pct": 8.0,
-      "n": 72
+      "model": "id.4",
+      "median_error_pct": 5.1,
+      "n": 42
     },
     {
       "model": "sealion",
-      "median_error_pct": 8.3,
-      "n": 70
+      "median_error_pct": 6.3,
+      "n": 69
     },
     {
-      "model": "creta",
-      "median_error_pct": 8.5,
-      "n": 108
+      "model": "bz4x",
+      "median_error_pct": 6.4,
+      "n": 68
+    },
+    {
+      "model": "tucson",
+      "median_error_pct": 6.9,
+      "n": 170
+    },
+    {
+      "model": "rush",
+      "median_error_pct": 6.9,
+      "n": 44
+    },
+    {
+      "model": "e2",
+      "median_error_pct": 8.0,
+      "n": 91
+    },
+    {
+      "model": "yuan up",
+      "median_error_pct": 8.1,
+      "n": 96
     }
   ],
   "hardest_models": [
     {
-      "model": "corolla",
-      "median_error_pct": 16.2,
-      "n": 276
+      "model": "platz",
+      "median_error_pct": 15.0,
+      "n": 49
+    },
+    {
+      "model": "yaris",
+      "median_error_pct": 15.5,
+      "n": 337
     },
     {
       "model": "vitz",
@@ -64,74 +69,69 @@
       "n": 122
     },
     {
-      "model": "platz",
-      "median_error_pct": 17.4,
-      "n": 49
-    },
-    {
       "model": "hilux",
-      "median_error_pct": 20.6,
+      "median_error_pct": 20.8,
       "n": 240
     },
     {
       "model": "hiace",
-      "median_error_pct": 23.1,
-      "n": 50
+      "median_error_pct": 21.4,
+      "n": 52
     },
     {
       "model": "leopard",
-      "median_error_pct": 38.3,
+      "median_error_pct": 40.0,
       "n": 58
     }
   ],
   "accuracy_by": {
-    "new_cars": 10.2,
-    "used_cars": 12.4,
-    "new_models_lt_2y": 16.3,
-    "older_models": 11.8
+    "new_cars": 9.5,
+    "used_cars": 12.3,
+    "new_models_lt_2y": 16.1,
+    "older_models": 11.7
   },
   "top_drivers_pct": {
-    "model": 42.2,
-    "age": 22.4,
-    "t": 19.6,
-    "brand": 5.3,
-    "fx_parallel": 3.5,
-    "fx_gap": 3.0,
+    "model": 44.2,
+    "age": 22.7,
+    "t": 17.6,
+    "brand": 5.2,
+    "fx_parallel": 3.2,
+    "fx_gap": 3.2,
     "powertrain": 1.2,
     "condition": 1.1,
-    "imported_from": 0.9,
-    "trim": 0.8
+    "imported_from": 1.0,
+    "trim": 0.7
   },
   "what_moved_prices": [
     {
       "factor": "Exchange rate",
       "change_pct": 15.3,
-      "spread_pct": 30.8
+      "spread_pct": 12.5
     },
     {
       "factor": "Model and brand",
-      "change_pct": -4.1,
-      "spread_pct": 58.5
+      "change_pct": -3.7,
+      "spread_pct": 59.0
     },
     {
       "factor": "Age of the car",
-      "change_pct": -3.3,
-      "spread_pct": 44.8
+      "change_pct": -3.2,
+      "spread_pct": 44.5
     },
     {
       "factor": "Fuel price and fuel-car ban",
-      "change_pct": 0.2,
-      "spread_pct": 2.1
-    },
-    {
-      "factor": "New or used",
-      "change_pct": -0.0,
-      "spread_pct": 1.3
+      "change_pct": 0.1,
+      "spread_pct": 1.7
     },
     {
       "factor": "Option level and import country",
-      "change_pct": -0.0,
-      "spread_pct": 2.0
+      "change_pct": -0.1,
+      "spread_pct": 1.9
+    },
+    {
+      "factor": "New or used",
+      "change_pct": 0.0,
+      "spread_pct": 1.2
     }
   ]
 }

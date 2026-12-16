@@ -213,3 +213,21 @@ def test_website_rows_parse_and_dedupe(tmp_path, monkeypatch):
     assert websites.dedupe([r]) == []  # same car posted on Telegram 6 days earlier
     late = parse_post(websites._text("2022 Bestune T33", 3400000), "2027-02-01", "mekina.net", "mekina.net/2")
     assert websites.dedupe([late]) == [late]
+
+
+def test_zero_shift_and_placeholder_and_not_local():
+    import pandas as pd
+
+    from app.listings import clean as C
+    rows = []
+    for i in range(8):  # a normal channel: Yaris at about 600k
+        rows.append(dict(family="car", brand="toyota", model="yaris", powertrain="fuel", year_made=2010, hours=None,
+                         price_birr=600_000 + i * 10_000, region="unknown", condition="average", date_seen=f"2020-0{i % 9 + 1}-05",
+                         source="telegram", url_or_note=f"t.me/a/{i}"))
+    rows.append({**rows[0], "price_birr": 61_000_000, "url_or_note": "t.me/b/1", "date_seen": "2020-03-01"})  # 100x too high
+    rows.append({**rows[0], "price_birr": 291_197, "url_or_note": "cargebeya.com/1", "source": "cargebeya.com"})
+    out = C.clean(pd.DataFrame(rows), {"fx_birr_per_usd": {"2020-01": 35.0}})
+    assert out.attrs["quality"]["zero_shift"] == 1 and out.attrs["quality"]["not_local"] == 1
+    cars = pd.DataFrame(rows[:9]).assign(listed_year=2020)
+    fixed = C._zero_shift(cars)
+    assert fixed.iloc[8] == 610_000 and (fixed.iloc[:8] == cars["price_birr"].iloc[:8]).all()
