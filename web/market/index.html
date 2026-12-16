@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mekina Market: Ethiopian car prices</title>
+<meta name="claude:search" content="Mekina Market: Ethiopian car prices from public sale posts. Find a fair price by budget and body type, see each model\'s prices by year made, compare up to three cars, read market insights and a 12-month price outlook, or ask the built-in advice chat. Clean modern cards with car photos and smooth charts.">
 <style>
 :root {
   color-scheme: light;
@@ -546,6 +547,8 @@ svg path.area { pointer-events: none; }
 
 <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js" crossorigin="anonymous"></script>
 <script>
+// Browser storage can be blocked (private mode, sandboxed frames): remembering filters is a convenience only.
+const store = (() => { try { const k = "__t"; window.localStorage.setItem(k, 1); window.localStorage.removeItem(k); return window.localStorage; } catch { const m = {}; return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } }; } })();
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const SLOTS = ["--s1","--s2","--s3","--s4","--s5","--s6","--s7","--s8"];
@@ -554,7 +557,7 @@ const CUR_NAME = { birr: "birr", usd: "USD at the official rate", par: "USD at t
 const RCOL = { Japan: "--s1", Korea: "--s2", China: "--s8", Europe: "--s7", USA: "--s4", Other: "--s6" };
 const LOGOS = new Set(["toyota", "suzuki", "hyundai", "kia", "nissan", "volkswagen", "mitsubishi", "honda", "mercedes", "ford", "tesla", "mazda"]);
 const nice = s => (s || "").replace(/\b\w/g, c => c.toUpperCase()).replace("Rav4", "RAV4").replace("Id.", "ID.").replace("C-Hr", "C-HR").replace(/^Byd/, "BYD").replace(/^Mg$/, "MG");
-let D, PHOTOS = {}, CUR = localStorage.getItem("mm-cur") || "birr", INFO = {}, modelColor = {}, FX = {}, renderers = {};
+let D, PHOTOS = {}, CUR = store.getItem("mm-cur") || "birr", INFO = {}, modelColor = {}, FX = {}, renderers = {};
 
 const fmtB = v => v == null ? "–" : v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 1 : 2) + "M birr" : Math.round(v / 1e3) + "k birr";
 const fmtU = v => v == null ? "–" : "$" + (v >= 1e4 ? (v / 1e3).toFixed(1) + "k" : Math.round(v).toLocaleString());
@@ -630,7 +633,7 @@ function countUp(el) {
 
 function setupCurrency() {
   const paint = () => $$("#cur button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === CUR));
-  $$("#cur button").forEach(b => b.onclick = () => { CUR = b.dataset.c; localStorage.setItem("mm-cur", CUR); paint(); Object.values(renderers).forEach(f => f()); });
+  $$("#cur button").forEach(b => b.onclick = () => { CUR = b.dataset.c; store.setItem("mm-cur", CUR); paint(); Object.values(renderers).forEach(f => f()); });
   paint();
 }
 
@@ -846,12 +849,12 @@ function drawDep() { lineChart($("#m-dep"), { ...depOpts, series: depSeries(D.mo
 
 /* ---------- prices ---------- */
 const PF_DEFAULT = { pt: "all", budget: "all", reg: "all", sort: "n" };
-let PF = { ...PF_DEFAULT, ...JSON.parse(localStorage.getItem("mm-filters") || "{}") };
+let PF = { ...PF_DEFAULT, ...JSON.parse(store.getItem("mm-filters") || "{}") };
 function pricesPage() {
   const paint = () => $$("#pr-filters .chips").forEach(g => $$("button", g).forEach(b => b.setAttribute("aria-pressed", PF[g.dataset.f] === b.dataset.v)));
-  $$("#pr-filters .chips").forEach(g => $$("button", g).forEach(b => b.onclick = () => { PF[g.dataset.f] = b.dataset.v; localStorage.setItem("mm-filters", JSON.stringify(PF)); paint(); draw(); }));
+  $$("#pr-filters .chips").forEach(g => $$("button", g).forEach(b => b.onclick = () => { PF[g.dataset.f] = b.dataset.v; store.setItem("mm-filters", JSON.stringify(PF)); paint(); draw(); }));
   $("#pr-q").oninput = draw;
-  $("#pr-clear").onclick = () => { PF = { ...PF_DEFAULT }; $("#pr-q").value = ""; localStorage.removeItem("mm-filters"); paint(); draw(); };
+  $("#pr-clear").onclick = () => { PF = { ...PF_DEFAULT }; $("#pr-q").value = ""; store.removeItem("mm-filters"); paint(); draw(); };
   paint();
   function draw() {
     const q = $("#pr-q").value.trim().toLowerCase(), sort = PF.sort, pt = PF.pt, price = m => modelPrice(m) ?? 0;
@@ -892,7 +895,7 @@ function trendOf(m) {
 }
 const arrow = v => v == null ? "" : `<span class="trend ${v > 0.02 ? "up" : v < -0.02 ? "down" : "flat"}">${v > 0.02 ? "▲" : v < -0.02 ? "▼" : "●"} ${v > 0 ? "+" : ""}${Math.round(v * 100)}%</span>`;
 const marketLoss = () => { const v = D.models.map(m => m.yearly_loss_pct).filter(x => x != null).sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; };
-const HF = { seg: "all", budget: "all", ...JSON.parse(localStorage.getItem("mm-home") || "{}") };
+const HF = { seg: "all", budget: "all", ...JSON.parse(store.getItem("mm-home") || "{}") };
 function takeaways() {
   const F = fxFacts(), f = D.monthly[0], l = D.monthly[D.monthly.length - 1];
   const keep = D.models.filter(m => m.yearly_loss_pct != null && m.yearly_loss_pct >= 0 && m.n_recent >= 40).sort((a, b) => a.yearly_loss_pct - b.yearly_loss_pct);
@@ -913,7 +916,7 @@ function homePage() {
   segBox.insertAdjacentHTML("beforeend", Object.entries(BODY_NAME).map(([k, v]) => `<button data-v="${k}">${v}</button>`).join(""));
   budBox.insertAdjacentHTML("beforeend", Object.entries(BUDGETS).map(([k, v]) => `<button data-v="${k}">${v[2]}</button>`).join(""));
   const paint = () => { $$("button", segBox).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === HF.seg)); $$("button", budBox).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === HF.budget)); };
-  [[segBox, "seg"], [budBox, "budget"]].forEach(([box, k]) => $$("button", box).forEach(b => b.onclick = () => { HF[k] = b.dataset.v; localStorage.setItem("mm-home", JSON.stringify(HF)); paint(); draw(); }));
+  [[segBox, "seg"], [budBox, "budget"]].forEach(([box, k]) => $$("button", box).forEach(b => b.onclick = () => { HF[k] = b.dataset.v; store.setItem("mm-home", JSON.stringify(HF)); paint(); draw(); }));
   function matches(m, seg = HF.seg, bud = HF.budget) {
     const [lo, hi] = BUDGETS[bud], pr = modelPrice(m);
     return m.n_prices >= 5 && pr != null && pr >= lo && pr < hi && (seg === "all" || (seg === "electric" ? m.powertrain === "electric" : bodyOf(m) === seg));
@@ -934,7 +937,7 @@ function homePage() {
     $("#h-segs").innerHTML = segs.map(x => `<button class="seg-card${HF.seg === x.k ? " on" : ""}" data-k="${x.k}"><div class="t">${BODY_NAME[x.k]}</div><div class="v">${money(x.med)}</div>
       <div class="note">typical · from ${moneyShort(x.lo)}</div><div class="bar"><i style="width:${x.n / maxN * 100}%"></i></div><div class="note">${x.n.toLocaleString()} recent posts · ${x.models} models</div>
       <div class="tops">${x.top.map(m => nice(m.model)).join(" · ")}</div></button>`).join("");
-    $$("#h-segs .seg-card").forEach(b => b.onclick = () => { HF.seg = b.dataset.k; localStorage.setItem("mm-home", JSON.stringify(HF)); paint(); draw(); $("#h-res-title").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" }); });
+    $$("#h-segs .seg-card").forEach(b => b.onclick = () => { HF.seg = b.dataset.k; store.setItem("mm-home", JSON.stringify(HF)); paint(); draw(); $("#h-res-title").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" }); });
     reveal($("#h-segs"));
   }
   // buyer picks (fixed, from whole market)
@@ -1055,11 +1058,11 @@ function setupChat() {
 }
 
 /* ---------- compare ---------- */
-let CMP = JSON.parse(localStorage.getItem("mm-cmp") || "[]");
+let CMP = JSON.parse(store.getItem("mm-cmp") || "[]");
 function comparePage(arg) {
   if (arg) CMP = arg.split(",").filter(x => INFO[x]).slice(0, 3);
   if (!CMP.length) CMP = D.models.slice(0, 2).map(m => m.model);
-  localStorage.setItem("mm-cmp", JSON.stringify(CMP));
+  store.setItem("mm-cmp", JSON.stringify(CMP));
   const opts = Object.values(INFO).filter(m => m.n_prices >= 5).sort((a, b) => a.model.localeCompare(b.model));
   $("#cp-pick").innerHTML = [0, 1, 2].map(i => `<label class="cp-slot"><span class="sw" style="background:var(${CMP[i] ? modelColor[CMP[i]] : "--grid"})"></span><select data-i="${i}" aria-label="Car ${i + 1}"><option value="">${i ? "+ Add a car" : "Choose a car"}</option>${opts.map(m => `<option value="${m.model}" ${CMP[i] === m.model ? "selected" : ""}>${nice(m.brand)} ${nice(m.model)}</option>`).join("")}</select></label>`).join("");
   const go = list => { location.hash = "compare/" + list.filter(Boolean).slice(0, 3).join(","); };
