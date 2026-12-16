@@ -97,6 +97,19 @@ events:
     effect: Birr stable against the dollar in late 2026.
     source: https://capitalethiopia.com/2026/10/27/weighted-average-dollar-rate-falls-to-159-70-birr-in-nbe-latest-auction/
 
+  - date: "2025-03-07"
+    kind: bank
+    title: CBE raises loan rates, vehicle loans 15%
+    effect: Car loans from the biggest bank got dearer (vehicle and personal loans 15%, mortgages 14%); fewer buyers can finance a car.
+    source: https://ethiopianbusinessreview.net/cbe-announces-new-loan-interest-rates-up-to-18-for-import-bills-and-16-5-for-commercial-loans/
+    confidence: reported
+  - date: "2024-07-29"
+    kind: bank
+    title: NBE moves to interest-rate policy (policy rate 15%)
+    effect: Credit is now priced by the market; bank lending rates rose, making financed car purchases dearer.
+    source: https://nbe.gov.et/wp-content/uploads/2026/03/FInancial-Stability-Report_MARCH_2026.pdf
+    confidence: reported
+
 # Headlines for the "Latest news" list: RSS feeds, kept only when a headline mentions these words.
 news_feeds:
   - {name: Birr Metrics, url: "https://birrmetrics.com/feed/"}

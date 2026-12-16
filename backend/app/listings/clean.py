@@ -134,7 +134,7 @@ def clean(raw: pd.DataFrame, config: dict) -> pd.DataFrame:
     q["no_new_price"] = int(df["new_price_usd"].isna().sum())
     df = df.dropna(subset=["new_price_usd"])
     q["clean"] = len(df)
-    extra = [c for c in ("trim", "imported_from") if c in df.columns]
+    extra = [c for c in ("trim", "imported_from", "features") if c in df.columns]
     out = df[[*extra, "family", "brand", "model", "powertrain", "listed_year", "age", "hours", "origin", "condition", "region",
               "source", "price_birr", "fx_rate", "price_usd", "fx_parallel", "price_usd_parallel", "new_price_usd",
               "new_price_basis", "date_seen", "url_or_note"]].copy()
@@ -143,7 +143,8 @@ def clean(raw: pd.DataFrame, config: dict) -> pd.DataFrame:
 
 
 def load(path: Path = OUT, config_path: Path = CONFIG) -> pd.DataFrame:
+    from .features import fill as fill_features
     from .mekina import fill
     from .options import fill as fill_options
     from .retag import fill as fill_powertrain
-    return clean(fill_options(fill_powertrain(fill(pd.read_csv(path)))), yaml.safe_load(config_path.read_text()) or {})
+    return clean(fill_features(fill_options(fill_powertrain(fill(pd.read_csv(path))))), yaml.safe_load(config_path.read_text()) or {})

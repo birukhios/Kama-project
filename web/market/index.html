@@ -357,6 +357,53 @@ svg path.area { pointer-events: none; }
   .chat { right: 8px; left: 8px; width: auto; bottom: 8px; height: calc(100vh - 70px); z-index: 45; }
 }
 .cmp-pick[hidden] { display: none; }
+
+.brands { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.bcard { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--surface-1); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); box-shadow: var(--shadow); color: var(--text-primary); transition: transform .3s var(--ease), box-shadow .3s var(--ease); }
+.bcard:hover { text-decoration: none; transform: translateY(-3px); box-shadow: var(--shadow-h); }
+.bcard > div { display: grid; } .bcard .bstat { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.bcard .badge, .bhead .badge { width: 30px; height: 30px; }
+.bhead { display: flex; align-items: center; gap: 14px; margin: 8px 0 14px; } .bhead h1 { margin: 0; } .bhead .badge { width: 46px; height: 46px; }
+.blink { color: inherit; } .blink:hover { text-decoration: underline; }
+.fbars { display: grid; gap: 6px; margin-top: 8px; }
+.fb { display: grid; grid-template-columns: minmax(0, 170px) 1fr 92px; gap: 10px; align-items: center; font-size: 13.5px; }
+.ft { height: 10px; border-radius: 5px; background: var(--hover); overflow: hidden; }
+.ft i { display: block; height: 100%; border-radius: 5px; } .ft i.pos { background: linear-gradient(90deg, var(--s1), var(--s7)); } .ft i.neg { background: var(--s2); }
+.fv { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; } .fv small { display: block; font-weight: 400; font-size: 11.5px; color: var(--text-secondary); }
+.ptbar { display: flex; height: 16px; border-radius: 8px; overflow: hidden; gap: 2px; margin: 12px 0 8px; } .ptbar i { display: block; height: 100%; }
+.ptleg { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; } .ptleg i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.msg .fb { grid-template-columns: minmax(0, 120px) 1fr 70px; font-size: 12.5px; }
+@media (max-width: 760px) { .fb { grid-template-columns: minmax(0, 120px) 1fr 76px; } }
+
+.lu-chips { margin: 4px 0 12px; } .lu-chips small { color: inherit; opacity: .6; margin-left: 2px; }
+.lu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.lu { display: grid; gap: 2px; padding: 8px 8px 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+a.lu:hover { text-decoration: none; transform: translateY(-2px); box-shadow: var(--shadow-h); }
+.lu.off { opacity: .62; }
+.lu-img { display: flex; align-items: center; justify-content: center; aspect-ratio: 16/10; border-radius: 10px; overflow: hidden; background: var(--hover); color: var(--text-secondary); margin-bottom: 6px; }
+.lu-img img { width: 100%; height: 100%; object-fit: cover; } .lu-img svg { width: 60%; opacity: .5; }
+.lu-n { font-weight: 700; font-size: 14.5px; } .lu-t { font-size: 12px; color: var(--text-secondary); } .lu-p { font-size: 12.5px; margin-top: 2px; }
+@media (max-width: 760px) {
+  .brand { font-size: 17px; white-space: nowrap; } .brand::before { width: 22px; height: 22px; }
+  .lu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .brands { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .bcard { padding: 10px; } .bcard .bstat { flex-direction: column; align-items: flex-start; gap: 0; }
+  .bhead h1 { font-size: 26px; } .bhead .badge { width: 38px; height: 38px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .tile .v { font-size: 20px; }
+  .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .stat-row b { font-size: 18px; }
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+  .fb { grid-template-columns: minmax(0, 1fr) 70px; } .fb .ft { grid-column: 1 / -1; grid-row: 2; }
+  .section-title { flex-wrap: wrap; gap: 8px; }
+  .finder .chips { flex-wrap: nowrap; }
+}
+
+.fair { margin-top: 14px; padding: 14px; border-radius: 14px; background: color-mix(in srgb, var(--s1) 8%, var(--surface-1)); border: 1px solid color-mix(in srgb, var(--s1) 25%, transparent); }
+.fair .k { font-size: 13px; color: var(--text-secondary); font-weight: 600; } .fv2 { font-size: 26px; font-weight: 800; margin: 2px 0; }
+.ftag { display: inline-block; margin: 8px 0 2px; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.ftag.good { background: color-mix(in srgb, #16a34a 15%, transparent); color: #15803d; } .ftag.ok { background: var(--hover); }
+.ftag.warn { background: color-mix(in srgb, #d97706 15%, transparent); color: #b45309; } .ftag.bad { background: color-mix(in srgb, #dc2626 14%, transparent); color: #b91c1c; }
+
+.moved-why { margin: 12px 0 6px; padding-left: 18px; font-size: 13.5px; color: var(--text-secondary); display: grid; gap: 4px; }
 </style>
 </head>
 <body>
@@ -410,6 +457,7 @@ svg path.area { pointer-events: none; }
   <h1>Market insights</h1>
   <p class="lede">How prices move across the whole market: the birr, car types, age and where cars are made.</p>
   <div class="card take"><h2>What this means for you</h2><div class="take-grid" id="mk-take"></div></div>
+  <div class="card"><h2>What features add to the asking price</h2><p class="sub">Each post is compared with the same model, listing year and age. Bar: how much more cars whose post names the feature ask, at the median. Sellers list features unevenly, so treat these as rough guides.</p><div id="mk-feat"></div></div>
   <div class="section-title"><h2>The market at a glance</h2></div>
   <div class="tiles" id="m-tiles"></div>
   <div class="card">
@@ -447,6 +495,9 @@ svg path.area { pointer-events: none; }
 <section class="page" id="p-prices" hidden>
   <h1>Prices by model</h1>
   <p class="lede">Every model with enough listings, all years since 2019. Filter by car type or where it is made. Click one for prices by year made, value by age and its trend.</p>
+  <div class="section-title" style="margin-top:8px"><h2>Browse by company</h2></div>
+  <div class="brands" id="pr-brands"></div>
+  <div class="section-title"><h2>All models</h2></div>
   <div class="filters" id="pr-filters">
     <input id="pr-q" type="search" placeholder="Filter by name or brand…" aria-label="Filter models">
     <div class="chips" data-f="pt" aria-label="Car type"><span>Type</span><button data-v="all" aria-pressed="true">All</button><button data-v="electric" aria-pressed="false">Electric</button><button data-v="plugin" aria-pressed="false">Plug-in hybrid</button><button data-v="hybrid" aria-pressed="false">Hybrid</button><button data-v="fuel" aria-pressed="false">Fuel</button></div>
@@ -464,6 +515,8 @@ svg path.area { pointer-events: none; }
 </section>
 
 <section class="page" id="p-model" hidden></section>
+
+<section class="page" id="p-brand" hidden></section>
 
 <section class="page" id="p-compare" hidden>
   <h1>Compare cars</h1>
@@ -489,6 +542,7 @@ svg path.area { pointer-events: none; }
 <section class="page" id="p-outlook" hidden>
   <h1>Price outlook: the next 12 months</h1>
   <p class="lede">A forecast built from the 7 years of listings, the birr's recent path, the gap to the parallel rate, and the policies on the News page. Three scenarios, each with its reasons. An estimate from asking prices, not financial advice.</p>
+  <div class="card" id="o-moved" hidden></div>
   <div class="card decide"><h2>Should you buy now or wait?</h2><div class="decide-grid" id="o-decide"></div>
     <div class="o-check"><label for="o-q">Check a car:</label><select id="o-q" aria-label="Car to check"></select><div id="o-qout"></div></div></div>
   <div class="tiles" id="o-tiles"></div>
@@ -510,6 +564,7 @@ svg path.area { pointer-events: none; }
       <label for="c-years">Years you keep it: <b id="c-years-v"></b></label><input id="c-years" type="range" min="1" max="10" value="3">
       <label for="c-fx">Birr weakening against the dollar per year: <b id="c-fx-v"></b></label><input id="c-fx" type="range" min="0" max="40" step="1">
       <p class="note" id="c-fx-note"></p>
+      <div class="fair" id="c-fair" hidden></div>
     </div>
     <div class="card">
       <div class="calc-photo" id="c-photo"></div>
@@ -589,22 +644,23 @@ function init() {
   setupCurrency(); setupSearch(); setupSearch($("#hq"), $("#hq-list"));
   D.new_arrivals = D.new_arrivals || [];
   D.new_arrivals.forEach(a => { INFO[a.model] ||= { model: a.model, brand: a.brand, country: a.country, powertrain: a.powertrain, n: a.n, n_recent: a.n, curve: [], by_year: [], n_prices: a.n, median_birr: a.median_birr }; INFO[a.model].arrival = a; modelColor[a.model] ||= "--s3"; });
-  setupChat(); market(); drawTake(); homePage(); pricesPage(); typesPage(); outlook(); calc(); newsPage(); footer();
+  setupChat(); market(); drawTake(); drawFeat(); drawBrands(); drawMoved(); homePage(); pricesPage(); typesPage(); outlook(); calc(); newsPage(); footer();
   window.addEventListener("hashchange", route); route();
 }
 
 /* routes: #market #prices #types/electric #calc/<model> #news #model/<model> */
 function route() {
   const [page, arg] = decodeURIComponent(location.hash.slice(1) || "home").split("/");
-  const id = ["home", "market", "prices", "types", "outlook", "calc", "news", "model", "compare"].includes(page) ? page : "home";
+  const id = ["home", "market", "prices", "types", "outlook", "calc", "news", "model", "compare", "brand"].includes(page) ? page : "home";
   $$(".page").forEach(s => { s.hidden = s.id !== "p-" + id; s.classList.remove("enter"); });
   const pg = $("#p-" + id);
   if (window.Motion && !REDUCED) Motion.animate(pg, { opacity: [0, 1], y: [12, 0] }, { duration: 0.45, ease: [0.22, 1, 0.36, 1] });
   else { void pg.offsetWidth; pg.classList.add("enter"); }
-  const navId = id === "model" ? "prices" : id;
+  const navId = id === "model" || id === "brand" ? "prices" : id;
   $$("nav a, .tabbar a").forEach(a => a.getAttribute("href") === "#" + navId ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   if (id === "model") modelPage(arg);
   if (id === "compare") comparePage(arg);
+  if (id === "brand") brandPage(arg);
   if (id === "types") setType(arg || curType);
   if (id === "calc" && arg && INFO[arg] && [...$("#c-model").options].some(o => o.value === arg)) { $("#c-model").value = arg; calcDefaults(); runCalc(); }
   window.scrollTo(0, 0);
@@ -1020,6 +1076,15 @@ function answer(raw) {
         : `${mlink(cheap)} is cheaper; ${mlink(keep)} ${keep === cheap ? "also " : ""}holds its value better. ${cheap === keep ? `So ${nice(cheap.model)} is the safer buy on price and resale.` : `Pick ${nice(cheap.model)} to spend less now, ${nice(keep.model)} if you plan to resell.`}`}</p>
       <a href="#compare/${ms.slice(0, 3).map(m => encodeURIComponent(m.model)).join(",")}">Full comparison →</a>`;
   }
+  // a company
+  const bq = BRANDS().find(x => new RegExp(`(^|[^a-z])${x.brand}([^a-z]|$)`).test(q));
+  if (bq && !ms.length) {
+    return `<b><a href="#brand/${encodeURIComponent(bq.brand)}">${nice(bq.brand)}</a></b>${bq.country ? ` (${bq.country})` : ""}: typical asking price <b>${money(bq.median_birr)}</b>, ${bq.n_recent.toLocaleString()} posts in 12 months across ${bq.models} models.
+      ${bq.yearly_loss_pct != null ? `Its cars lose about ${bq.yearly_loss_pct}% a year of age (market typical ${marketLoss()}%).` : ""} Most posted: ${bq.top_models.slice(0, 4).map(t => nice(t.model)).join(", ")}.`;
+  }
+  if (/\b(sunroof|leather|camera|push start|feature|full option)\b/.test(q) && !ms.length) {
+    return `What features add, across the market (same model, year and age):${featBars((D.features || []).filter(f => f.n >= 15), 8)}`;
+  }
   // one model
   if (ms.length === 1) {
     const m = ms[0], r = quickRows(m).length ? quickRows(m).reduce((x, y) => (y.n > x.n ? y : x)) : null;
@@ -1055,6 +1120,88 @@ function setupChat() {
   $$("#chat-sugg button").forEach(b => b.onclick = () => ask(b.textContent));
   $("#chat-form").onsubmit = e => { e.preventDefault(); const v = $("#chat-q").value; $("#chat-q").value = ""; ask(v); };
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !box.hidden) toggle(false); });
+}
+
+/* ---------- features & brands ---------- */
+function featBars(rows, max = 12) {
+  if (!rows?.length) return `<p class="empty">Not enough posts name features yet.</p>`;
+  const top = Math.max(...rows.map(r => Math.abs(r.premium_pct)), 5);
+  return `<div class="fbars">${rows.slice(0, max).map(r => `<div class="fb"><span class="fl">${r.feature}</span>
+    <span class="ft"><i class="${r.premium_pct >= 0 ? "pos" : "neg"}" style="width:${Math.abs(r.premium_pct) / top * 100}%"></i></span>
+    <span class="fv">${r.premium_pct > 0 ? "+" : ""}${r.premium_pct}%<small>${r.n} posts</small></span></div>`).join("")}</div>`;
+}
+function drawFeat() { const el = $("#mk-feat"); if (el) el.innerHTML = featBars((D.features || []).filter(f => f.n >= 15), 16); }
+const BRANDS = () => (D.brands || []).filter(x => x.n_recent != null);
+const brandInfo = b => BRANDS().find(x => x.brand === b);
+function brandCard(b) {
+  return `<a class="bcard" href="#brand/${encodeURIComponent(b.brand)}">${badge(b.brand)}<div><b>${nice(b.brand)}</b><span class="note">${b.country || ""}</span></div>
+    <div class="bstat"><b>${money(b.median_birr)}</b><span class="note">${b.n_recent.toLocaleString()} posts · ${b.models} models</span></div></a>`;
+}
+function drawBrands() { const el = $("#pr-brands"); if (el) { el.innerHTML = BRANDS().slice(0, 16).map(brandCard).join(""); reveal(el); } }
+// The company's whole range: every model it makes that sellers here post, seen recently or not.
+const PT_NAME = { fuel: "Fuel", hybrid: "Hybrid", plugin: "Plug-in", electric: "Electric" };
+let LU_TYPE = "all";
+function lineupRows(b) {
+  return ((D.lineup || {})[b] || []).map(r => { const m = INFO[r.model]; const pt = m?.powertrain || r.pt || "fuel";
+    return { model: r.model, pt, body: bodyOf({ model: r.model }), price: m ? modelPrice(m) : null, n: m ? (m.n_recent || m.n_prices || 0) : 0, has: !!(m && m.n_prices >= 3) }; })
+    .sort((x, y) => y.n - x.n || x.model.localeCompare(y.model));
+}
+function lineupCard(b) {
+  const rows = lineupRows(b); if (!rows.length) return "";
+  const types = [["all", "All"], ...["city", "sedan", "suv", "pickup", "van"].filter(t => rows.some(r => r.body === t)).map(t => [t, BODY_NAME[t]]),
+    ...["electric", "plugin", "hybrid"].filter(t => rows.some(r => r.pt === t)).map(t => [t, PT_NAME[t]]), ...(rows.some(r => r.body === "other") ? [["other", "Other"]] : [])];
+  if (!types.some(t => t[0] === LU_TYPE)) LU_TYPE = "all";
+  return `<div class="card" id="br-lineup"><div class="card-head"><div><h2>Full ${nice(b)} range</h2><p class="sub">${rows.length} models · ${rows.filter(r => r.has).length} with prices here. Tap a type to filter.</p></div></div>
+    <div class="chips lu-chips">${types.map(([k, t]) => `<button data-t="${k}" aria-pressed="${k === LU_TYPE}">${t} <small>${rows.filter(r => k === "all" || r.body === k || r.pt === k).length}</small></button>`).join("")}</div>
+    <div class="lu-grid" id="lu-grid"></div></div>`;
+}
+function drawLineup(b) {
+  const rows = lineupRows(b).filter(r => LU_TYPE === "all" || r.body === LU_TYPE || r.pt === LU_TYPE), g = $("#lu-grid"); if (!g) return;
+  g.innerHTML = rows.map(r => { const ph = PHOTOS[r.model]; const inner = `<span class="lu-img">${ph ? `<img src="assets/cars/${ph.file}" alt="" loading="lazy">` : CAR_SVG}</span>
+      <span class="lu-n">${nice(r.model)}</span><span class="lu-t">${BODY_NAME[r.body] || "Other"} · ${PT_NAME[r.pt] || "Fuel"}</span>
+      <span class="lu-p">${r.has ? `<b>${money(r.price)}</b> · ${r.n} posts` : `<span class="note">${r.n ? r.n + " posts, too few for a price" : "Not posted recently"}</span>`}</span>`;
+    return r.has ? `<a class="lu" href="#model/${encodeURIComponent(r.model)}">${inner}</a>` : `<div class="lu off">${inner}</div>`; }).join("");
+}
+function wireLineup(b) {
+  $$("#br-lineup .lu-chips button").forEach(x => x.onclick = () => { LU_TYPE = x.dataset.t; $$("#br-lineup .lu-chips button").forEach(y => y.setAttribute("aria-pressed", y === x)); drawLineup(b); });
+  drawLineup(b);
+}
+function brandPage(b) {
+  const B = brandInfo(b), el = $("#p-brand");
+  renderers.brand = () => !el.hidden && brandPage(b);
+  if (!B) { el.innerHTML = `<a class="back" href="#prices">← All companies</a><div class="bhead">${badge(b)}<h1>${nice(b || "")}</h1></div><p class="sub">Too few posts for company statistics yet.</p>${lineupCard(b)}`; wireLineup(b); return; }
+  const ms = Object.values(INFO).filter(m => m.brand === b && m.n_prices >= 5).sort((x, y) => (y.n_recent || 0) - (x.n_recent || 0));
+  const ml = marketLoss(), all = BRANDS(), rank = [...all].filter(x => x.yearly_loss_pct != null).sort((x, y) => x.yearly_loss_pct - y.yearly_loss_pct).findIndex(x => x.brand === b) + 1;
+  const share = Math.round(B.n_recent / all.reduce((t, x) => t + x.n_recent, 0) * 100);
+  const PT = { fuel: ["Fuel", "--s1"], hybrid: ["Hybrid", "--s7"], plugin: ["Plug-in", "--s5"], electric: ["Electric", "--s3"] };
+  const y = B.usd_by_year || [], ch = y.length > 1 ? y[y.length - 1].median_par / y[y.length - 2].median_par - 1 : null;
+  el.innerHTML = `<a class="back" href="#prices">← All companies</a>
+    <div class="bhead">${badge(b)}<div><h1>${nice(b)}</h1><p class="sub">${B.country ? (B.region && B.region !== B.country ? `${B.country} · ${B.region} · ` : `${B.country} · `) : ""}${share}% of car posts in the last 12 months</p></div></div>
+    <div class="tiles">
+      <div class="tile"><div class="k">Typical asking price</div><div class="v">${money(B.median_birr)}</div><div class="d">last 12 months, all models</div></div>
+      <div class="tile"><div class="k">Value lost per year of age</div><div class="v">${B.yearly_loss_pct ?? "–"}${B.yearly_loss_pct != null ? "%" : ""}</div><div class="d">${B.yearly_loss_pct != null ? `${B.yearly_loss_pct <= ml ? "better" : "worse"} than the market's ${ml}% · #${rank} of ${all.filter(x => x.yearly_loss_pct != null).length}` : ""}</div></div>
+      <div class="tile"><div class="k">Choice</div><div class="v">${B.n_recent.toLocaleString()}</div><div class="d">posts in 12 months · ${B.models} models</div></div>
+      <div class="tile"><div class="k">Sold as brand new</div><div class="v">${B.new_share_pct ?? 0}%</div><div class="d">of recent posts say new / 0 km</div></div>
+    </div>
+    <div class="card verdict"><h2>What to know about ${nice(b)}</h2><ul>${[
+      B.yearly_loss_pct != null ? [B.yearly_loss_pct <= ml ? "up" : "down", B.yearly_loss_pct <= ml ? `Holds value well: its cars lose about ${B.yearly_loss_pct}% a year of age, less than the market's ${ml}%. Good for resale.` : `Its cars lose about ${B.yearly_loss_pct}% a year of age, more than the market's ${ml}%. Better bought used than new.`] : null,
+      ch != null ? [ch > 0.03 ? "up" : ch < -0.03 ? "down" : "flat", `In parallel-rate dollars its typical price moved ${pct(ch, true)} from ${y[y.length - 2].year} to ${y[y.length - 1].year}${ch > 0.03 ? ": demand is rising" : ch < -0.03 ? ": demand is cooling" : ""}.`] : null,
+      [share >= 10 ? "up" : "flat", share >= 10 ? `One of the most common makes (${share}% of posts): parts, mechanics and buyers are easy to find.` : `A smaller make here (${share}% of posts): check parts and service before you buy.`],
+      (B.powertrain?.electric || 0) + (B.powertrain?.plugin || 0) > 40 ? ["flat", `Mostly electric or plug-in (${Math.round((B.powertrain.electric || 0) + (B.powertrain.plugin || 0))}% of posts): ask for battery health and charger.`] : null,
+    ].filter(Boolean).map(([k, t]) => `<li class="${k}"><span></span>${t}</li>`).join("")}</ul></div>
+    <div class="grid2">
+      <div class="card"><h2>Typical price each year, in dollars</h2><p class="sub">Median of all ${nice(b)} posts, parallel rate. Removes the birr's fall so you see real demand.</p><div class="chart" id="br-usd"></div></div>
+      <div class="card"><h2>Car types sold</h2><p class="sub">Share of posts in the last 12 months.</p>
+        <div class="ptbar">${Object.entries(B.powertrain || {}).sort((a, c) => c[1] - a[1]).map(([k, v]) => `<i style="width:${v}%;background:var(${(PT[k] || ["", "--grid"])[1]})" title="${(PT[k] || [k])[0]} ${v}%"></i>`).join("")}</div>
+        <div class="ptleg">${Object.entries(B.powertrain || {}).sort((a, c) => c[1] - a[1]).map(([k, v]) => `<span><i style="background:var(${(PT[k] || ["", "--grid"])[1]})"></i>${(PT[k] || [k])[0]} ${Math.round(v)}%</span>`).join("")}</div></div>
+    </div>
+    ${lineupCard(b)}
+    <div class="section-title"><h2>${nice(b)} models on the market</h2>${ms.length > 1 ? `<a class="btn" href="#compare/${ms.slice(0, 3).map(m => encodeURIComponent(m.model)).join(",")}">Compare top ${Math.min(3, ms.length)} →</a>` : ""}</div>
+    <div class="cards" id="br-models">${ms.slice(0, 24).map(modelCard).join("")}</div>`;
+  wireCards($("#br-models")); wireLineup(b);
+  lineChart($("#br-usd"), { xs: y.map(r => r.year), height: 220, yLabel: "Dollar price", yFmt: v => "$" + (v >= 1000 ? Math.round(v / 100) / 10 + "k" : Math.round(v)),
+    series: [{ name: nice(b), color: "--s1", pts: y.map(r => ({ x: r.year, y: r.median_par })) }] });
+  reveal(el);
 }
 
 /* ---------- compare ---------- */
@@ -1147,7 +1294,7 @@ function modelPage(model) {
     <div class="mhead">
       <figure>${ph ? `<img src="assets/cars/${ph.file}" alt="${nice(model)}"><figcaption>${credit(ph)}</figcaption>` : `<div class="noimg big" style="overflow:hidden">${phArt(m)}</div>`}</figure>
       <div>
-        <h1>${badge(m.brand)}${nice(m.brand)} ${nice(model)}${ptag(m.powertrain)}</h1>
+        <h1>${badge(m.brand)}${brandInfo(m.brand) ? `<a class="blink" href="#brand/${encodeURIComponent(m.brand)}">${nice(m.brand)}</a>` : nice(m.brand)} ${nice(model)}${ptag(m.powertrain)}</h1>
         <p class="sub" style="margin:-2px 0 8px">${m.country ? `${nice(m.brand)} is a ${m.country === "United States" ? "US" : m.country === "United Kingdom" ? "British" : {Japan:"Japanese","South Korea":"Korean",China:"Chinese",Germany:"German",France:"French",Sweden:"Swedish",Italy:"Italian"}[m.country] || m.country} maker (${m.region})` : ""}</p>
         <p class="lede">${n.toLocaleString()} listings ${mpSpan === "all" ? `from ${D.meta.from.slice(0, 4)} to ${D.meta.to.slice(0, 4)}` : "in the last 12 months"} across ${rows.length} model years. Prices in ${CUR_NAME[CUR]}${CUR !== "birr" ? ` at today's rate (${CUR === "usd" ? FX.usd : FX.par} birr/$)` : ""}.</p>
         <div class="tiles">
@@ -1162,7 +1309,7 @@ function modelPage(model) {
     </div>
     <div class="card verdict"><div class="card-head"><h2>Buyer verdict</h2><a class="btn" href="#compare/${encodeURIComponent([model, ...CMP.filter(x => x !== model)].slice(0, 3).join(","))}">Compare with others →</a></div>
       <ul>${verdict(m).map(([k, t]) => `<li class="${k}"><span></span>${t}</li>`).join("")}</ul></div>
-    <nav class="jump" aria-label="On this page">${[["md-s-year", "By year made"], m.trims?.length || m.imported?.length ? ["md-s-opt", "Options & import"] : null, m.arrival ? ["md-s-new", "Since arrival"] : null,
+    <nav class="jump" aria-label="On this page">${[["md-s-year", "By year made"], m.features?.length ? ["md-s-feat", "Features"] : null, m.trims?.length || m.imported?.length ? ["md-s-opt", "Options & import"] : null, m.arrival ? ["md-s-new", "Since arrival"] : null,
       ["md-s-trend", "Price trend"], ["md-s-grid", "Full table"]].filter(Boolean).map(([id, t]) => `<a href="#" data-to="${id}">${t}</a>`).join("")}</nav>
     <div class="card" id="md-s-year"><div class="card-head"><div><h2>Price by year made</h2></div><div class="seg" id="md-span"><button data-s="all" aria-pressed="${mpSpan === "all"}">All 7 years</button><button data-s="12" aria-pressed="${mpSpan !== "all"}">Last 12 months</button></div></div>${mpSpan === "all" ? `<p class="note" style="margin:0 0 4px">All years mixed: older posts were in cheaper birr, so in birr these read low. The table below splits them by year.</p>` : ""}<p class="sub">Bar: middle half of listings (25th–75th percentile). Dot: median. Right: number of listings.</p><div style="margin-top:10px">
       ${rows.map(r => `<div class="range" title="${r.year_made}: ${money(r.p25)} – ${money(r.p75)}"><span>${r.year_made}${multiPt ? `<small class="pt-${r.powertrain}"> ${{ fuel: "Fuel", hybrid: "Hybrid", plugin: "Plug-in", electric: "EV" }[r.powertrain]}</small>` : ""}</span><span class="track"><span class="iq" style="left:${r.p25 / hi * 100}%;width:${Math.max(1, (r.p75 - r.p25) / hi * 100)}%"></span><span class="md" style="left:${r.median / hi * 100}%"></span></span><span>${money(r.median)} <span class="note">(${moneyShort(r.p25)}–${moneyShort(r.p75)})</span></span><span class="n">${r.n}</span></div>`).join("") || `<p class="empty">No model year has 3+ listings yet.</p>`}</div></div>
@@ -1170,7 +1317,8 @@ function modelPage(model) {
       <div class="card"><h2>Value by age</h2><p class="sub">Youngest common age = 100%.</p><div class="chart" id="md-dep"></div></div>
       <div class="card"><h2>Typical asking price each year</h2><p class="sub">Median of all ${nice(model)} posts each year, in ${CUR_NAME[CUR]}${CUR !== "birr" ? " at that year's rate" : ""}. Hover for listings.</p><div class="chart" id="md-trend"></div></div>
     </div>
-    ${(m.trims?.length || m.imported?.length) ? `<div class="card" id="md-s-opt"><h2>Options and where it was shipped from</h2>
+    ${(m.trims?.length || m.imported?.length) ? `${m.features?.length ? `<div class="card" id="md-s-feat"><h2>Features and what they add</h2><p class="sub">${nice(model)} posts that name a feature vs those that don't, same listing year and age. Use it to judge if a "full option" price is fair.</p>${featBars(m.features, 10)}</div>` : ""}
+    <div class="card" id="md-s-opt"><h2>Options and where it was shipped from</h2>
       <p class="sub">The same model at different option levels (trim) and import countries, from what the posts say. Bar: middle half of prices; number: median and posts. Only labels with 3+ posts are shown.</p>
       <div class="opt-grid">${[["Option level", m.trims], ["Shipped from", m.imported]].filter(([, r]) => r?.length).map(([t, rows]) => {
         const hi = Math.max(...rows.map(r => r.p75)), lo = Math.min(...rows.map(r => r.p25));
@@ -1315,6 +1463,43 @@ function calc() {
   calcDefaults(); renderers.calc = runCalc; runCalc();
 }
 function calcDefaults() { const m = INFO[$("#c-model").value]; if (!m) return; $("#c-price").value = m.median_birr; $("#c-age").value = Math.round(m.median_age); }
+// Trained price model (LightGBM on all listings): today's fair asking price for this model and age.
+// Gains and losses: what the trained model says moved prices this year (SHAP contributions, last 12 months vs the 12 before).
+const MOVED_WHY = {
+  "Exchange rate": "The birr kept weakening, so the same car asks more birr.",
+  "Fuel price and fuel-car ban": "Fuel got dearer and new petrol/diesel imports stopped, so existing fuel cars and EVs are valued differently.",
+  "Model and brand": "The mix of models posted shifted, for example toward cheaper Chinese EVs.",
+  "Age of the car": "Every year older lowers a car's value; the cars posted this year were a little older on average.",
+  "Bank loans and policy": "Dearer bank car loans (15% at CBE since March 2025) and the 2024 rate policy.",
+  "New model on the market": "Models new to Ethiopia start high and settle as more arrive.",
+  "New or used": "Brand-new (0 km) cars versus used ones.",
+  "Options, features, import": "Option level, features like sunroof or camera, and where it was shipped from.",
+};
+function drawMoved() {
+  const P = D.price_model, el = $("#o-moved"); if (!el || !P?.what_moved_prices) return;
+  const rows = P.what_moved_prices, top = Math.max(...rows.map(r => Math.abs(r.change_pct)), 3), A = P.accuracy_by || {};
+  el.hidden = false;
+  el.innerHTML = `<h2>What made car prices go up or down this year</h2>
+    <p class="sub">From our trained model: how much each factor changed the typical asking price over the last 12 months, against the 12 before. Green raised prices, red lowered them.</p>
+    <div class="fbars">${rows.map(r => `<div class="fb" title="${MOVED_WHY[r.factor] || ""}"><span class="fl">${r.factor}</span>
+      <span class="ft"><i class="${r.change_pct >= 0 ? "pos" : "neg"}" style="width:${Math.max(1.5, Math.abs(r.change_pct) / top * 100)}%"></i></span>
+      <span class="fv">${r.change_pct > 0 ? "+" : ""}${r.change_pct}%</span></div>`).join("")}</div>
+    <ul class="moved-why">${rows.filter(r => Math.abs(r.change_pct) >= 1).map(r => `<li><b>${r.factor}:</b> ${MOVED_WHY[r.factor] || ""}</li>`).join("")}</ul>
+    <p class="note">How accurate the model is (typical error on the last 6 months): brand-new cars ${A.new_cars ?? "–"}%, used cars ${A.used_cars ?? "–"}%,
+      models new to the market in the last 2 years ${A.new_models_lt_2y ?? "–"}%, older models ${A.older_models ?? "–"}%.
+      Bank loans: only rate changes are public, not how many car loans banks gave, so their effect is measured through those dates.</p>`;
+}
+function fairPrice(m, age, price) {
+  const P = D.price_model, el = $("#c-fair"), r = P?.table?.[m.model]?.[Math.min(25, Math.max(0, Math.round(age)))];
+  el.hidden = !r; if (!r) return;
+  const [lo, mid, hi] = r, d = price ? price / mid - 1 : 0;
+  const tag = !price ? "" : price < lo ? ["good", "Below the usual range: a good price, check why"] : price > hi ? ["bad", "Above the usual range: negotiate down"]
+    : Math.abs(d) <= 0.07 ? ["ok", "Close to the fair price"] : d < 0 ? ["good", "A bit below the fair price"] : ["warn", "A bit above the fair price"];
+  el.innerHTML = `<div class="k">Fair asking price today, from our trained model</div>
+    <div class="fv2">${fmtB(mid)}</div><div class="note">Usual range ${fmtB(lo)} – ${fmtB(hi)} · used, ${Math.round(age)} years old</div>
+    ${tag ? `<div class="ftag ${tag[0]}">${tag[1]}${d ? ` (${d > 0 ? "+" : ""}${Math.round(d * 100)}%)` : ""}</div>` : ""}
+    <p class="note">Learned from ${P.rows_train.toLocaleString()} posts. Tested on posts from ${P.test_period}: typically ${P.median_error_pct}% off the asking price (a simple average is ${P.baseline_median_error_pct}% off). The range held ${P.range_coverage_pct}% of cars, so treat it as a guide. Asking prices, not sale prices.</p>`;
+}
 function runCalc() {
   const m = INFO[$("#c-model").value]; if (!m) return;
   const price = +$("#c-price").value || 0, years = +$("#c-years").value, fx = +$("#c-fx").value / 100, age = +$("#c-age").value;
@@ -1323,6 +1508,7 @@ function runCalc() {
   const rate = CUR === "par" ? FX.par : FX.usd, rname = CUR === "par" ? "parallel" : "official", ph = PHOTOS[m.model];
   $("#c-photo").innerHTML = ph ? `<img src="assets/cars/${ph.file}" alt="${nice(m.model)}"><figcaption>${credit(ph)}</figcaption>` : "";
   $("#c-sub").textContent = `${nice(m.model)}, ${age} years old today, sold after ${years} year${years > 1 ? "s" : ""} (${age + years} years old). Estimated value when you sell:`;
+  fairPrice(m, age, price);
   $("#c-birr").textContent = fmtB(birrKeep * price);
   $("#c-birr-d").textContent = `in birr: ${birrKeep >= 1 ? "+" : ""}${Math.round((birrKeep - 1) * 100)}% on the ${fmtB(price)} you pay`;
   $("#c-usd").textContent = fmtU(usdKeep * price / rate) + " in today's dollars";

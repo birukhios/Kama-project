@@ -120,6 +120,101 @@ def model_stats(known: pd.DataFrame, recent: pd.DataFrame, min_rows: int, min_re
     return models
 
 
+def feature_premiums(known: pd.DataFrame) -> tuple[list[dict], dict[str, list[dict]]]:
+    """How much more a car asks when its post names a feature, against the same model, listing year and age.
+
+    Each post's price is divided by the median of its peers (same model, listing year, age band), so a sunroof
+    on a cheap Vitz and on a Land Cruiser count the same way. Premium = median ratio with the feature vs without.
+    """
+    if "features" not in known.columns or not (known["features"].fillna("") != "").any():
+        return [], {}
+    k = known.copy()
+    peers = [k["model"], k["listed_year"], pd.cut(k["age"], [-1, 2, 5, 8, 12, 40])]
+    k["rel"] = k["price_birr"] / k.groupby(peers, observed=True)["price_birr"].transform("median")
+    k["peer_n"] = k.groupby(peers, observed=True)["price_birr"].transform("size")
+    k = k[k["peer_n"] >= 5]
+    feats = k["features"].fillna("").str.split("|")
+    names = sorted({f for fs in feats for f in fs if f})
+
+    def prem(rows: pd.DataFrame, has: pd.Series) -> dict | None:
+        w, wo = rows.loc[has, "rel"], rows.loc[~has, "rel"]
+        if len(w) < 8 or len(wo) < 8:
+            return None
+        return {"premium_pct": _r((w.median() / wo.median() - 1) * 100, 1), "n": int(len(w)), "share_pct": _r(len(w) / len(rows) * 100, 1)}
+
+    market = []
+    for f in names:
+        has = feats.apply(lambda fs, f=f: f in fs)
+        if (r := prem(k, has)):
+            market.append({"feature": f, **r})
+    market.sort(key=lambda r: -r["n"])
+    per_model: dict[str, list[dict]] = {}
+    for model, g in k.groupby("model"):
+        gf = g["features"].fillna("").str.split("|")
+        rows = []
+        for f in names:
+            has = gf.apply(lambda fs, f=f: f in fs)
+            if (r := prem(g, has)):
+                rows.append({"feature": f, **r})
+        if rows:
+            per_model[model] = sorted(rows, key=lambda r: -r["n"])
+    return market, per_model
+
+
+def brand_stats(known: pd.DataFrame, recent: pd.DataFrame, models: list[dict]) -> list[dict]:
+    """One row per car company: how much choice, typical price, value-keeping, trend, top models, where made."""
+    out = []
+    for brand, g in known.groupby("brand"):
+        rg = recent[recent["brand"] == brand]
+        if len(g) < 30:
+            continue
+        ms = [m for m in models if m["brand"] == brand]
+        losses = [(m["yearly_loss_pct"], m["n_recent"]) for m in ms if m["yearly_loss_pct"] is not None and m["n_recent"]]
+        yearly = g.groupby(g["date_seen"].dt.year)["price_usd_parallel"].median()
+        yearly = yearly[g.groupby(g["date_seen"].dt.year).size() >= 20]
+        pt = rg["powertrain"].value_counts(normalize=True)
+        out.append({
+            "brand": brand, "country": MAKER.get(brand), "region": region_of(brand),
+            "n": int(len(g)), "n_recent": int(len(rg)), "models": int(g["model"].nunique()),
+            "median_birr": _r(rg["price_birr"].median(), -3) if len(rg) else None,
+            "median_age": _r(rg["age"].median()) if len(rg) else None,
+            "yearly_loss_pct": _r(sum(a * b for a, b in losses) / sum(b for _, b in losses), 1) if losses else None,
+            "usd_by_year": [{"year": int(y), "median_par": _r(v, -1)} for y, v in yearly.items()],
+            "powertrain": {k: _r(v * 100) for k, v in pt.items()},
+            "new_share_pct": _r((rg["condition"] == "new").mean() * 100) if len(rg) else None,
+            "top_models": [{"model": m, "n": int(n)} for m, n in rg["model"].value_counts().head(6).items()],
+        })
+    out.sort(key=lambda b: -b["n_recent"])
+    return out
+
+
+def _price_model(d: pd.DataFrame) -> dict | None:
+    from .car_model import site_table
+    try:
+        return site_table(d)
+    except Exception as e:  # a stale or broken model file must not stop the site rebuild
+        print("price model skipped:", e)
+        return None
+
+
+def lineup() -> dict[str, list[dict]]:
+    """Every model the parser knows, by maker: the company's range as sold in Ethiopia, seen on the market or not."""
+    from .parse import ELECTRIC_MODELS, MODEL_ALIASES, MODELS, PLUGIN_MODELS
+    out: dict[str, list[dict]] = {}
+    seen: dict[str, str] = {}
+    for model in sorted(MODELS, key=lambda m: -m.count(" ")):  # "land cruiser" wins over "landcruiser"
+        key = model.replace(" ", "").replace("-", "")
+        if model in MODEL_ALIASES or key in seen:
+            continue
+        seen[key] = model
+    for model, brand in MODELS.items():
+        if seen.get(model.replace(" ", "").replace("-", "")) != model:
+            continue
+        pt = "electric" if model in ELECTRIC_MODELS else "plugin" if model in PLUGIN_MODELS else None
+        out.setdefault(brand, []).append({"model": model, "pt": pt})
+    return {b: sorted(v, key=lambda r: r["model"]) for b, v in out.items()}
+
+
 def build(d: pd.DataFrame) -> dict:
     c = d[d["family"] == "car"].copy()
     c["band"] = pd.cut(c["age"], AGE_BANDS, labels=AGE_LABELS)
@@ -145,6 +240,10 @@ def build(d: pd.DataFrame) -> dict:
 
     recent = c[c["date_seen"] >= c["date_seen"].max() - pd.Timedelta(days=365)]
     models = model_stats(known, recent, MIN_MODEL_ROWS, 0)
+    features, model_features = feature_premiums(known)
+    for m in models:
+        m["features"] = model_features.get(m["model"], [])
+    brands = brand_stats(known, recent, models)
     by_pt = {}
     for pt in ("fuel", "hybrid", "plugin", "electric"):
         cp, rp = c[c["powertrain"] == pt], recent[recent["powertrain"] == pt]
@@ -249,8 +348,11 @@ def build(d: pd.DataFrame) -> dict:
         "regions": regions,
         "segments": segments,
         "new_arrivals": new_arrivals,
+        "features": features,
+        "brands": brands,
+        "lineup": lineup(),
+        "price_model": _price_model(d),
         **news.load(),
-        "brands": [{"brand": b, "n": int(n)} for b, n in c["brand"].value_counts().items() if b != "unknown"][:10],
         "brand_unknown": int((c["brand"] == "unknown").sum()),
         "condition": {k: int(v) for k, v in c["condition"].value_counts().items()},
         "age_bands": [{"band": str(b), "n": int(n)} for b, n in c["band"].value_counts(sort=False).items()],

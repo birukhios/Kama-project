@@ -14,7 +14,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 import csv
-import json
 import os
 import subprocess
 import sys
@@ -86,10 +85,9 @@ def notify(title: str, text: str) -> None:
 
 
 def refresh_site() -> None:
-    from .clean import load
-    from .report import OUT as SITE_DATA
-    from .report import build
-    SITE_DATA.write_text(json.dumps(build(load()), ensure_ascii=False, separators=(",", ":")))
+    """Rebuild web/market/data.json in a fresh process, so long-running jobs always use the current report code."""
+    import sys
+    subprocess.run([sys.executable, "-W", "ignore", "-m", "app.listings.report"], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
 
 
 async def watch(refresh_every: int = 600) -> None:

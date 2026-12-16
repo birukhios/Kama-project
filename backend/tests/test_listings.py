@@ -170,3 +170,32 @@ def test_options_spec_is_not_a_standard_trim():
 def test_electric_needs_a_clear_cue_on_fuel_models(text, want):
     r = parse_post(text, "2026-12-01", "t")
     assert r is not None and r.powertrain == want
+
+
+def test_features_from_post_text():
+    from app.listings.features import parse_features
+    f = parse_features("RAV4 2022 full option: sunroof, leather seats, push start, 360 camera, android screen")
+    assert {"Sunroof", "Leather seats", "Push start / smart key", "360° camera", "Reverse camera", "Touch screen / CarPlay"} <= set(f)
+    assert parse_features("Vitz 2004 manual, clean") == []
+
+
+def test_car_model_beats_baseline_on_synthetic():
+    import numpy as np
+    import pandas as pd
+
+    from app.listings.car_model import predict, train
+    rng = np.random.default_rng(0)
+    n = 3000
+    d = pd.DataFrame({"family": "car", "brand": "toyota", "model": rng.choice(["vitz", "rav4", "hilux"], n),
+                      "age": rng.integers(0, 20, n),
+                      "date_seen": pd.Timestamp("2025-01-01") + pd.to_timedelta(rng.integers(0, 700, n), "D")})
+    base = d["model"].map({"vitz": 8000, "rav4": 30000, "hilux": 40000})
+    d["price_usd_parallel"] = base * 0.93 ** d["age"] * rng.lognormal(0, 0.08, n)
+    d["fx_parallel"] = 150.0
+    d["price_birr"] = d["price_usd_parallel"] * 150
+    for k in ("powertrain", "condition", "trim", "imported_from", "region", "origin", "features"):
+        d[k] = ""
+    report, bundle = train(d)
+    assert report["median_error_pct"] < report["baseline_median_error_pct"]
+    p = predict(bundle, {"brand": "toyota", "model": "rav4", "age": 5, "fx_parallel": 150.0})
+    assert p["low_birr"] < p["price_birr"] < p["high_birr"]

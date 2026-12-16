@@ -1,0 +1,147 @@
+{
+  "note": "Ethiopian ASKING prices from public Telegram posts, not sale prices",
+  "rows_train": 25861,
+  "rows_test": 3922,
+  "test_period": "2026-06-16 to 2026-12-16",
+  "median_error_pct": 12.5,
+  "within_10pct": 39.6,
+  "within_20pct": 73.7,
+  "baseline_median_error_pct": 29.1,
+  "range_target_pct": 80.0,
+  "range_coverage_pct": 66.3,
+  "range_median_width_pct": 46.9,
+  "best_models": [
+    {
+      "model": "song plus",
+      "median_error_pct": 5.9,
+      "n": 59
+    },
+    {
+      "model": "bz4x",
+      "median_error_pct": 5.9,
+      "n": 65
+    },
+    {
+      "model": "sealion",
+      "median_error_pct": 7.1,
+      "n": 70
+    },
+    {
+      "model": "id.6",
+      "median_error_pct": 7.4,
+      "n": 70
+    },
+    {
+      "model": "tucson",
+      "median_error_pct": 7.5,
+      "n": 168
+    },
+    {
+      "model": "rush",
+      "median_error_pct": 9.4,
+      "n": 44
+    },
+    {
+      "model": "yuan up",
+      "median_error_pct": 9.8,
+      "n": 95
+    },
+    {
+      "model": "creta",
+      "median_error_pct": 10.0,
+      "n": 108
+    }
+  ],
+  "hardest_models": [
+    {
+      "model": "dzire",
+      "median_error_pct": 16.9,
+      "n": 251
+    },
+    {
+      "model": "platz",
+      "median_error_pct": 17.4,
+      "n": 49
+    },
+    {
+      "model": "vitz",
+      "median_error_pct": 17.5,
+      "n": 121
+    },
+    {
+      "model": "hilux",
+      "median_error_pct": 20.1,
+      "n": 236
+    },
+    {
+      "model": "hiace",
+      "median_error_pct": 24.2,
+      "n": 49
+    },
+    {
+      "model": "leopard",
+      "median_error_pct": 34.5,
+      "n": 57
+    }
+  ],
+  "accuracy_by": {
+    "new_cars": 10.7,
+    "used_cars": 12.7,
+    "new_models_lt_2y": 17.7,
+    "older_models": 12.3
+  },
+  "top_drivers_pct": {
+    "model": 43.4,
+    "age": 21.7,
+    "t": 17.4,
+    "fx_parallel": 3.6,
+    "brand": 3.6,
+    "fx_gap": 2.9,
+    "powertrain": 1.2,
+    "condition": 1.1,
+    "imported_from": 0.8,
+    "petrol": 0.7
+  },
+  "what_moved_prices": [
+    {
+      "factor": "Exchange rate",
+      "change_pct": 7.8,
+      "spread_pct": 27.1
+    },
+    {
+      "factor": "Fuel price and fuel-car ban",
+      "change_pct": 6.5,
+      "spread_pct": 4.1
+    },
+    {
+      "factor": "Model and brand",
+      "change_pct": -4.1,
+      "spread_pct": 58.7
+    },
+    {
+      "factor": "Age of the car",
+      "change_pct": -3.2,
+      "spread_pct": 44.4
+    },
+    {
+      "factor": "Bank loans and policy",
+      "change_pct": -0.1,
+      "spread_pct": 0.4
+    },
+    {
+      "factor": "New model on the market",
+      "change_pct": -0.0,
+      "spread_pct": 0.9
+    },
+    {
+      "factor": "New or used",
+      "change_pct": 0.0,
+      "spread_pct": 1.4
+    },
+    {
+      "factor": "Options, features, import",
+      "change_pct": 0.0,
+      "spread_pct": 2.5
+    }
+  ]
+}

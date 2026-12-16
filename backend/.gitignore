@@ -7,3 +7,5 @@ data/mekina_fields.csv
 data/options.csv
 data/powertrain_fix.csv
 *.session-journal
+data/features.csv
+data/car_model.pkl
